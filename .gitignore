@@ -1,0 +1,9 @@
+node_modules/
+.idea/
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key

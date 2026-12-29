@@ -1,17 +1,17 @@
 # Buwana 2.0 roadmap
 
-Updated December 26, 2026
+Updated December 27, 2026
 
-This is the plan for moving from [Buwana 1.0](https://github.com/gea-ecobricks/Buwana/), the PHP system in this repository, to **Buwana 2.0**: a new login server, in a new repository, at a new address, `buwana.org`.
+This is the plan for moving from [Buwana 1.0](https://github.com/gea-ecobricks/Buwana/), the PHP system our apps use today, to **Buwana 2.0**: a new login server, in this repository, at a new address, `buwana.org`. The design behind it is in [architecture.md](architecture.md).
 
-This plan is written for the development team. It covers what we are building, the order we will build it in, what happens to this repository, and what we still need to decide.
+This plan is written for the development team. It covers what we are building, the order we will build it in, what happens to the 1.0 repository, and what we still need to decide.
 
 **Contents**
 
 1. [The short version](#1-the-short-version)
 2. [Where we are now](#2-where-we-are-now)
 3. [Where we are going](#3-where-we-are-going)
-4. [What happens to this repository](#4-what-happens-to-this-repository)
+4. [What happens to the 1.0 repository](#4-what-happens-to-the-10-repository)
 5. [The phases](#5-the-phases)
 6. [Design reference](#6-design-reference)
 7. [Moving an app](#7-moving-an-app)
@@ -25,11 +25,11 @@ This plan is written for the development team. It covers what we are building, t
 
 | | Buwana 1.0 | Buwana 2.0 |
 | --- | --- | --- |
-| Repository | This one, `gea-ecobricks/Buwana` | New, not yet created. Working name: `buwana-org` |
+| Repository | [`gea-ecobricks/Buwana`](https://github.com/gea-ecobricks/Buwana) | This one, `gea-ecobricks/Buwana-org` |
 | Address | `buwana.ecobricks.org` | `buwana.org`. The domain is ours, but nothing runs there yet |
 | Language | PHP | TypeScript on Node.js |
 | Login protocol | Written by hand | A maintained OpenID Connect library |
-| Status | Live, serving all our apps | Designed, no code yet |
+| Status | Live, serving all our apps | Phase 0 has begun |
 
 How we will do it:
 
@@ -46,7 +46,7 @@ Buwana 1.0 began in March 2025 as a copy of GoBrik's account pages and launched 
 
 It has also shown us its limits:
 
-- **The login protocol is written by hand** in [`authorize.php`](../authorize.php) and [`token.php`](../token.php). This is where mistakes are most costly.
+- **The login protocol is written by hand** in [`authorize.php`](https://github.com/gea-ecobricks/Buwana/blob/main/authorize.php) and [`token.php`](https://github.com/gea-ecobricks/Buwana/blob/main/token.php). This is where mistakes are most costly.
 - **It grew out of another app.** Old copies of pages and unused scripts all have to be kept safe.
 - **Tokens can't be cancelled,** and there are no refresh tokens, which phone apps need to stay logged in.
 - **Tokens are signed with RSA,** which future quantum computers are expected to break.
@@ -103,9 +103,9 @@ What developers will notice:
 | Database | MySQL 8.4 LTS | Close to what we run now, with the map lookups watersheds need |
 | Server | Its own small VPS: Ubuntu LTS, nginx, systemd | A break-in on another site can't reach everyone's logins |
 
-## 4. What happens to this repository
+## 4. What happens to the 1.0 repository
 
-This repository stays the home of 1.0 until the last app has moved. Then it is archived.
+[`gea-ecobricks/Buwana`](https://github.com/gea-ecobricks/Buwana) stays the home of 1.0 until the last app has moved. Then it is archived.
 
 **From now on, 1.0 gets:**
 
@@ -113,12 +113,12 @@ This repository stays the home of 1.0 until the last app has moved. Then it is a
 - the small bridge changes listed below
 - nothing else. New features go into 2.0
 
-**Bridge changes to make here**
+**Bridge changes to make in 1.0**
 
 - [ ] A database user for 2.0 that can reach only `users_tb`, `credentials_tb`, `communities_tb`, `user_app_connections_tb`, and lookup tables such as `countries_tb` and `languages_tb`
 - [ ] An encrypted connection to the database from the new server
-- [ ] A new `idauth` column in `users_tb`, sent to apps by [`token.php`](../token.php) and [`userinfo.php`](../userinfo.php)
-- [ ] A notice in the README pointing to the new repository, once it exists
+- [ ] A new `idauth` column in `users_tb`, sent to apps by [`token.php`](https://github.com/gea-ecobricks/Buwana/blob/main/token.php) and [`userinfo.php`](https://github.com/gea-ecobricks/Buwana/blob/main/userinfo.php)
+- [ ] A notice in the README pointing to this repository
 
 **What moves, and what doesn't**
 
@@ -128,7 +128,7 @@ This repository stays the home of 1.0 until the last app has moved. Then it is a
 | Look, logos and icons | Reused |
 | Wording and translations in seven languages | Reused and checked, page by page |
 | Permission names, such as `buwana:profile` | Kept, so apps change as little as possible |
-| [Light and dark mode rules](color-mode-policy.md) | Kept |
+| [Light and dark mode rules](https://github.com/gea-ecobricks/Buwana/blob/main/docs/color-mode-policy.md) | Kept |
 | `authorize.php`, `token.php`, `userinfo.php` | Replaced by the library |
 | Sign-up, login and app-connect pages | Rebuilt with the same steps |
 | App manager | Rebuilt and redesigned |
@@ -157,7 +157,7 @@ Phases 2 and 3 can run side by side. Everything else depends on the phase before
 **Goal:** a repository, a server and an address, with the big decisions made.
 
 - [ ] Make the decisions marked "before Phase 1" in [section 9](#9-decisions-we-still-need)
-- [ ] Create the new repository, with the README, architecture document and licence files
+- [x] Create the new repository, with the README, architecture document and licence files
 - [ ] Protect the main branch: changes need a review and passing tests
 - [ ] Turn on secret scanning. No key, password or token ever goes into Git
 - [ ] Set up automatic checks: types, tests, code style and dependency alerts
@@ -206,7 +206,9 @@ Phases 2 and 3 can run side by side. Everything else depends on the phase before
 **Goal:** apps can be set up and run safely on 2.0.
 
 - [ ] Build the Login, Permissions, Team and Activity sections
-- [ ] Add test and live modes
+- [ ] Add test and live modes, with automatic checks before an app goes live
+- [ ] Let GEA admins turn off a misused app
+- [ ] Add the Approved Buwana App review, with its green check mark
 - [ ] Add the test login
 - [ ] Bring across each app's settings from 1.0, with new keys and secrets
 
@@ -257,7 +259,7 @@ Each app follows the checklist in [section 7](#7-moving-an-app).
 - [ ] Move passwords to stronger hashing (Argon2id) as people log in
 - [ ] Redirect old `buwana.ecobricks.org` links
 - [ ] Keep a final encrypted backup for an agreed time
-- [ ] Switch off 1.0 and archive this repository
+- [ ] Switch off 1.0 and archive its repository
 
 **Done when:** 1.0 is off and nobody notices.
 
@@ -359,6 +361,9 @@ One page per app, with short sections instead of long forms.
 - Secrets are shown once and stored as hashes. An old one keeps working for a set time during replacement.
 - Signing keys never leave the server and are never shown.
 - New apps start in test mode, where only their team can log in.
+- **No approval is needed to go live.** An app's owner switches it to live themselves, once automatic checks on its login settings pass.
+- **Approved Buwana App.** An owner can ask for a review by a GEA admin. Apps that pass get a green check mark, always shown with the words "Approved Buwana App" so it isn't mistaken for a person's IDauth check. Apps without it work just the same.
+- GEA admins can take the approval away, or turn off an app that is misused. Every review decision is recorded.
 - Every switch does what it says: turning an app off stops its logins.
 
 ### Groundwork for 3.0
@@ -427,7 +432,7 @@ An app switches back by restoring its old settings. This works because accounts 
 
 | Risk | What we do about it |
 | --- | --- |
-| 1.0's hosting doesn't allow an encrypted database link | Test it in Phase 0. The fallback is a small private accounts API in 1.0 |
+| 1.0's hosting doesn't allow an encrypted database link | The database doesn't offer encryption today (checked December 27, 2026). Ask the host to turn it on, or use an SSH tunnel. The fallback is a small private accounts API in 1.0 |
 | Someone's ID differs between servers, and they lose their data in an app | Compare IDs for test accounts, then for every account before each move |
 | A fault in 2.0 locks everyone out | Move one app at a time, keep the way back ready, and keep the login server small |
 | 2.0 depends on 1.0's database during the move | Watch both, and make sure 2.0 shows a clear message if the link fails |
@@ -440,11 +445,11 @@ An app switches back by restoring its old settings. This works because accounts 
 
 **Before Phase 1**
 
-- [ ] **Permanent address.** Every token names it, so changing it later means updating every app. Recommended: `https://buwana.org`
-- [ ] **Database link.** Will 1.0's hosting allow it?
-- [ ] **Server.** Its own VPS, or shared with `b.earthen.io`? Recommended: its own
-- [ ] **Repository.** Its name and owner. Recommended: `gea-ecobricks/buwana-org`
-- [ ] **Licence.** Recommended: the same as 1.0, GPL v3 for code and CC BY-SA 4.0 for content
+- [x] **Permanent address.** `https://buwana.org`. Every token names it, so it can't easily change later
+- [ ] **Database link.** Will 1.0's hosting allow it? Not as set up today: the database is reachable but doesn't offer encryption. Next, ask the host about encryption and SSH tunnels. If neither works, build the accounts API
+- [x] **Server.** Its own VPS
+- [x] **Repository.** [`gea-ecobricks/Buwana-org`](https://github.com/gea-ecobricks/Buwana-org)
+- [x] **Licence.** The same as 1.0: GPL v3 for code and CC BY-SA 4.0 for content
 - [ ] **People.** Who builds, who reviews, and who can deploy?
 
 **Before Phase 2**
@@ -453,7 +458,7 @@ An app switches back by restoring its old settings. This works because accounts 
 
 **Before Phase 3**
 
-- [ ] **New apps.** Should a GEA admin approve each app before it goes live? Recommended: yes
+- [ ] **Approved Buwana App reviews.** What do admins check, and which later changes need a new review? Recommended: who runs the app, its privacy terms and the permissions it asks for, with a new review when its name, owner, return addresses or permissions change
 
 **Before Phase 4**
 

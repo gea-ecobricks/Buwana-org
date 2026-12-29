@@ -91,7 +91,7 @@ Once GoBrik has moved, accounts move into 2.0's own database and 1.0 is switched
 
 ## Technical overview
 
-This is a summary of the planned design. [docs/architecture.md](docs/architecture.md) has the full version, including database tables, migration steps and open decisions.
+This is a summary of the planned design. [docs/architecture.md](docs/architecture.md) has the full version, including database tables. [docs/launch_roadmap.md](docs/launch_roadmap.md) has the phases, migration steps and open decisions.
 
 ```mermaid
 flowchart LR
@@ -166,7 +166,20 @@ In 2.0, admins do most of the confirming. In 3.0, it opens to the community. An 
 
 ### Running it
 
-Setup and test instructions will be added with the first code.
+You need Node.js 26. So far there is only a "hello" page.
+
+```bash
+npm install
+npm run dev            # http://localhost:3000
+npm run check:types
+npm test
+```
+
+To test the encrypted link to 1.0's database, copy `.env.example` to `.env`, fill it in, and run `npm run check:db-link`. It only reads, and it never sends the password over an unencrypted link. To test through an SSH tunnel instead, open one and set `DB1_HOST=127.0.0.1`, `DB1_PORT=3307` and `DB1_TUNNEL=ssh`:
+
+```bash
+ssh -N -L 3307:127.0.0.1:3306 <account>@buwana.ecobricks.org
+```
 
 ---
 

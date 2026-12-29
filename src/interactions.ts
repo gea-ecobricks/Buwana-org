@@ -86,6 +86,8 @@ export function interactionRoutes(provider: Provider, accounts: Accounts): Route
       (details.grantId && (await provider.Grant.find(details.grantId))) ||
       new provider.Grant({ accountId: details.session?.accountId, clientId: app.clientId });
     grant.addOIDCScope(String(details.params.scope));
+    // A saved grant keeps its old end date. Agreeing again starts a new year.
+    grant.exp = undefined;
     const grantId = await grant.save();
     logEvent("app_connected", { app: app.clientId });
     await provider.interactionFinished(

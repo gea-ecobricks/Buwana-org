@@ -36,7 +36,7 @@ AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move
 | Item | Status |
 | --- | --- |
 | Repository, README, licence, architecture | Done |
-| Code | A "hello" page, tests, automatic checks and a database link tester. Not running on a server yet |
+| Code | Core login with made-up accounts, tests, automatic checks and a database link tester. Not running on a server yet |
 | Server | Will be its own VPS. Not set up yet |
 | `buwana.org` | We own the domain. Nothing runs there yet |
 | Link to 1.0's accounts | The database is reachable but doesn't offer encryption (checked December 29, 2026). The next step is to ask the host |
@@ -111,17 +111,20 @@ flowchart LR
 
 Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 
-- [ ] Set up oidc-provider with storage in 2.0's own database
-- [ ] Read 1.0's accounts and check existing password hashes
-- [ ] Send the same `sub` and `buwana_id` as 1.0 for every account
-- [ ] Build login, logout, email codes and password reset
-- [ ] Issue ID, access and refresh tokens, with cancellation
-- [ ] Sign ID tokens with ML-DSA-65 or ES256, set per app, with keys in protected files and scheduled replacement
-- [ ] Support both kinds of app: those with a server and a secret, and those without, such as browser and desktop apps, which use PKCE
-- [ ] Add a plain permission screen, so that no app receives data without agreement. Phase 5 replaces it
-- [ ] Send `idauth` as `none` and `account_type` as `member` from the first day
-- [ ] Carry each person's language and light or dark setting, as 1.0 does
-- [ ] Limit repeated attempts, and log security events without personal details
+- [x] Set up oidc-provider with storage in 2.0's own database
+- [ ] Read 1.0's accounts and check existing password hashes. Works with made-up accounts; the real ones wait for the link
+- [ ] Send the same `sub` and `buwana_id` as 1.0 for every account. The rule is built and tested; real accounts are still to be compared
+- [x] Build login and logout
+- [ ] Build email codes and password reset
+- [x] Issue ID, access and refresh tokens, with cancellation
+- [x] Sign ID tokens with ML-DSA-65 or ES256, set per app, with keys in protected files
+- [ ] Replace signing keys on a schedule
+- [x] Support both kinds of app: those with a server and a secret, and those without, such as browser and desktop apps, which use PKCE
+- [x] Add a plain permission screen, so that no app receives data without agreement. Phase 5 replaces it
+- [x] Send `idauth` as `none` and `account_type` as `member` from the first day
+- [ ] Carry each person's language and light or dark setting, as 1.0 does. Apps receive both; Buwana's own pages don't use them yet
+- [x] Limit wrong passwords for each account, and log security events without personal details
+- [ ] Limit attempts from each network address
 - [ ] Run the [OpenID conformance tests](https://openid.net/certification/) as part of the automatic checks
 
 **Done when**
@@ -463,7 +466,7 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 | Change | Needed by |
 | --- | --- |
 | Encrypted database access for 2.0, or a private accounts API | Phase 0 |
-| A database user limited to `users_tb`, `credentials_tb`, `communities_tb`, `user_app_connections_tb` and lookup tables | Phase 0 |
+| A database user limited to `users_tb`, `credentials_tb`, `communities_tb`, `user_app_connections_tb` and the lookup tables `countries_tb`, `languages_tb`, `continents_tb` and `watersheds_tb` | Phase 0 |
 | Up-to-date security, with fresh signing keys and app secrets | Phase 0 |
 | A notice in the README pointing here | Phase 7 |
 | An `idauth` column in `users_tb`, sent by `token.php` and `userinfo.php` | Phase 8 |

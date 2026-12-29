@@ -11,20 +11,27 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.ts",
     "dev": "node --watch --env-file-if-exists=.env src/server.ts",
+    "dev:setup": "node --env-file=.env dev/setup.ts",
     "check:types": "tsc",
     "check:style": "biome check --error-on-warnings",
     "fix:style": "biome check --write",
     "check:db-link": "node --env-file-if-exists=.env scripts/check-db-link.ts",
-    "test": "node --test"
+    "test": "node --test 'test/**/*.test.ts'"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "ejs": "^7.0.2",
     "express": "^5.3.0",
-    "mysql2": "^3.27.0"
+    "mysql2": "^3.27.0",
+    "oidc-provider": "^9.16.4"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
+    "@types/ejs": "^3.1.5",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "@types/oidc-provider": "^9.16.1",
+    "openid-client": "^6.9.1",
     "typescript": "^7.1.2"
   }
 }

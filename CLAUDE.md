@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026 it is in Phase 0: the code is a "hello" page and a script that tests the link to 1.0's database. There is no login code yet.
+This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (server, domain, link to 1.0's database) and Phase 1 has begun: core login works against made-up accounts. Sign-up, email codes and password reset don't exist yet.
 
 - `README.md`: purpose, history and a summary of the planned design.
 - `docs/architecture.md`: the full design, including tables, tokens, guests, watersheds, IDauth, the app manager and 3.0 groundwork.
@@ -14,17 +14,29 @@ This is the home of **Buwana 2.0**, an OpenID Connect login server for the Globa
 
 Needs Node.js 26 (`.nvmrc`), which runs the TypeScript directly, so there is no build step.
 
+- `docker compose up --detach --wait`: MariaDB (stands in for 1.0) and MySQL (2.0's own), in memory. `npm run dev` and `npm test` need them
+- `npm run dev:setup`: deletes and remakes the development databases, and makes signing keys and a test app in `local/`. Needs `.env` (copy `.env.example`)
 - `npm run dev`: run locally at `http://localhost:3000`, restarting on changes
 - `npm run check:types`: type check
 - `npm run check:style`: code style check (Biome). `npm run fix:style` fixes what it can
 - `npm test`: all tests. For one file: `node --test test/app.test.ts`
-- `npm run check:db-link`: read-only test of the link to 1.0's database, using `.env` (copy `.env.example`). It never sends the password over an unencrypted link
+- `npm run check:db-link`: read-only test of the link to 1.0's database, using the `DB1_` lines in `.env`. It never sends the password over an unencrypted link
 
 GitHub Actions (`.github/workflows`) runs the type check, style check, tests and `npm audit`.
 
 ## Planned stack
 
 TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](https://github.com/panva/node-oidc-provider) for the protocol, and MySQL 8.4 LTS, on a dedicated Ubuntu VPS with nginx and systemd. The login protocol must come from the library; hand-writing it was 1.0's main mistake.
+
+## Code map
+
+- `src/accounts.ts`: the only code that touches 1.0's accounts. The way it reaches them isn't settled, so keep all account queries here.
+- `src/claims.ts`: which details each scope gives an app, matching 1.0's `token.php`.
+- `src/oidc-store.ts`: oidc-provider's storage in `oidc_records_tb` (`db/schema.sql`). Token IDs are stored only as hashes.
+- `src/provider.ts`: oidc-provider's settings. `src/interactions.ts`: login and permission pages, from `views/`.
+- Apps come from the JSON file in `APPS_FILE` until the app manager exists.
+- `dev/accounts.sql`: a stand-in for 1.0's tables. `users_tb` is 1.0's own definition; the others are inferred from its code.
+- `src/log.ts`: security events. Never log names, emails, IDs, codes or tokens.
 
 ## Architecture
 

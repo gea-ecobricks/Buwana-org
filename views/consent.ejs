@@ -1,0 +1,14 @@
+<%- include("header") %>
+<p><%= account.emoji || "🌏" %> You're logged in as <strong><%= account.firstName %></strong> (<%= account.email %>).</p>
+<p><%= appName %> will be able to:</p>
+<ul>
+  <% for (const permission of permissions) { %><li><%= permission %></li>
+  <% } %>
+</ul>
+<form method="post" action="/interaction/<%= uid %>/connect">
+  <button type="submit">Connect</button>
+</form>
+<form method="post" action="/interaction/<%= uid %>/exit">
+  <button type="submit" class="quiet">No thanks</button>
+</form>
+<%- include("footer") %>

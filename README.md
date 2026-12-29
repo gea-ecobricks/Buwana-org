@@ -169,17 +169,20 @@ In 2.0, admins do most of the confirming. In 3.0, it opens to the community. An 
 
 ### Running it
 
-You need Node.js 26. So far there is only a "hello" page.
+You need Node.js 26 and Docker. So far, an app can log someone in with a made-up account. There is no sign-up, email code or password reset yet.
 
 ```bash
 npm install
+cp .env.example .env
+docker compose up --detach --wait   # databases with made-up accounts, for development only
+npm run dev:setup      # makes the accounts, signing keys and a test app; run again to start afresh
 npm run dev            # http://localhost:3000
 npm run check:types
 npm run check:style    # npm run fix:style tidies the code
-npm test
+npm test               # needs the databases running
 ```
 
-To test the encrypted link to 1.0's database, copy `.env.example` to `.env`, fill it in, and run `npm run check:db-link`. It only reads, and it never sends the password over an unencrypted link. To test through an SSH tunnel instead, open one and set `DB1_HOST=127.0.0.1`, `DB1_PORT=3307` and `DB1_TUNNEL=ssh`:
+To test the encrypted link to 1.0's database, change the `DB1_` lines in `.env` to the real database, and run `npm run check:db-link`. It only reads, and it never sends the password over an unencrypted link. To test through an SSH tunnel instead, open one and set `DB1_HOST=127.0.0.1`, `DB1_PORT=3307` and `DB1_TUNNEL=ssh`:
 
 ```bash
 ssh -N -L 3307:127.0.0.1:3306 <account>@buwana.ecobricks.org

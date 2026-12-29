@@ -1,0 +1,16 @@
+<%- include("header") %>
+<p>Use your Buwana account.</p>
+<% if (failed) { %>
+<p class="error" role="alert">That didn't work. Check your email and password. After 5 wrong tries, you need to wait 10 minutes.</p>
+<% } %>
+<form method="post" action="/interaction/<%= uid %>/login">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="username" required value="<%= email %>">
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit">Log in</button>
+</form>
+<form method="post" action="/interaction/<%= uid %>/exit">
+  <button type="submit" class="quiet">Cancel</button>
+</form>
+<%- include("footer") %>

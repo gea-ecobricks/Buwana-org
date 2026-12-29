@@ -55,7 +55,7 @@ The setup steps already written for `b.earthen.io` can be reused, with newer Nod
 
 Buwana 1.0's database stays the only home for accounts until 1.0 retires. Copying accounts between two databases would let passwords and profiles drift apart.
 
-- **Connection:** 2.0 reads and writes 1.0's `users_tb`, `credentials_tb`, `communities_tb` and app connections over an encrypted link. Its database user can reach only those tables.
+- **Connection:** 2.0 reads and writes 1.0's `users_tb`, `credentials_tb`, `communities_tb` and app connections over an encrypted link, and reads the lookup tables for countries, languages, continents and watersheds. Its database user can reach only those tables.
 - **The link isn't settled yet:** 1.0's database doesn't offer encryption today. The choices, in order, are encryption turned on by the host, an SSH tunnel, or a small private accounts API in 1.0. `npm run check:db-link` tests the first two.
 - **2.0's own database** holds what is new: sessions, tokens, app settings, watersheds, IDauth, guests, profile items and app events.
 - **Identity:** each person's `sub` must be exactly what 1.0 sends today: their `open_id`, or `buwana_<id>` if they have none. Bearthen finds its users by this value.
@@ -74,6 +74,8 @@ Buwana 1.0's database stays the only home for accounts until 1.0 retires. Copyin
 | Refresh token (stays logged in) | None | Random string, replaced at each use, ends after 60 days unused |
 
 Refresh tokens fix a gap Bearthen has now: its phone app already asks to refresh, but 1.0 doesn't support it.
+
+An app that keeps people logged in asks for the standard `offline_access` permission, with `prompt=consent`. People agree again after a year at most.
 
 ### If RSA is broken
 

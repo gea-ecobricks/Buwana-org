@@ -11,6 +11,8 @@ const NEEDED = [
   "user_app_connections_tb",
   "countries_tb",
   "languages_tb",
+  "continents_tb",
+  "watersheds_tb",
 ];
 const FORBIDDEN = ["apps_tb", "app_owners_tb", "authorization_codes_tb"];
 

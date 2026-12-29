@@ -20,5 +20,6 @@ jobs:
       - run: npm ci
       - run: npm run check:types
       - run: npm run check:style
+      - run: docker compose up --detach --wait
       - run: npm test
       - run: npm audit --audit-level=high

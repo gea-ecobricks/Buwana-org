@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (server, domain, link to 1.0's database) and Phase 1 has begun: core login works against made-up accounts. Sign-up, email codes and password reset don't exist yet.
+This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (server, domain, deploying 1.0's accounts API) and Phase 1 has begun: core login works against made-up accounts. Sign-up, email codes and password reset don't exist yet.
 
 - `README.md`: purpose, history and a summary of the planned design.
 - `docs/architecture.md`: the full design, including tables, tokens, guests, watersheds, IDauth, the app manager and 3.0 groundwork.
@@ -14,13 +14,13 @@ This is the home of **Buwana 2.0**, an OpenID Connect login server for the Globa
 
 Needs Node.js 26 (`.nvmrc`), which runs the TypeScript directly, so there is no build step.
 
-- `docker compose up --detach --wait`: MariaDB (stands in for 1.0) and MySQL (2.0's own), in memory. `npm run dev` and `npm test` need them
-- `npm run dev:setup`: deletes and remakes the development databases, and makes signing keys and a test app in `local/`. Needs `.env` (copy `.env.example`)
-- `npm run dev`: run locally at `http://localhost:3000`, restarting on changes
+- `docker compose up --detach --wait`: MySQL for 2.0's own data, in memory. `npm run dev` and `npm test` need it
+- `npm run dev:setup`: deletes and remakes the development database, and makes keys and a test app in `local/`. Needs `.env` (copy `.env.example`)
+- `npm run dev`: run locally at `http://localhost:3000`, restarting on changes, with a stand-in for 1.0's accounts API on port 3001
 - `npm run check:types`: type check
 - `npm run check:style`: code style check (Biome). `npm run fix:style` fixes what it can
-- `npm test`: all tests. For one file: `node --test test/app.test.ts`
-- `npm run check:db-link`: read-only test of the link to 1.0's database, using the `DB1_` lines in `.env`. It never sends the password over an unencrypted link
+- `npm test`: all tests. For one file: `node --test test/accounts.test.ts`
+- `npm run new:accounts-key`: makes the key for 1.0's accounts API. `npm run check:accounts-api` tests the link in `.env`, and changes nothing on 1.0
 
 GitHub Actions (`.github/workflows`) runs the type check, style check, tests and `npm audit`.
 
@@ -30,19 +30,20 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 
 ## Code map
 
-- `src/accounts.ts`: the only code that touches 1.0's accounts. The way it reaches them isn't settled, so keep all account queries here.
+- `src/accounts.ts`: the only code that reaches 1.0's accounts. It asks 1.0's private accounts API, `api/buwana2_accounts.php` in the 1.0 repository. A change to either side needs the same change in the other, and in `dev/accounts-api.ts`.
 - `src/claims.ts`: which details each scope gives an app, matching 1.0's `token.php`.
 - `src/oidc-store.ts`: oidc-provider's storage in `oidc_records_tb` (`db/schema.sql`). Token IDs are stored only as hashes.
 - `src/provider.ts`: oidc-provider's settings. `src/interactions.ts`: login and permission pages, from `views/`.
 - Apps come from the JSON file in `APPS_FILE` until the app manager exists.
-- `dev/accounts.sql`: a stand-in for 1.0's tables. `users_tb` is 1.0's own definition; the others are inferred from its code.
+- `dev/accounts-api.ts`: a stand-in for that API, with made-up people. With `TEST_ACCOUNTS_API_URL` set, `npm test` uses 1.0's real PHP code instead (see `README.md`).
+- `schema/` (not in Git, because this repository is public): the structure of 1.0's whole database.
 - `src/log.ts`: security events. Never log names, emails, IDs, codes or tokens.
 
 ## Architecture
 
 **Two servers, shared accounts.** 2.0 runs beside 1.0 (`buwana.ecobricks.org`) while apps move one at a time: Bearthen, EarthCal, AirBuddy, HopeTurtles and Turtle Wrangler, the Moodle Learning site, then GoBrik. Launch means Bearthen and EarthCal are on 2.0 and at least three real Bearthen users have connected to EarthCal. Guests, IDauth and app events come after launch. Until 1.0 retires:
 
-- 1.0's database remains the only home for accounts, passwords and app connections. 2.0 reaches it over an encrypted link with a restricted database user. Don't copy accounts into 2.0's database.
+- 1.0's database remains the only home for accounts, passwords and app connections. 2.0 reaches it only through 1.0's private accounts API, never the database. Don't copy accounts into 2.0's database.
 - 2.0's own database holds sessions, tokens, app settings, watersheds, IDauth, guests, profile items and app events.
 - Any app must be able to switch back to 1.0, so IDs must be identical on both servers.
 

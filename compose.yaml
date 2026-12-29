@@ -1,17 +1,5 @@
-# Databases for development and tests only. They hold made-up accounts.
+# The database for development and tests only.
 services:
-  # Stands in for Buwana 1.0's database. Same version as the live one.
-  accounts-db:
-    image: mariadb:10.11
-    environment:
-      MARIADB_ROOT_PASSWORD: dev-only
-    ports: ["127.0.0.1:3317:3306"]
-    tmpfs: [/var/lib/mysql]
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 2s
-      retries: 60
-
   # Buwana 2.0's own database.
   own-db:
     image: mysql:8.4

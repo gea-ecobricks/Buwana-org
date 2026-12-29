@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import express, { type NextFunction, type Request, type Response } from "express";
 import type { Pool } from "mysql2/promise";
-import { createAccounts } from "./accounts.ts";
+import type { Accounts } from "./accounts.ts";
 import type { Config } from "./config.ts";
 import { interactionRoutes } from "./interactions.ts";
 import { logEvent } from "./log.ts";
@@ -10,10 +10,10 @@ import { createProvider } from "./provider.ts";
 
 export function createApp(
   config: Pick<Config, "issuer" | "cookieKeys" | "jwks" | "apps">,
-  databases: { accounts: Pool; own: Pool },
+  accounts: Accounts,
+  db: Pool,
 ): express.Express {
-  const accounts = createAccounts(databases.accounts);
-  const provider = createProvider(config, accounts, databases.own);
+  const provider = createProvider(config, accounts, db);
 
   const app = express();
   app.disable("x-powered-by");

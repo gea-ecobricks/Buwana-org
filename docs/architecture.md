@@ -32,7 +32,7 @@ flowchart TB
     new --> b2
     old --> b1
     b2 --> db2
-    b2 -->|encrypted link| db1
+    b2 -->|private accounts API| b1
     b1 --> db1
 ```
 
@@ -55,8 +55,10 @@ The setup steps already written for `b.earthen.io` can be reused, with newer Nod
 
 Buwana 1.0's database stays the only home for accounts until 1.0 retires. Copying accounts between two databases would let passwords and profiles drift apart.
 
-- **Connection:** 2.0 reads and writes 1.0's `users_tb`, `credentials_tb`, `communities_tb` and app connections over an encrypted link, and reads the lookup tables for countries, languages, continents and watersheds. Its database user can reach only those tables.
-- **The link isn't settled yet:** 1.0's database doesn't offer encryption today. The choices, in order, are encryption turned on by the host, an SSH tunnel, or a small private accounts API in 1.0. `npm run check:db-link` tests the first two.
+- **Connection:** 2.0 never touches 1.0's database. It asks 1.0's private accounts API, [`api/buwana2_accounts.php`](https://github.com/gea-ecobricks/Buwana/blob/main/api/buwana2_accounts.php), over HTTPS. We chose this because 1.0's database doesn't offer encryption.
+- **What it answers:** it finds one person by their exact `sub`, and checks one email and password, with 1.0's limit of 5 tries in 10 minutes. It can't list or search people. Later phases add setting a password, creating an account, recording a connection and saving a watershed name.
+- **Passwords:** 1.0 checks them itself, so password hashes never leave it.
+- **Who may call:** only a server with the shared key. 2.0 keeps the key in a protected file, and 1.0 keeps only its SHA-256 fingerprint. 1.0 accepts two keys while one is being replaced, and can also limit calls to 2.0's address.
 - **2.0's own database** holds what is new: sessions, tokens, app settings, watersheds, IDauth, guests, profile items and app events.
 - **Identity:** each person's `sub` must be exactly what 1.0 sends today: their `open_id`, or `buwana_<id>` if they have none. Bearthen finds its users by this value.
 - **Passwords:** 2.0 checks the existing hashes as they are. Moving to the stronger Argon2id waits until 1.0 retires, because 1.0 must still be able to read them.

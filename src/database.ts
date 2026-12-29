@@ -7,7 +7,7 @@ export function isLocal(config: DatabaseConfig): boolean {
   return LOCAL_HOSTS.has(config.host);
 }
 
-/** A remote database must prove who it is over TLS. A local one may be the end of an SSH tunnel. */
+/** A remote database must prove who it is over TLS. */
 export function connectionOptions(config: DatabaseConfig): mysql.PoolOptions {
   return {
     host: config.host,

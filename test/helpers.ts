@@ -2,8 +2,11 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { TestContext } from "node:test";
+import type { Pool } from "mysql2/promise";
 import type { ClientMetadata } from "oidc-provider";
-import { resetDatabases } from "../dev/databases.ts";
+import { startAccountsApi } from "../dev/accounts-api.ts";
+import { resetDatabase } from "../dev/databases.ts";
+import { type AccountsApi, createAccounts } from "../src/accounts.ts";
 import { createApp } from "../src/app.ts";
 import type { DatabaseConfig } from "../src/config.ts";
 import { createPool } from "../src/database.ts";
@@ -34,36 +37,57 @@ const APPS: ClientMetadata[] = [
   },
 ];
 
-function database(port: number, name: string): DatabaseConfig {
-  return { host: "127.0.0.1", port, name, user: "root", password: "dev-only" };
+/**
+ * A stand-in for 1.0's accounts API, or the real code when TEST_ACCOUNTS_API_URL points to the
+ * test copy that tests/accounts_api/compose.yaml starts in the Buwana 1.0 repository.
+ */
+export async function accountsApi(t: Pick<TestContext, "after">): Promise<AccountsApi> {
+  const key = "test-only-key-test-only-key-test-only-key";
+  const real = process.env.TEST_ACCOUNTS_API_URL;
+  if (real) return { url: real, key };
+  const { server, url } = await startAccountsApi(key, 0);
+  t.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  return { url, key };
 }
 
-/** Test files run at the same time, so each gets databases of its own. */
-export async function startServer(t: Pick<TestContext, "after">, label: string) {
-  const accountsDb = database(3317, `accounts_${label}_test`);
-  const ownDb = database(3318, `buwana_${label}_test`);
-  await resetDatabases(accountsDb, ownDb);
-  const pools = { accounts: createPool(accountsDb), own: createPool(ownDb) };
+/** Test files run at the same time, so each gets a database of its own. */
+export async function startServer(
+  t: Pick<TestContext, "after">,
+  label: string,
+  api?: AccountsApi,
+): Promise<{ issuer: string; db: Pool }> {
+  const ownDb: DatabaseConfig = {
+    host: "127.0.0.1",
+    port: 3318,
+    name: `buwana_${label}_test`,
+    user: "root",
+    password: "dev-only",
+  };
+  await resetDatabase(ownDb);
+  const db = createPool(ownDb);
+  const accounts = createAccounts(api ?? (await accountsApi(t)));
 
   const server = createServer();
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  server.on(
-    "request",
-    createApp(
-      { issuer, cookieKeys: ["test-only-".repeat(4)], jwks: generateKeys(), apps: APPS },
-      pools,
-    ),
-  );
+  const config = {
+    issuer,
+    cookieKeys: ["test-only-".repeat(4)],
+    jwks: generateKeys(),
+    apps: APPS,
+  };
+  server.on("request", createApp(config, accounts, db));
   t.after(async () => {
     server.closeAllConnections();
     server.close();
-    await pools.accounts.query(`DROP DATABASE ${accountsDb.name}`);
-    await pools.own.query(`DROP DATABASE ${ownDb.name}`);
-    await Promise.all([pools.accounts.end(), pools.own.end()]);
+    await db.query(`DROP DATABASE ${ownDb.name}`);
+    await db.end();
   });
-  return { issuer, ...pools };
+  return { issuer, db };
 }
 
 /** Just enough of a browser: it keeps cookies by path, and follows redirects within Buwana. */

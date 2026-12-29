@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { ClientMetadata, JWKS } from "oidc-provider";
+import type { AccountsApi } from "./accounts.ts";
 
 export type DatabaseConfig = {
   host: string;
@@ -17,8 +18,8 @@ export type Config = {
   cookieKeys: string[];
   jwks: JWKS;
   apps: ClientMetadata[];
-  /** Buwana 1.0's database: the only home for accounts until 1.0 retires. */
-  accountsDb: DatabaseConfig;
+  /** Buwana 1.0 is the only home for accounts until it retires. */
+  accountsApi: AccountsApi;
   /** Buwana 2.0's own database. */
   ownDb: DatabaseConfig;
 };
@@ -31,20 +32,30 @@ function required(env: Env, name: string): string {
   return value;
 }
 
-function readDatabase(env: Env, prefix: "DB1" | "DB2"): DatabaseConfig {
-  const caFile = env[`${prefix}_CA_FILE`];
+function isLocalHost(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
+export function readOwnDb(env: Env): DatabaseConfig {
   return {
-    host: required(env, `${prefix}_HOST`),
-    port: Number(env[`${prefix}_PORT`] || 3306),
-    name: required(env, `${prefix}_NAME`),
-    user: required(env, `${prefix}_USER`),
-    password: required(env, `${prefix}_PASSWORD`),
-    ...(caFile && { ca: readFileSync(caFile, "utf8") }),
+    host: required(env, "DB2_HOST"),
+    port: Number(env.DB2_PORT || 3306),
+    name: required(env, "DB2_NAME"),
+    user: required(env, "DB2_USER"),
+    password: required(env, "DB2_PASSWORD"),
+    ...(env.DB2_CA_FILE && { ca: readFileSync(env.DB2_CA_FILE, "utf8") }),
   };
 }
 
-export function readDatabases(env: Env): Pick<Config, "accountsDb" | "ownDb"> {
-  return { accountsDb: readDatabase(env, "DB1"), ownDb: readDatabase(env, "DB2") };
+export function readAccountsApi(env: Env): AccountsApi {
+  const url = required(env, "ACCOUNTS_API_URL");
+  const { protocol, hostname } = new URL(url);
+  if (protocol !== "https:" && !isLocalHost(hostname)) {
+    throw new Error("ACCOUNTS_API_URL must use https");
+  }
+  const key = readFileSync(required(env, "ACCOUNTS_API_KEY_FILE"), "utf8").trim();
+  if (key.length < 32) throw new Error("The accounts API key must have at least 32 characters");
+  return { url, key };
 }
 
 function readJson<T>(path: string): T {
@@ -55,7 +66,7 @@ export function readConfig(env: Env): Config {
   const issuer = required(env, "ISSUER");
   const { protocol, hostname, origin } = new URL(issuer);
   if (issuer !== origin) throw new Error("ISSUER must be an address with no path or final slash");
-  if (protocol !== "https:" && hostname !== "localhost" && hostname !== "127.0.0.1") {
+  if (protocol !== "https:" && !isLocalHost(hostname)) {
     throw new Error("ISSUER must use https");
   }
 
@@ -70,6 +81,7 @@ export function readConfig(env: Env): Config {
     cookieKeys,
     jwks: readJson(required(env, "KEYS_FILE")),
     apps: readJson(required(env, "APPS_FILE")),
-    ...readDatabases(env),
+    accountsApi: readAccountsApi(env),
+    ownDb: readOwnDb(env),
   };
 }

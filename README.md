@@ -174,18 +174,25 @@ You need Node.js 26 and Docker. So far, an app can log someone in with a made-up
 ```bash
 npm install
 cp .env.example .env
-docker compose up --detach --wait   # databases with made-up accounts, for development only
-npm run dev:setup      # makes the accounts, signing keys and a test app; run again to start afresh
+docker compose up --detach --wait   # database, for development only
+npm run dev:setup      # makes the tables, keys and a test app; run again to start afresh
 npm run dev            # http://localhost:3000
 npm run check:types
 npm run check:style    # npm run fix:style tidies the code
-npm test               # needs the databases running
+npm test               # needs the database running
 ```
 
-To test the encrypted link to 1.0's database, change the `DB1_` lines in `.env` to the real database, and run `npm run check:db-link`. It only reads, and it never sends the password over an unencrypted link. To test through an SSH tunnel instead, open one and set `DB1_HOST=127.0.0.1`, `DB1_PORT=3307` and `DB1_TUNNEL=ssh`:
+The accounts come from Buwana 1.0, through its private accounts API. `npm run dev` starts a stand-in for that API, with made-up people. To set up the real link:
+
+1. Run `npm run new:accounts-key`. It saves a new key in `local/accounts-api-key-live`, and shows a settings file that holds only the key's fingerprint.
+2. Save that settings file as `accounts_api_env.php` in the web root of the 1.0 server.
+3. In `.env`, set `ACCOUNTS_API_URL=https://buwana.ecobricks.org/api/buwana2_accounts.php` and `ACCOUNTS_API_KEY_FILE=local/accounts-api-key-live`.
+4. Run `npm run check:accounts-api`. It changes nothing on 1.0.
+
+To test against 1.0's real code on your own computer, start `tests/accounts_api/compose.yaml` from the [1.0 repository](https://github.com/gea-ecobricks/Buwana), then run:
 
 ```bash
-ssh -N -L 3307:127.0.0.1:3306 <account>@buwana.ecobricks.org
+TEST_ACCOUNTS_API_URL=http://127.0.0.1:3321/api/buwana2_accounts.php npm test
 ```
 
 ---

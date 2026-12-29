@@ -8,3 +8,6 @@ node_modules/
 *.pem
 *.key
 /local/
+
+# 1.0's full database structure: this repository is public, so it stays on this computer
+/schema/

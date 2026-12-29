@@ -36,12 +36,12 @@ AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move
 | Item | Status |
 | --- | --- |
 | Repository, README, licence, architecture | Done |
-| Code | Core login with made-up accounts, tests, automatic checks and a database link tester. Not running on a server yet |
+| Code | Core login with made-up accounts, tests, automatic checks and the link to 1.0's accounts API. Not running on a server yet |
 | Server | Will be its own VPS. Not set up yet |
 | `buwana.org` | We own the domain. Nothing runs there yet |
-| Link to 1.0's accounts | The database is reachable but doesn't offer encryption (checked December 29, 2026). The next step is to ask the host |
+| Link to 1.0's accounts | A private accounts API is built and tested on both sides with made-up accounts. Not deployed to 1.0 yet |
 
-**Next step:** ask 1.0's host about encryption and SSH tunnels, and continue Phase 0.
+**Next step:** review and deploy the accounts API on 1.0, and continue Phase 0.
 
 ## 3. How we work
 
@@ -72,13 +72,15 @@ flowchart LR
 
 **Goal:** a server, an address, and proof that 2.0 can reach 1.0's accounts.
 
-**Test the database link first**
+**Reach 1.0's accounts first**
 
-- [x] Check whether 1.0's database offers encryption. It doesn't today
-- [ ] Ask the host to turn encryption on, and whether the account allows SSH tunnels. `npm run check:db-link` tests both
-- [ ] If either works, create a database user limited to the tables in [section 7](#7-changes-needed-in-10)
-- [ ] If neither works, plan a small private accounts API in the 1.0 repository, and build it before Phase 1
-- [ ] Measure the delay the link adds to a login
+- [x] Check whether 1.0's database offers encryption. It doesn't
+- [x] Build a small private accounts API in the 1.0 repository instead, and connect 2.0 to it
+- [ ] Have the API reviewed in a fresh session, then deploy it to 1.0 with its settings file
+- [ ] Try it with one test account. `npm run check:accounts-api` tests the link
+- [ ] Limit it to the new server's address, once the server exists
+- [ ] Measure the delay it adds to a login, from the new server. One login asks 1.0 about six questions, so choose a server near 1.0's
+- [ ] Ask the host to close the database's port 3306 to the internet, if nothing else uses it
 
 **Server and address**
 
@@ -103,7 +105,7 @@ flowchart LR
 
 - a "hello" page runs at `https://buwana.org`
 - a merged change reaches the test copy automatically
-- the test copy can read a made-up account through the link or the fallback API
+- the test copy can read a made-up account through the accounts API
 
 ### Phase 1: Core login
 
@@ -112,7 +114,7 @@ flowchart LR
 Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 
 - [x] Set up oidc-provider with storage in 2.0's own database
-- [ ] Read 1.0's accounts and check existing password hashes. Works with made-up accounts; the real ones wait for the link
+- [ ] Read 1.0's accounts and check existing password hashes. Works with made-up accounts; the real ones wait for the accounts API to be deployed
 - [ ] Send the same `sub` and `buwana_id` as 1.0 for every account. The rule is built and tested; real accounts are still to be compared
 - [x] Build login and logout
 - [ ] Build email codes and password reset
@@ -465,8 +467,7 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 
 | Change | Needed by |
 | --- | --- |
-| Encrypted database access for 2.0, or a private accounts API | Phase 0 |
-| A database user limited to `users_tb`, `credentials_tb`, `communities_tb`, `user_app_connections_tb` and the lookup tables `countries_tb`, `languages_tb`, `continents_tb` and `watersheds_tb` | Phase 0 |
+| A private accounts API for 2.0: `api/buwana2_accounts.php`. Built, not deployed yet | Phase 0 |
 | Up-to-date security, with fresh signing keys and app secrets | Phase 0 |
 | A notice in the README pointing here | Phase 7 |
 | An `idauth` column in `users_tb`, sent by `token.php` and `userinfo.php` | Phase 8 |
@@ -492,7 +493,7 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 
 | Risk | What we do about it |
 | --- | --- |
-| 1.0's hosting doesn't allow an encrypted link | Its database doesn't offer encryption today. Ask the host to turn it on, or use an SSH tunnel. The fallback is a private accounts API |
+| The accounts API in 1.0 is misused | Only a server with the key can call it, it answers about one person at a time, and it never sends password hashes. Limit it to 2.0's address |
 | The link to 1.0 fails after launch | Monitor it, and show a clear message. Nobody can log in to 2.0 without it until Phase 10 |
 | An ID differs between servers, and someone loses their data in an app | Compare every user's ID before each move |
 | Connecting creates a second record for someone who already uses EarthCal | Match by `sub`, and test with people who use both apps before inviting everyone |
@@ -514,7 +515,7 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 | Connecting apps | Its own phase, with a redesigned screen and custom permission icons |
 | Permanent address in every token | `https://buwana.org`. Changing it later would mean updating every app |
 | App approval | Not needed to go live. An optional review by a GEA admin earns the Approved Buwana App check |
-| Access to 1.0's accounts | Encryption turned on by the host, then an SSH tunnel, with a private API as the fallback |
+| Access to 1.0's accounts | A small private accounts API in 1.0. 2.0 asks when it needs something; accounts are never copied |
 | Server | Its own VPS |
 | Refusing a permission | All or nothing. "No thanks" leads to a page that explains the permissions, with Back (to the connect screen) and Exit (to the app) |
 | Guests | After launch, in Phase 8 |
@@ -525,7 +526,6 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 
 | Question | Recommended | Needed by |
 | --- | --- | --- |
-| Which way will 1.0's host let 2.0 reach the accounts? | Encryption first, then an SSH tunnel, then the private API | Phase 1 |
 | Which watershed size feels like home? | Try two or three levels first | Phase 2 |
 | What do admins check in an Approved Buwana App review, and which changes need a new one? | Who runs the app, its privacy terms and its permissions. A new review when its name, owner, return addresses or permissions change | Phase 3 |
 | Who does the outside security review, and what can we spend? | Ask early, because reviewers book ahead | Phase 4 |

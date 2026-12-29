@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import type { Pool, RowDataPacket } from "mysql2/promise";
 import * as oidc from "openid-client";
-import { TEST_PASSWORD } from "../dev/databases.ts";
+import { TEST_PASSWORD } from "../dev/accounts-api.ts";
 import { ALL_SCOPES, Browser, CALLBACK, startServer } from "./helpers.ts";
 
 const MAYA = { email: "maya@example.org", password: TEST_PASSWORD };
@@ -12,11 +12,10 @@ const BROWSER_APP = { id: "browser-app", secret: undefined };
 
 describe("logging in", () => {
   let issuer: string;
-  let own: Pool;
-  let accounts: Pool;
+  let db: Pool;
   const cleanups: (() => unknown)[] = [];
   before(async () => {
-    ({ issuer, own, accounts } = await startServer(
+    ({ issuer, db } = await startServer(
       { after: (fn) => cleanups.push(fn as () => unknown) },
       "login",
     ));
@@ -258,24 +257,10 @@ describe("logging in", () => {
 
   test("keeps no usable token in the database", async () => {
     const { tokens } = await logIn(BROWSER_APP, MAYA, "openid offline_access");
-    const [rows] = await own.query<RowDataPacket[]>("SELECT * FROM oidc_records_tb");
+    const [rows] = await db.query<RowDataPacket[]>("SELECT * FROM oidc_records_tb");
     const everything = JSON.stringify(rows);
     assert.ok(rows.length > 0);
     assert.ok(!everything.includes(tokens.access_token));
     assert.ok(!everything.includes(tokens.refresh_token ?? ""));
-  });
-
-  test("counts logins in 1.0's tables", async () => {
-    const read = async () => {
-      const [rows] = await accounts.query<RowDataPacket[]>(
-        "SELECT login_count, times_used FROM users_tb JOIN credentials_tb USING (buwana_id) WHERE buwana_id = 101",
-      );
-      return rows[0];
-    };
-    const earlier = await read();
-    await logIn(BROWSER_APP, MAYA, "openid");
-    const later = await read();
-    assert.equal(later?.login_count, earlier?.login_count + 1);
-    assert.equal(later?.times_used, earlier?.times_used + 1);
   });
 });

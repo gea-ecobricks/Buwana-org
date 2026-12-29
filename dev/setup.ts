@@ -1,18 +1,22 @@
-// Prepares this computer for development: made-up accounts, signing keys and a test app.
-// It deletes and remakes the development databases each time.
+// Prepares this computer for development: an empty database, keys and a test app.
+// It deletes and remakes the development database each time.
+import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { readDatabases } from "../src/config.ts";
+import { readOwnDb } from "../src/config.ts";
 import { generateKeys } from "../src/keys.ts";
-import { resetDatabases, TEST_PASSWORD } from "./databases.ts";
+import { TEST_PASSWORD } from "./accounts-api.ts";
+import { resetDatabase } from "./databases.ts";
 
-const { accountsDb, ownDb } = readDatabases(process.env);
-await resetDatabases(accountsDb, ownDb);
+await resetDatabase(readOwnDb(process.env));
 
 mkdirSync("local", { recursive: true });
 if (!existsSync("local/signing-keys.json")) {
   writeFileSync("local/signing-keys.json", JSON.stringify(generateKeys(), null, 2), {
     mode: 0o600,
   });
+}
+if (!existsSync("local/accounts-api-key")) {
+  writeFileSync("local/accounts-api-key", randomBytes(32).toString("base64url"), { mode: 0o600 });
 }
 if (!existsSync("local/apps.json")) {
   const app = {

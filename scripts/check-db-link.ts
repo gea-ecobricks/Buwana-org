@@ -66,7 +66,13 @@ async function checkLink(): Promise<void> {
       password: DB1_PASSWORD,
       ...(viaSsh
         ? {}
-        : { ssl: { rejectUnauthorized: true, verifyIdentity: true, ...(DB1_CA_FILE && { ca: readFileSync(DB1_CA_FILE) }) } }),
+        : {
+            ssl: {
+              rejectUnauthorized: true,
+              verifyIdentity: true,
+              ...(DB1_CA_FILE && { ca: readFileSync(DB1_CA_FILE) }),
+            },
+          }),
     });
     report(true, "Logged in");
   } catch (error) {
@@ -89,7 +95,10 @@ async function checkLink(): Promise<void> {
         report(false, `Can read ${table}, which 2.0 must not reach`);
       } catch (error) {
         const denied = errorCode(error) === "ER_TABLEACCESS_DENIED_ERROR";
-        report(denied, denied ? `Kept out of ${table}` : `Couldn't check ${table}: ${errorCode(error)}`);
+        report(
+          denied,
+          denied ? `Kept out of ${table}` : `Couldn't check ${table}: ${errorCode(error)}`,
+        );
       }
     }
   } finally {

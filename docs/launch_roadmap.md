@@ -92,11 +92,11 @@ flowchart LR
 **Repository**
 
 - [x] Create the TypeScript project, with tests
-- [ ] Add code style checks
+- [x] Add code style checks
 - [ ] Run the checks on every pull request, and protect `main` so that they must pass
 - [ ] Turn on secret scanning and dependency alerts
 - [ ] Deploy merged changes to the test copy automatically. The live server needs a manual step
-- [ ] Add a `SECURITY.md` with a private way to report problems
+- [x] Add a `SECURITY.md` with a private way to report problems
 - [x] Add setup and test commands to the README
 
 **Done when**

@@ -5,7 +5,11 @@ import { parseGreeting } from "../scripts/db-greeting.ts";
 function greeting(flags: number): Buffer {
   const capabilities = Buffer.alloc(2);
   capabilities.writeUInt16LE(flags);
-  const body = Buffer.concat([Buffer.from("\x0a10.11.20-MariaDB\0"), Buffer.alloc(13), capabilities]);
+  const body = Buffer.concat([
+    Buffer.from("\x0a10.11.20-MariaDB\0"),
+    Buffer.alloc(13),
+    capabilities,
+  ]);
   return Buffer.concat([Buffer.from([body.length, 0, 0, 0]), body]);
 }
 

@@ -165,7 +165,7 @@ In 2.0, admins do most of the confirming. In 3.0, it opens to the community. An 
 - Each app receives only what its scopes allow.
 - Buwana runs on its own server, so a break-in on another site can't reach everyone's logins.
 
-**Found a security problem?** Please don't open a public issue. Contact the GEA privately through [ecobricks.org](https://ecobricks.org/en/about.php).
+**Found a security problem?** Please don't open a public issue. See [SECURITY.md](SECURITY.md) for how to report it privately.
 
 ### Running it
 
@@ -175,6 +175,7 @@ You need Node.js 26. So far there is only a "hello" page.
 npm install
 npm run dev            # http://localhost:3000
 npm run check:types
+npm run check:style    # npm run fix:style tidies the code
 npm test
 ```
 

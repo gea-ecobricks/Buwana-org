@@ -12,6 +12,8 @@
     "start": "node --env-file-if-exists=.env src/server.ts",
     "dev": "node --watch --env-file-if-exists=.env src/server.ts",
     "check:types": "tsc",
+    "check:style": "biome check --error-on-warnings",
+    "fix:style": "biome check --write",
     "check:db-link": "node --env-file-if-exists=.env scripts/check-db-link.ts",
     "test": "node --test"
   },
@@ -20,6 +22,7 @@
     "mysql2": "^3.27.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"

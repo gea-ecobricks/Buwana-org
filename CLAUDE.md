@@ -16,10 +16,11 @@ Needs Node.js 26 (`.nvmrc`), which runs the TypeScript directly, so there is no 
 
 - `npm run dev`: run locally at `http://localhost:3000`, restarting on changes
 - `npm run check:types`: type check
+- `npm run check:style`: code style check (Biome). `npm run fix:style` fixes what it can
 - `npm test`: all tests. For one file: `node --test test/app.test.ts`
 - `npm run check:db-link`: read-only test of the link to 1.0's database, using `.env` (copy `.env.example`). It never sends the password over an unencrypted link
 
-There is no code style check yet. GitHub Actions (`.github/workflows`) runs the type check, tests and `npm audit`.
+GitHub Actions (`.github/workflows`) runs the type check, style check, tests and `npm audit`.
 
 ## Planned stack
 

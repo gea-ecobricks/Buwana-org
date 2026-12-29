@@ -1,7 +1,7 @@
 # Buwana-org
 Buwana is an open source user authentication platform for regenerative apps.  Its developed by the Global Ecobrick Alliance along Earthen principles to serve and power apps with quantum-safe, human-friendly and Earth-first design.  First built and launched by the [Global Ecobrfick Alliance](https://ecobricks.org/en/about.php) (GEA), it does the job of a "Log in with Google" button, without a corporation in the middle. It also carries something those buttons don't: a person's connection to their watershed and community.
 
-This repository is the home of **Buwana 2.0**, a complete rebuild of the system.  See the old Buwana 1-0 repository here (which in fact is still live as we roll out this new version).
+This repository is the home of **Buwana 2.0**, a complete rebuild of the original PHP system.  See the old Buwana 1-0 repository here (which in fact is still live as we roll out this new version).
 
 **Contents:** [Why we built our own login](#why-we-built-our-own-login) · [Buwana 1.0](#buwana-10) · [Buwana 2.0](#buwana-20) · [Technical overview](#technical-overview) · [Looking ahead to 3.0](#looking-ahead-to-30) · [The name](#where-the-name-comes-from) · [Stewardship and licence](#stewardship-and-licence)
 

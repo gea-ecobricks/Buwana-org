@@ -1,124 +1,472 @@
-# Buwana 2.0 roadmap
+# Buwana 2.0 launch roadmap
 
-Updated December 27, 2026
+Updated December 29, 2026
 
-This is the plan for moving from [Buwana 1.0](https://github.com/gea-ecobricks/Buwana/), the PHP system our apps use today, to **Buwana 2.0**: a new login server, in this repository, at a new address, `buwana.org`. The design behind it is in [architecture.md](architecture.md).
+This is the working plan for building and launching Buwana 2.0 in this repository. It covers the order of work, what each phase must deliver, and what we still need to decide.
 
-This plan is written for the development team. It covers what we are building, the order we will build it in, what happens to the 1.0 repository, and what we still need to decide.
+- For why we are building 2.0, see the [README](../README.md).
+- For how each part is designed, including tables, tokens and rules, see the [architecture](architecture.md). This plan links to it instead of repeating it.
 
 **Contents**
 
-1. [The short version](#1-the-short-version)
-2. [Where we are now](#2-where-we-are-now)
-3. [Where we are going](#3-where-we-are-going)
-4. [What happens to the 1.0 repository](#4-what-happens-to-the-10-repository)
-5. [The phases](#5-the-phases)
-6. [Design reference](#6-design-reference)
-7. [Moving an app](#7-moving-an-app)
+1. [Launch goal](#1-launch-goal)
+2. [Where we are](#2-where-we-are)
+3. [How we work](#3-how-we-work)
+4. [Phases before launch](#4-phases-before-launch)
+5. [Phases after launch](#5-phases-after-launch)
+6. [Checklist for moving an app](#6-checklist-for-moving-an-app)
+7. [Changes needed in 1.0](#7-changes-needed-in-10)
 8. [Risks](#8-risks)
-9. [Decisions we still need](#9-decisions-we-still-need)
-10. [After 2.0](#10-after-20)
+9. [Decisions](#9-decisions)
 
-## 1. The short version
+## 1. Launch goal
 
-**2.0 proves who you are. 3.0 will show where you belong and what you care for.**
+Buwana 2.0 launches when all three of these are true:
 
-| | Buwana 1.0 | Buwana 2.0 |
-| --- | --- | --- |
-| Repository | [`gea-ecobricks/Buwana`](https://github.com/gea-ecobricks/Buwana) | This one, `gea-ecobricks/Buwana-org` |
-| Address | `buwana.ecobricks.org` | `buwana.org`. The domain is ours, but nothing runs there yet |
-| Language | PHP | TypeScript on Node.js |
-| Login protocol | Written by hand | A maintained OpenID Connect library |
-| Status | Live, serving all our apps | Phase 0 has begun |
+1. **Bearthen** runs on 2.0.
+2. **EarthCal** runs on 2.0.
+3. **At least three real Bearthen users have connected their Buwana accounts to EarthCal**, using the new connect screen.
 
-How we will do it:
+The third point is the heart of it. One account that opens many apps is what Buwana is for, so we launch once we have seen it work between two live apps.
 
-- **Build beside, not on top.** 2.0 is a fresh codebase. 1.0 stays online the whole time.
-- **Share the accounts.** Both servers use the same accounts, so nobody signs up again.
-- **Move one app at a time.** Bearthen goes first and GoBrik last. Any app can switch back.
-- **Retire 1.0 last,** once every app has moved.
+AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move afterwards.
 
-We're starting! Each phase ends when its "done when" list is met.
+## 2. Where we are
 
-## 2. Where we are now
+| Item | Status |
+| --- | --- |
+| Repository, README, licence, architecture | Done |
+| Code | A "hello" page, tests, automatic checks and a database link tester. Not running on a server yet |
+| Server | Will be its own VPS. Not set up yet |
+| `buwana.org` | We own the domain. Nothing runs there yet |
+| Link to 1.0's accounts | The database is reachable but doesn't offer encryption (checked December 29, 2026). The next step is to ask the host |
 
-Buwana 1.0 began in March 2025 as a copy of GoBrik's account pages and launched that June. It gives our apps one shared account without a corporate login. It works, and it proved the idea.
+**Next step:** ask 1.0's host about encryption and SSH tunnels, and continue Phase 0.
 
-It has also shown us its limits:
+## 3. How we work
 
-- **The login protocol is written by hand** in [`authorize.php`](https://github.com/gea-ecobricks/Buwana/blob/main/authorize.php) and [`token.php`](https://github.com/gea-ecobricks/Buwana/blob/main/token.php). This is where mistakes are most costly.
-- **It grew out of another app.** Old copies of pages and unused scripts all have to be kept safe.
-- **Tokens can't be cancelled,** and there are no refresh tokens, which phone apps need to stay logged in.
-- **Tokens are signed with RSA,** which future quantum computers are expected to break.
-- **Watersheds are plain text.** Two neighbours can end up with different spellings of the same place.
-- **There is no way to know who is real.** Nothing shows whether anyone has met the person behind an account.
-- **The app manager is basic.** App settings are long forms where every field is required and images are pasted as web addresses.
-- **Some apps are tied to its database,** not just its login. See [GoBrik](#gobrik).
+One developer builds 2.0 with AI assistance, so phases run one after another. Without a second developer to catch mistakes, we rely on:
 
-Fixing these inside 1.0 would mean replacing most of it while every app depends on it. A separate 2.0 is safer.
+- **Automatic checks.** Types, tests, code style and dependency alerts must pass before a change is merged.
+- **Tests first for anything that touches login.** This includes tokens, passwords, sessions, permissions and connections.
+- **A separate AI review** of each security-sensitive change, in a fresh session that didn't write the code.
+- **An outside human security review** before real accounts use 2.0, in Phase 4, and a follow-up before launch.
+- **A backup admin.** Mike O'Flanagan can restore the service if the developer is unavailable. This needs separate access and written steps.
 
-## 3. Where we are going
+A phase ends when its "done when" list is met, not on a date.
+
+## 4. Phases before launch
 
 ```mermaid
-flowchart TB
-    subgraph apps[Apps]
-        new["On 2.0<br/>Bearthen first"]
-        old["Still on 1.0<br/>AirBuddy, HopeTurtles, Turtle Wrangler, EarthCal, GoBrik"]
-    end
-    b2["Buwana 2.0<br/>buwana.org<br/>TypeScript on Node.js"]
-    b1["Buwana 1.0<br/>buwana.ecobricks.org<br/>PHP"]
-    db2[("2.0 database<br/>Sessions, tokens, app settings,<br/>watersheds, IDauth, guests,<br/>profile items, app events")]
-    db1[("1.0 database<br/>Accounts, passwords, app connections<br/>until 1.0 retires")]
-    old -->|one app at a time| new
-    new --> b2
-    old --> b1
-    b2 --> db2
-    b2 -->|encrypted link| db1
-    b1 --> db1
+flowchart LR
+    p0[0. Foundations] --> p1[1. Core login]
+    p1 --> p2[2. Sign-up<br/>and places]
+    p2 --> p3[3. App manager,<br/>first stage]
+    p3 --> p4[4. Bearthen<br/>moves]
+    p4 --> p5[5. Connecting<br/>apps]
+    p5 --> p6[6. EarthCal<br/>moves]
+    p6 --> p7([7. Launch])
 ```
 
-What people will notice:
+### Phase 0: Foundations
 
-- The same email, password and account, with familiar sign-up and login screens
-- A watershed chosen from a map
-- "Continue as guest" in apps that offer it
-- A check beside the name of anyone who has been confirmed in person
-- Control over who sees each part of their profile, and a way to download or delete everything
+**Goal:** a server, an address, and proof that 2.0 can reach 1.0's accounts.
 
-What developers will notice:
+**Test the database link first**
 
-- A standard OpenID Connect server that works with ordinary client libraries
-- Refresh tokens, and access that can be cancelled
-- A new app manager with a test mode, a test login and a history of changes
+- [x] Check whether 1.0's database offers encryption. It doesn't today
+- [ ] Ask the host to turn encryption on, and whether the account allows SSH tunnels. `npm run check:db-link` tests both
+- [ ] If either works, create a database user limited to the tables in [section 7](#7-changes-needed-in-10)
+- [ ] If neither works, plan a small private accounts API in the 1.0 repository, and build it before Phase 1
+- [ ] Measure the delay the link adds to a login
 
-### Technology
+**Server and address**
 
-| Part | Choice | Why |
+- [ ] Set up the VPS with Ubuntu LTS, nginx, systemd, Node.js 26 and MySQL 8.4. Choose an Ubuntu version with OpenSSL 3.5 or later
+- [ ] Set up a test copy with its own database and made-up accounts, at its own address
+- [ ] Point `buwana.org` at the server, with HTTPS
+- [ ] Protect the domain account with two-step login, a registrar lock and automatic renewal
+- [ ] Set up nightly encrypted backups, and restore one to prove they work
+- [ ] Give Mike O'Flanagan separate admin access to the server, backups, domain and this repository, and have Mike restore a backup from the written steps
+
+**Repository**
+
+- [x] Create the TypeScript project, with tests
+- [ ] Add code style checks
+- [ ] Run the checks on every pull request, and protect `main` so that they must pass
+- [ ] Turn on secret scanning and dependency alerts
+- [ ] Deploy merged changes to the test copy automatically. The live server needs a manual step
+- [ ] Add a `SECURITY.md` with a private way to report problems
+- [x] Add setup and test commands to the README
+
+**Done when**
+
+- a "hello" page runs at `https://buwana.org`
+- a merged change reaches the test copy automatically
+- the test copy can read a made-up account through the link or the fallback API
+
+### Phase 1: Core login
+
+**Goal:** a test app can log someone in through 2.0 with an existing account.
+
+Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
+
+- [ ] Set up oidc-provider with storage in 2.0's own database
+- [ ] Read 1.0's accounts and check existing password hashes
+- [ ] Send the same `sub` and `buwana_id` as 1.0 for every account
+- [ ] Build login, logout, email codes and password reset
+- [ ] Issue ID, access and refresh tokens, with cancellation
+- [ ] Sign ID tokens with ML-DSA-65 or ES256, set per app, with keys in protected files and scheduled replacement
+- [ ] Support both kinds of app: those with a server and a secret, and those without, such as browser and desktop apps, which use PKCE
+- [ ] Add a plain permission screen, so that no app receives data without agreement. Phase 5 replaces it
+- [ ] Send `idauth` as `none` and `account_type` as `member` from the first day
+- [ ] Carry each person's language and light or dark setting, as 1.0 does
+- [ ] Limit repeated attempts, and log security events without personal details
+- [ ] Run the [OpenID conformance tests](https://openid.net/certification/) as part of the automatic checks
+
+**Done when**
+
+- a trial copy of Bearthen logs in through 2.0, stays logged in past 90 minutes, and logs out
+- a cancelled token stops working
+- the conformance tests pass
+- a comparison of test accounts shows identical IDs on 1.0 and 2.0
+
+### Phase 2: Sign-up and places
+
+**Goal:** a new person can create an account on 2.0, and control their data.
+
+Design: [Watersheds](architecture.md#watersheds), [Groundwork for 3.0](architecture.md#groundwork-for-30)
+
+- [ ] Rebuild the sign-up screens with 1.0's steps
+- [ ] Try two or three HydroBASINS levels on Luzon and in one other region we know, then choose one
+- [ ] Import the basin shapes, and build the watershed step with its map
+- [ ] Give watersheds and communities permanent IDs
+- [ ] Write each confirmed watershed name back to 1.0's `location_watershed`
+- [ ] Store profile items with visibility settings, starting as "only me"
+- [ ] Build download and delete, including telling connected apps about a deletion
+- [ ] Record each consent separately: privacy terms, optional cookies, newsletter
+- [ ] Bring across all seven languages
+- [ ] Test on phones, with a keyboard and with a screen reader, and set a page weight limit
+
+**Done when**
+
+- a person who signs up on 2.0 can also log in to an app still on 1.0
+- they can download and delete their data
+
+### Phase 3: App manager, first stage
+
+**Goal:** apps can be set up and run safely on 2.0.
+
+Design: [App manager](architecture.md#app-manager), [App approval](architecture.md#app-approval)
+
+This stage covers what logins need. The rest comes in Phase 9.
+
+- [ ] Build the Login section: return addresses, client secret, signing method and test login
+- [ ] Build the Permissions section. For each permission, the app says **why it needs it**. The connect screen in Phase 5 shows this to people
+- [ ] Build the Team section: owner, developer, designer and viewer
+- [ ] Build the Activity section: who changed what, and recent login errors
+- [ ] Build simple Overview and Identity sections, including the app's name, icon, terms and privacy links
+- [ ] Add test and live modes. In test mode, only the app's team can log in. An owner can go live without approval once automatic checks on the app's login settings pass
+- [ ] Let GEA admins turn off a misused app
+- [ ] Add the optional Approved Buwana App review, with its green check mark
+- [ ] Show secrets once, store them as hashes, and let an old one work for a set time during replacement
+- [ ] Ask for a fresh login before sensitive changes, and email the app's owners
+- [ ] Bring Bearthen's and EarthCal's settings across from 1.0, with new keys and secrets
+
+**Done when**
+
+- a team member can register a test app and log in to it without help
+- Bearthen's settings are managed here
+- turning an app off stops its logins
+
+### Phase 4: Bearthen moves
+
+**Goal:** the first real app runs on 2.0.
+
+Bearthen goes first because it is new, lightly used and already on Node. Its server also accepts random access tokens already, and finds its users by `sub`.
+
+**Before any real account uses 2.0**
+
+- [ ] Get an outside security review of login, tokens, sign-up, the app manager and the link to 1.0, and fix what it finds
+- [ ] Compare IDs on 1.0 and 2.0 for every Bearthen user
+- [ ] Practise switching back to 1.0
+- [ ] Set up monitoring and alerts for logins, errors and the link to 1.0
+
+**Move**
+
+- [ ] Update Bearthen's server. RS256 and the key address (`jwks.php`) are fixed in its code, in `src/auth/jwks.js` and `src/config.js`
+- [ ] Move the website, `b.earthen.io`
+- [ ] Release a phone app that uses 2.0. The 1.0 address is fixed in `buwana_auth.py`
+- [ ] Have Bearthen's server accept both 1.0 and 2.0 logins until old phone versions are gone
+- [ ] Watch for two weeks: failed logins, errors, speed and support messages
+
+**Done when**
+
+- existing users keep their books and settings
+- new users can sign up
+- the phone app stays logged in
+- two weeks pass without a serious problem
+
+### Phase 5: Connecting apps
+
+**Goal:** a person with a Buwana account can connect it to another app, understand what they are sharing, and change their mind.
+
+We build and test this with Bearthen and a test copy of EarthCal. Real EarthCal users come in Phase 6.
+
+**What 1.0 does today, and what must change**
+
+| 1.0 today | 2.0 |
+| --- | --- |
+| Someone already logged in to Buwana can be passed to a new app without seeing the connect page, because `authorize.php` doesn't check for a connection | Every login checks for a connection. No connection, no data |
+| The page lists permissions from the app's settings, not from the request | It shows exactly what the app is asking for now |
+| It has no entries for `buwana:basic`, `buwana:profile` or the two profile API permissions, so it doesn't show them | Every permission has its own icon, name and explanation |
+| It saves that a person connected, but not what they agreed to | Each agreed permission is saved, with its date and the wording shown |
+| Buwana creates the person's record in the app, sometimes by writing to the app's database | The app creates its own record at the person's first login |
+
+**The connection system**
+
+- [ ] Save each person's agreed permissions for each app in 2.0's database, using oidc-provider's grants
+- [ ] Record the connection in 1.0's `user_app_connections_tb` too, so 1.0 and 2.0 agree until 1.0 retires
+- [ ] Recognise people who connected on 1.0. We don't know what they agreed to, so show them the new screen once
+- [ ] Ask again only when an app wants something new, and show only what is new
+- [ ] Send the person back to where they were in the app after connecting, on websites, phones and desktop apps
+- [ ] Treat permissions as all or nothing. A person agrees to everything the app asks for, or doesn't connect
+- [ ] When someone exits without connecting, save no connection and send them back to the app's registered return address with the standard `access_denied` reply. The reply says nothing about the person
+- [ ] Tell the app nothing about the person until they have agreed
+
+**The connect screen**
+
+- [ ] Redesign the page to be shorter and clearer: the person's Earthling emoji, the app's icon, one sentence, the permissions, and two buttons: "Connect" and "No thanks"
+- [ ] Show which account is connecting, with a "Not you?" link
+- [ ] Draw a **custom icon for each permission**, as one SVG set that works in light and dark mode
+- [ ] Give each permission a plain name, what it includes, and the app's reason for asking
+- [ ] Separate "always shared" from what this app adds, and "can see" from "can change"
+- [ ] Mark sensitive permissions clearly, such as exact location and changing the profile
+- [ ] Let people open a permission to see their own details that would be shared
+- [ ] Translate the page into all seven languages
+- [ ] Give every icon a text label, and test with a keyboard, a screen reader and a small phone
+- [ ] Try the screen with a few people who haven't seen it, and ask them what the app will be able to see
+
+**The "Sorry" page**
+
+"No thanks" leads here instead of straight out, so that people can make an informed choice.
+
+- [ ] Build a page that says "Sorry, this app requires these permissions"
+- [ ] Describe each permission in more detail than the connect screen: what is shared, why this app needs it, and what the app can and can't do with it
+- [ ] Use the same icons and names as the connect screen
+- [ ] Add a **Back** button, which returns to the connect screen with the login still in progress
+- [ ] Add an **Exit** button, labelled with the app's name, such as "Exit to EarthCal". It ends the attempt and returns the person to the app
+- [ ] Have each app show its own friendly page when this happens, with a way to try again. This works the same on websites, phones and desktop apps
+- [ ] Translate and test it like the connect screen
+
+```mermaid
+flowchart LR
+    c[Connect screen] -->|Connect| a([App, logged in])
+    c -->|No thanks| s["Sorry, this app requires<br/>these permissions"]
+    s -->|Back| c
+    s -->|Exit| e([App's own page,<br/>not logged in])
+```
+
+**Permissions to design icons for**
+
+| Permission | What the person sees | Kind |
 | --- | --- | --- |
-| Language | TypeScript | Catches many mistakes before code runs |
-| Runtime | Node.js 26 LTS | [Supported until April 2029](https://github.com/nodejs/Release). Bearthen, AirBuddy and HopeTurtles already run on Node |
-| Web framework | Express 5 | Already used in our Node apps |
-| Login protocol | [oidc-provider](https://github.com/panva/node-oidc-provider) | A maintained OpenID Connect library |
-| Pages | EJS templates with 1.0's styles | Keeps the current look |
-| Database | MySQL 8.4 LTS | Close to what we run now, with the map lookups watersheds need |
-| Server | Its own small VPS: Ubuntu LTS, nginx, systemd | A break-in on another site can't reach everyone's logins |
+| `openid`, `buwana:basic` | Your ID, first name, email and Earthling emoji | Always shared |
+| `buwana:profile` | Your wider profile, such as last name, language and birth date | Can see |
+| `buwana:community` | Your community | Can see |
+| `buwana:bioregion` | Your watershed and general location | Can see |
+| Exact location (new, not named yet) | Your exact coordinates | Can see, sensitive |
+| `buwana:profile.read` | Read your profile from Buwana while you use the app | Can see |
+| `buwana:profile.write` | Change your Buwana profile | Can change, sensitive |
 
-## 4. What happens to the 1.0 repository
+Every app also receives the person's IDauth level and account type. The screen says so under "always shared".
 
-[`gea-ecobricks/Buwana`](https://github.com/gea-ecobricks/Buwana) stays the home of 1.0 until the last app has moved. Then it is archived.
+**Managing connections**
 
-**From now on, 1.0 gets:**
+- [ ] Build a "My apps" page: each connected app, what it can see, when it was connected and last used
+- [ ] Add "Disconnect", which cancels the app's tokens at once and removes the connection in 1.0
+- [ ] Explain that disconnecting doesn't delete what the app already holds, and link to the app for that
 
-- security and bug fixes
-- the small bridge changes listed below
-- nothing else. New features go into 2.0
+**Tests**
 
-**Bridge changes to make in 1.0**
+- [ ] A new connection, a returning one, one made on 1.0, a disconnected one, and an app that asks for more
+- [ ] "No thanks", then Back and Connect, and "No thanks", then Exit
+- [ ] Logged in already, not logged in, and logged in as someone else
+- [ ] An app that asks for a permission it isn't registered for is refused
 
-- [ ] A database user for 2.0 that can reach only `users_tb`, `credentials_tb`, `communities_tb`, `user_app_connections_tb`, and lookup tables such as `countries_tb` and `languages_tb`
-- [ ] An encrypted connection to the database from the new server
-- [ ] A new `idauth` column in `users_tb`, sent to apps by [`token.php`](https://github.com/gea-ecobricks/Buwana/blob/main/token.php) and [`userinfo.php`](https://github.com/gea-ecobricks/Buwana/blob/main/userinfo.php)
-- [ ] A notice in the README pointing to this repository
+**Done when**
+
+- a Bearthen test user opens the EarthCal test copy, connects without typing their password again, and lands in EarthCal logged in
+- the `sub` is the same in both apps
+- EarthCal receives only what the person agreed to
+- someone who exits from the "Sorry" page returns to EarthCal's own page, not connected, and EarthCal has received nothing about them
+- after disconnecting, EarthCal loses access and the connect screen appears next time
+- people who try the screen can correctly say what the app will see
+
+### Phase 6: EarthCal moves
+
+**Goal:** EarthCal runs on 2.0, and real Bearthen users connect to it.
+
+EarthCal is quite different from Bearthen. It runs on PHP and in the browser, has Snap and Mac desktop apps, and reads some Buwana data directly.
+
+**Prepare.** This can start early, while EarthCal is still on 1.0.
+
+- [ ] List every place EarthCal uses Buwana's database, pages or APIs, and replace direct database use
+- [ ] List which versions of the desktop apps are in use, and how each one logs in
+- [ ] Make EarthCal create its own user record at first login, instead of relying on Buwana to do it
+
+**Move**
+
+- [ ] Follow the [checklist for moving an app](#6-checklist-for-moving-an-app)
+- [ ] Use ES256 for EarthCal, unless its token checks can move to a server that supports ML-DSA-65
+- [ ] Keep refresh tokens out of ordinary browser storage. Hold them on EarthCal's server where possible
+- [ ] Allow only EarthCal's own addresses to call 2.0 from a browser
+- [ ] Move the website, `earthcal.app`, then release the Snap and Mac apps
+- [ ] Accept both 1.0 and 2.0 logins until old desktop versions are gone
+
+**Prove the connection with real people**
+
+- [ ] Invite three Bearthen users to connect to EarthCal
+- [ ] Choose them to cover three cases: an old 1.0 account, an account made on 2.0, and someone who already uses EarthCal
+- [ ] Ask each of them what was unclear, and find out why anyone stopped
+- [ ] Fix what we learn, then invite the rest
+
+**Done when**
+
+- existing EarthCal users keep their calendars and settings
+- at least three real Bearthen users have connected to EarthCal, with no duplicate or mixed-up accounts
+- two weeks pass without a serious problem
+
+### Phase 7: Launch
+
+**Goal:** Buwana 2.0 is public, and we are ready to support it.
+
+**Ready to launch**
+
+- [ ] Finish a follow-up security review, covering the connect system and EarthCal's browser and desktop logins
+- [ ] Test under more load than we expect
+- [ ] Restore a backup, and practise switching each app back
+- [ ] Write the steps for common problems: the link to 1.0 failing, a leaked secret, a stolen account, a full outage
+- [ ] Check that Mike O'Flanagan can follow them
+- [ ] Check the privacy terms, HydroBASINS and OpenStreetMap credits, and licences
+
+**Public pages**
+
+- [ ] Build a home page at `buwana.org` that explains Buwana in plain words
+- [ ] Publish a guide for developers who want to add Buwana to their app
+- [ ] Add a status page and a way to get help
+- [ ] Update the README, and add a notice to the 1.0 repository
+
+**Announce**
+
+- [ ] Tell Bearthen and EarthCal users first, then the wider GEA community
+- [ ] Watch closely for the first two weeks
+
+**Done when:** all three points of the [launch goal](#1-launch-goal) are met and the lists above are complete.
+
+## 5. Phases after launch
+
+```mermaid
+flowchart LR
+    p7([7. Launch]) --> p8[8. Guests, IDauth<br/>and app events]
+    p8 --> p9[9. The other<br/>apps move]
+    p9 --> p10[10. Retire 1.0]
+```
+
+### Phase 8: Guests, IDauth and app events
+
+**Goal:** people can try an app as a guest, be confirmed in person, and let apps share what they do.
+
+Design: [Guest sign-up](architecture.md#guest-sign-up), [IDauth](architecture.md#idauth-community-identity-checks), [Events from apps](architecture.md#events-from-apps)
+
+- [ ] Build guest sign-up, and turning a guest into a full account with the same `sub`
+- [ ] Add "Continue as guest" to Bearthen first, once we decide what guests can do there
+- [ ] Delete unused guests on schedule, and tell the apps
+- [ ] Build the confirmation screens with one-time QR codes, and the admin screens
+- [ ] Require a second login step for Full and Admin holders
+- [ ] Set the first admins directly on the server
+- [ ] Show checks in Bearthen and EarthCal
+- [ ] Copy levels to 1.0, so the other apps can show them
+- [ ] Open app events, with agreement asked on the connect screen
+
+**Done when**
+
+- a guest can try Bearthen, then sign up in full and keep everything they did
+- a check given in person appears in Bearthen, EarthCal and one app still on 1.0
+- a revoked check disappears from the 2.0 apps within about an hour
+
+### Phase 9: The other apps move
+
+**Goal:** every app uses 2.0.
+
+- [ ] Finish the app manager: Look and feel, People, and the setup guide
+- [ ] Move AirBuddy. It finds users by `buwana_id`
+- [ ] Move HopeTurtles and Turtle Wrangler. RSA is fixed in the code, and the Android app needs a release
+- [ ] Move the Learning site, which runs on Moodle and has its own special case in 1.0's connect code
+- [ ] Move GoBrik
+
+**GoBrik is the largest piece.** About 80 of its files connect straight to Buwana's database, and about 50 run queries on it. This work can start while GoBrik is still on 1.0:
+
+1. List what those files read and write.
+2. Sort them into data GoBrik gets at login, data it should store itself, and data it must ask Buwana for.
+3. Build the few Buwana APIs that are really needed.
+4. Move the files over in small groups.
+
+GoBrik's own guest sign-up keeps working until it moves. Its confirmed guests then move into Buwana.
+
+**Done when:** no app has used 1.0 for a month.
+
+### Phase 10: Retire 1.0
+
+- [ ] Move accounts and connections into 2.0's database, after practising on a copy
+- [ ] Move passwords to Argon2id as people log in
+- [ ] Redirect old `buwana.ecobricks.org` links
+- [ ] Keep a final encrypted backup for an agreed time
+- [ ] Switch off 1.0 and archive its repository
+
+**Done when:** 1.0 is off and nobody notices.
+
+After this, work on [Buwana 3.0](architecture.md#looking-ahead-to-30) can begin.
+
+## 6. Checklist for moving an app
+
+**Prepare**
+
+- [ ] Register the app on 2.0, in test mode, with a reason for each permission
+- [ ] Ask only for permissions the app uses
+- [ ] Change the issuer, key address and signing method, including any fixed in the code
+- [ ] Check the issuer, audience, expiry and nonce of each login
+- [ ] Use refresh tokens where people should stay logged in
+- [ ] Create the app's own user record at first login, found by `sub`
+- [ ] Add a page for people who chose not to connect, shown when the app receives `access_denied`
+- [ ] Replace links to 1.0's pages and APIs, and any direct database use
+- [ ] Decide whether to accept guests. If the app finds users by `buwana_id`, switch it to `sub` first
+
+**Test**
+
+- [ ] An old account, a new account, and one that has used several apps
+- [ ] Connecting, declining, disconnecting and connecting again
+- [ ] Every platform the app runs on
+
+**Go live**
+
+- [ ] Compare IDs for all of the app's users
+- [ ] Keep the old settings ready, and practise switching back
+- [ ] Watch for two weeks before starting the next app
+
+**Switching back** means restoring the app's old settings. It works because accounts are shared and IDs are identical. People log in again, and guests can't log in on 1.0 until they have a full account.
+
+## 7. Changes needed in 1.0
+
+These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana). Apart from security and bug fixes, 1.0 gets nothing else.
+
+| Change | Needed by |
+| --- | --- |
+| Encrypted database access for 2.0, or a private accounts API | Phase 0 |
+| A database user limited to `users_tb`, `credentials_tb`, `communities_tb`, `user_app_connections_tb` and lookup tables | Phase 0 |
+| Up-to-date security, with fresh signing keys and app secrets | Phase 0 |
+| A notice in the README pointing here | Phase 7 |
+| An `idauth` column in `users_tb`, sent by `token.php` and `userinfo.php` | Phase 8 |
 
 **What moves, and what doesn't**
 
@@ -130,359 +478,57 @@ What developers will notice:
 | Permission names, such as `buwana:profile` | Kept, so apps change as little as possible |
 | [Light and dark mode rules](https://github.com/gea-ecobricks/Buwana/blob/main/docs/color-mode-policy.md) | Kept |
 | `authorize.php`, `token.php`, `userinfo.php` | Replaced by the library |
-| Sign-up, login and app-connect pages | Rebuilt with the same steps |
+| Sign-up and login pages | Rebuilt with the same steps |
+| App-connect page | Redesigned. See [Phase 5](#phase-5-connecting-apps) |
 | App manager | Rebuilt and redesigned |
 | Writing new users straight into an app's database | Dropped. Each app creates its own record at a person's first login |
 | Old page versions, such as `login-old.php` | Left behind |
-| Support chat in `cs_system/` | To decide. See [section 9](#9-decisions-we-still-need) |
-
-## 5. The phases
-
-```mermaid
-flowchart LR
-    p0[0. Foundations] --> p1[1. Core login]
-    p1 --> p2[2. Sign-up<br/>and places]
-    p1 --> p3[3. App manager,<br/>first stage]
-    p2 --> p4[4. Bearthen<br/>moves]
-    p3 --> p4
-    p4 --> p5[5. IDauth<br/>and app events]
-    p5 --> p6[6. The other<br/>apps move]
-    p6 --> p7[7. Retire 1.0]
-```
-
-Phases 2 and 3 can run side by side. Everything else depends on the phase before it.
-
-### Phase 0: Foundations
-
-**Goal:** a repository, a server and an address, with the big decisions made.
-
-- [ ] Make the decisions marked "before Phase 1" in [section 9](#9-decisions-we-still-need)
-- [x] Create the new repository, with the README, architecture document and licence files
-- [ ] Protect the main branch: changes need a review and passing tests
-- [ ] Turn on secret scanning. No key, password or token ever goes into Git
-- [ ] Set up automatic checks: types, tests, code style and dependency alerts
-- [ ] Set up the server, with a separate test copy that has its own database and made-up accounts
-- [ ] Point `buwana.org` at the server, with HTTPS. Protect the domain account with two-step login, a registrar lock and automatic renewal
-- [ ] Prove that the server can reach 1.0's database over an encrypted link
-- [ ] Set up nightly backups, and restore one to prove they work
-- [ ] Bring 1.0's security up to date, including fresh signing keys and app secrets
-- [ ] Agree on a private place to report and track security problems
-
-**Done when:** a "hello" page runs at `https://buwana.org`, a merged change reaches the test copy automatically, and the test copy can read a made-up account through the encrypted link.
-
-### Phase 1: Core login
-
-**Goal:** a test app can log someone in through 2.0 with an existing account.
-
-- [ ] Set up oidc-provider with our settings and database
-- [ ] Read accounts from 1.0's database and check the existing password hashes
-- [ ] Build login, logout, email codes and password reset
-- [ ] Issue the three kinds of token, with refresh and cancellation
-- [ ] Set up signing keys in protected files, with scheduled replacement
-- [ ] Send the same `sub` and `buwana_id` as 1.0 for every existing account
-- [ ] Include `idauth` in every login from the first day, as `none`
-- [ ] Limit repeated attempts, and record security events without personal details
-- [ ] Run the [OpenID conformance tests](https://openid.net/certification/)
-
-**Done when:** a trial copy of Bearthen logs in through 2.0, stays logged in past 90 minutes, and logs out. The conformance tests pass, and a comparison of test accounts shows identical IDs on 1.0 and 2.0.
-
-### Phase 2: Sign-up and places
-
-**Goal:** a new person can create an account on 2.0.
-
-- [ ] Rebuild the sign-up and app-connect screens
-- [ ] Import the river basin shapes, and build the watershed step with its map
-- [ ] Give watersheds and communities permanent IDs
-- [ ] Write each confirmed watershed name back to 1.0's `location_watershed`
-- [ ] Store profile items with visibility settings
-- [ ] Build download and delete, including telling connected apps about a deletion
-- [ ] Record each consent separately: privacy terms, optional cookies, newsletter
-- [ ] Bring across all seven languages, and test the pages on phones, with a keyboard and with a screen reader
-
-**Done when:** a person who signs up on 2.0 can also log in to an app that is still on 1.0, and can download and delete their data.
-
-### Phase 3: App manager, first stage
-
-**Goal:** apps can be set up and run safely on 2.0.
-
-- [ ] Build the Login, Permissions, Team and Activity sections
-- [ ] Add test and live modes, with automatic checks before an app goes live
-- [ ] Let GEA admins turn off a misused app
-- [ ] Add the Approved Buwana App review, with its green check mark
-- [ ] Add the test login
-- [ ] Bring across each app's settings from 1.0, with new keys and secrets
-
-**Done when:** a team member can register a test app and log in to it without help, and Bearthen's settings are managed there.
-
-### Phase 4: Bearthen moves
-
-**Goal:** the first real app runs on 2.0.
-
-- [ ] Move the website, `b.earthen.io`
-- [ ] Release a phone app version that uses 2.0, with Bearthen's server accepting both 1.0 and 2.0 logins until old versions are gone
-- [ ] Add "Continue as guest", if there is something useful for guests to do
-- [ ] Watch for two weeks: failed logins, errors, speed and support messages
-
-**Done when:** existing users keep their books and settings, new users can sign up, the phone app stays logged in, and we have practised switching back to 1.0.
-
-Bearthen goes first because it is new, lightly used and already on Node. Its server also accepts random access tokens already, and finds its users by `sub`.
-
-### Phase 5: IDauth and app events
-
-**Goal:** people can be confirmed in person, and apps can share what people do.
-
-- [ ] Build the confirmation screens with their one-time QR codes, and the admin screens
-- [ ] Set the first admins directly on the server
-- [ ] Require a second login step for Full and Admin holders
-- [ ] Show checks in Bearthen, then add `idauth` to 1.0 for the other apps
-- [ ] Open app events, with GoBrik as a likely first sender
-
-**Done when:** a check given in person appears in Bearthen and in one app still on 1.0, and disappears from Bearthen within about an hour of being revoked.
-
-### Phase 6: The other apps move
-
-**Goal:** every app uses 2.0.
-
-- [ ] Finish the app manager: Look and feel, People, and the setup guide
-- [ ] Move AirBuddy
-- [ ] Move HopeTurtles and Turtle Wrangler
-- [ ] Move EarthCal
-- [ ] Move GoBrik
-
-Each app follows the checklist in [section 7](#7-moving-an-app).
-
-**Done when:** no app has used 1.0 for a month.
-
-### Phase 7: Retire 1.0
-
-- [ ] Move accounts into 2.0's database, after practising on a copy
-- [ ] Move passwords to stronger hashing (Argon2id) as people log in
-- [ ] Redirect old `buwana.ecobricks.org` links
-- [ ] Keep a final encrypted backup for an agreed time
-- [ ] Switch off 1.0 and archive its repository
-
-**Done when:** 1.0 is off and nobody notices.
-
-## 6. Design reference
-
-### Accounts
-
-Until 1.0 retires, its database is the only home for accounts. Copying them would let passwords and profiles drift apart.
-
-- **`sub`** must be exactly what 1.0 sends today: the person's `open_id`, or `buwana_<id>` if they have none.
-- **`buwana_id`** must also be sent. GoBrik, EarthCal, AirBuddy and HopeTurtles all use it.
-- **Sessions** are separate, so someone using apps on both servers may log in twice during the move.
-- **Login codes and reset links** are stored only as hashes, work once, and last 10 minutes.
-
-### Tokens
-
-| Token | 1.0 | 2.0 |
-| --- | --- | --- |
-| ID token (who logged in) | RSA-signed, 90 minutes | Signed, 10 minutes, checked once at login |
-| Access token (calls an API) | RSA-signed, 90 minutes, can't be cancelled | Random string, 30 minutes, can be cancelled |
-| Refresh token (stays logged in) | None | Random string, replaced at each use, ends after 60 days unused |
-
-A random token has no signature to break, so only the ID token needs protecting from quantum computers:
-
-- **ML-DSA-65** ([RFC 9964](https://www.rfc-editor.org/rfc/rfc9964.html)) for apps that support it. These tokens are about 4.5 KB, so apps keep them on the server and never in a cookie.
-- **ES256** for apps that can't yet. It is widely supported, but not quantum-safe.
-- **No RSA.** The signing method is a setting for each app.
-
-### Guests
-
-A guest gives a name and an email and can use an app's basic features straight away. GoBrik already does this for course sign-ups.
-
-| Buwana handles | Each app decides |
-| --- | --- |
-| The form, email confirmation and spam limits | Whether to accept guests at all |
-| One guest ID, the same in every app | What guests can do |
-| Turning a guest into a full account | Any extra questions |
-| Deleting unused guests | Asking about its own cookies |
-
-- Apps receive `account_type`, which is `guest` or `member`.
-- A guest's `sub` is a long random ID. It is saved as `open_id` when they sign up, so it never changes and nothing is lost.
-- **Guests have no `buwana_id`.** An app that finds its users by that number must switch to `sub` before it accepts guests.
-- Until the email is confirmed, apps shouldn't let a guest publish or message others.
-- The form gives the same reply whether or not an email already has an account.
-
-### Watersheds
-
-- Shapes come from [HydroBASINS](https://data.hydrosheds.org/file/technical-documentation/HydroBASINS_TechDoc_v1c.pdf), a free worldwide map of nested river basins that requires attribution. It has no names, so these come from OpenStreetMap and then from local communities.
-- A person enters their area, sees the watershed that contains it, and confirms it, picks a neighbour, or chooses "I don't know".
-- Basins and watersheds are stored separately, so a community can merge or rename its watershed without changing the map.
-- Existing users are shown a suggestion at their next login. Their original river name is never overwritten by a guess.
-- Apps receive the watershed's ID and name. Exact coordinates need a separate permission.
-
-### IDauth
-
-A check means one thing: **a trusted member met this person in real life and confirmed they are who they say they are.** We store no identity documents.
-
-| Level | Sent as | Shown as | Can do |
-| --- | --- | --- | --- |
-| No IDauth | `none` | Nothing | Use Buwana and its apps as normal |
-| Basic | `basic` | Light green check | The same, with the check |
-| Full | `full` | Dark green check | Give Basic to people they meet |
-| Admin | `admin` | Ocean blue check | Give, change or revoke any level |
-
-**Confirming someone:** the two people meet. The new member shows a QR code that changes every minute. The Full or Admin holder scans it and confirms they are together and that this is who the person says they are. The new member accepts.
-
-**Rules to build in**
-
-- There is no remote route. Under-18s can be confirmed in person, on their own.
-- Nobody can change their own level, and the last admin can't be removed.
-- One admin can make another until there are five. After that, two must agree.
-- Every check records who gave it, and daily limits stop mass approvals.
-- A name change hides the check until it is confirmed again.
-- `idauth` goes to every app with every login, whatever its permissions. It gives no special rights inside an app.
-- To show checks beside other people's names, an app's server asks Buwana for up to 100 connected people at once.
-
-**In 2.0, admins do most of the confirming.** Full IDauth works but goes to only a few people as a trial. It opens to the community in 3.0.
-
-### App manager
-
-One page per app, with short sections instead of long forms.
-
-| Section | What it holds | Stage |
-| --- | --- | --- |
-| Overview | Health, sign-ups and what needs fixing | First, in a simple form |
-| Identity | Name, slogan, description, links, contact | First, in a simple form |
-| Login | Return addresses, client secret, signing method, guests, test login | First |
-| Permissions | Each permission in plain words, why the app needs it, and what people will see | First |
-| Team | Owner, developer, designer and viewer roles | First |
-| Activity | Who changed what, and recent login errors | First |
-| Look and feel | Image uploads, with a live light and dark preview | Second |
-| People | User numbers, with personal details limited to what the app may see | Second |
-
-**Rules to build in**
-
-- Each section saves separately, checks fields while the person types, and shows what will change before saving.
-- Only the fields that login needs are required.
-- Sensitive changes ask the person to log in again, and email the app's owners.
-- Secrets are shown once and stored as hashes. An old one keeps working for a set time during replacement.
-- Signing keys never leave the server and are never shown.
-- New apps start in test mode, where only their team can log in.
-- **No approval is needed to go live.** An app's owner switches it to live themselves, once automatic checks on its login settings pass.
-- **Approved Buwana App.** An owner can ask for a review by a GEA admin. Apps that pass get a green check mark, always shown with the words "Approved Buwana App" so it isn't mistaken for a person's IDauth check. Apps without it work just the same.
-- GEA admins can take the approval away, or turn off an app that is misused. Every review decision is recorded.
-- Every switch does what it says: turning an app off stops its logins.
-
-### Groundwork for 3.0
-
-These are built in 2.0 because they are hard to add later.
-
-- **Permanent IDs for places.** Never reused. When two places merge, the old ID points to the new one.
-- **Visibility for each profile item:** only me, my community, my watershed, or everyone. New items start as "only me".
-- **Events from apps,** such as "training completed". The person agrees first, separately for each app, and can see and delete each one. An app can send events before its logins move.
-- **Download and delete.** Connected apps are told about a deletion, and the person sees which have confirmed it.
-
-### New tables
-
-| Area | Tables |
-| --- | --- |
-| Watersheds | `basins_tb`, `watersheds_tb`, `watershed_basins_tb`, `watershed_names_tb`, `watershed_countries_tb`, `user_watersheds_tb` |
-| Communities | `community_ids_tb` |
-| IDauth | `idauth_tb`, `idauth_events_tb` (only ever added to), `idauth_codes_tb` |
-| Guests and consent | `guests_tb`, `consents_tb` |
-| Profiles and events | `profile_items_tb`, `app_events_tb`, `data_requests_tb` |
-
-Tables for sessions, tokens and the app manager will be designed in Phases 1 and 3.
-
-## 7. Moving an app
-
-**Checklist for each app**
-
-- [ ] Register it on 2.0, in test mode
-- [ ] Change the issuer, key address and signing method. Look for places where these are fixed in the code
-- [ ] Check the issuer, audience, expiry and nonce of each login
-- [ ] Use refresh tokens where people should stay logged in
-- [ ] Replace links to 1.0's pages and APIs
-- [ ] Show the `idauth` check, with its text label
-- [ ] Decide whether to accept guests
-- [ ] Test with an old account, a new account, and one that has used several apps
-- [ ] Go live with the old settings ready, then watch for two weeks
-
-**What each app needs**
-
-| Order | App | Runs on | Main work |
-| --- | --- | --- | --- |
-| 1 | Bearthen | Node, plus a phone app | RSA and the key address are fixed in the code. Its phone app is ready for refresh tokens |
-| 2 | AirBuddy | Node | Uses `buwana_id` |
-| 3 | HopeTurtles and Turtle Wrangler | Node, plus an Android app | RSA is fixed in the code. The Android app needs a release |
-| 4 | EarthCal | PHP and browser, plus desktop apps | Reads some Buwana data directly. Snap and Mac apps need releases |
-| 5 | GoBrik | PHP | See below |
-
-### GoBrik
-
-GoBrik is by far the largest piece of work. **About 80 of its files connect straight to Buwana's database,** and about 50 of them run queries on it, instead of asking through an API. That can't continue: in 2.0, the databases are closed to apps.
-
-This can start early, while GoBrik is still on 1.0:
-
-1. List what those files read and write.
-2. Sort them into data GoBrik gets at login, data it should store itself, and data it must ask Buwana for.
-3. Build the few Buwana APIs that are really needed.
-4. Move the files over in small groups.
-
-GoBrik's own guest sign-up keeps working until it moves. Its confirmed guests are then moved into Buwana.
-
-### Switching back
-
-An app switches back by restoring its old settings. This works because accounts are shared and IDs are identical. People will need to log in again, and guests can't log in on 1.0 until they have a full account.
+| Support chat in `cs_system/` | To decide. See [section 9](#9-decisions) |
 
 ## 8. Risks
 
 | Risk | What we do about it |
 | --- | --- |
-| 1.0's hosting doesn't allow an encrypted database link | The database doesn't offer encryption today (checked December 27, 2026). Ask the host to turn it on, or use an SSH tunnel. The fallback is a small private accounts API in 1.0 |
-| Someone's ID differs between servers, and they lose their data in an app | Compare IDs for test accounts, then for every account before each move |
-| A fault in 2.0 locks everyone out | Move one app at a time, keep the way back ready, and keep the login server small |
-| 2.0 depends on 1.0's database during the move | Watch both, and make sure 2.0 shows a clear message if the link fails |
-| GoBrik's database use takes longer than expected | Start the list early. It doesn't depend on 2.0 |
-| 1.0 needs attention while we build | Keep it to security, bug fixes and bridge changes |
+| 1.0's hosting doesn't allow an encrypted link | Its database doesn't offer encryption today. Ask the host to turn it on, or use an SSH tunnel. The fallback is a private accounts API |
+| The link to 1.0 fails after launch | Monitor it, and show a clear message. Nobody can log in to 2.0 without it until Phase 10 |
+| An ID differs between servers, and someone loses their data in an app | Compare every user's ID before each move |
+| Connecting creates a second record for someone who already uses EarthCal | Match by `sub`, and test with people who use both apps before inviting everyone |
+| People don't understand the connect screen and give up, or agree without knowing | Try it with real people in Phase 5, and measure it in Phase 6 |
+| Old desktop or phone versions stop working | Accept both 1.0 and 2.0 logins until they are gone |
+| One developer misses a security mistake | A maintained login library, automatic checks, separate AI reviews and two outside human reviews |
 | A stolen Full or Admin account hands out checks | Second login step, daily limits, a full history, and revocation |
-| The work depends on one or two people | Reviews on every change, written setup steps, and two people who can deploy and restore |
+| The developer is unavailable | Written steps, and Mike O'Flanagan as backup admin |
+| EarthCal's direct use of Buwana data takes longer than expected | Start the list early. It doesn't depend on 2.0 |
 
-## 9. Decisions we still need
+## 9. Decisions
 
-**Before Phase 1**
+**Decided**
 
-- [x] **Permanent address.** `https://buwana.org`. Every token names it, so it can't easily change later
-- [ ] **Database link.** Will 1.0's hosting allow it? Not as set up today: the database is reachable but doesn't offer encryption. Next, ask the host about encryption and SSH tunnels. If neither works, build the accounts API
-- [x] **Server.** Its own VPS
-- [x] **Repository.** [`gea-ecobricks/Buwana-org`](https://github.com/gea-ecobricks/Buwana-org)
-- [x] **Licence.** The same as 1.0: GPL v3 for code and CC BY-SA 4.0 for content
-- [ ] **People.** Who builds, who reviews, and who can deploy?
+| Decision | Choice |
+| --- | --- |
+| What launch means | Bearthen and EarthCal on 2.0, with at least three Bearthen users connected to EarthCal |
+| App order | Bearthen, EarthCal, then the others |
+| Connecting apps | Its own phase, with a redesigned screen and custom permission icons |
+| Permanent address in every token | `https://buwana.org`. Changing it later would mean updating every app |
+| App approval | Not needed to go live. An optional review by a GEA admin earns the Approved Buwana App check |
+| Access to 1.0's accounts | Encryption turned on by the host, then an SSH tunnel, with a private API as the fallback |
+| Server | Its own VPS |
+| Refusing a permission | All or nothing. "No thanks" leads to a page that explains the permissions, with Back (to the connect screen) and Exit (to the app) |
+| Guests | After launch, in Phase 8 |
+| Team | One developer with AI assistance |
+| Backup admin | Mike O'Flanagan |
 
-**Before Phase 2**
+**Still to decide**
 
-- [ ] **Watershed size.** Which HydroBASINS level feels like home? Try two or three levels on Luzon and in one other region we know well
-
-**Before Phase 3**
-
-- [ ] **Approved Buwana App reviews.** What do admins check, and which later changes need a new review? Recommended: who runs the app, its privacy terms and the permissions it asks for, with a new review when its name, owner, return addresses or permissions change
-
-**Before Phase 4**
-
-- [ ] **What Bearthen guests can do.** Recommended: read and try the app on one device. Syncing needs a full account
-- [ ] **How long guests are kept.** Recommended: 7 days if unconfirmed, 3 months if unused
-
-**Before Phase 5**
-
-- [ ] **People admins already know.** QR code in person, or a list? Recommended: the QR code, because it also proves the account is theirs
-
-**Before Phase 6**
-
-- [ ] **Support chat.** 1.0 includes a support chat system. Rebuild it, replace it or drop it? Recommended: keep it out of the login server
-
-## 10. After 2.0
-
-3.0 starts once every app has moved. Its direction, not its design:
-
-- **Deeper profiles:** watershed, community, skills to teach, and what people have done across the apps
-- **Community IDauth:** members confirm each other, with guidance
-- **Watershed home pages:** the people, communities, projects and events of each watershed
-- **Stewardship record:** a shared history of regenerative work, with no scores or leaderboards
-- **Community decisions:** confirmed members choose names, projects and Full IDauth nominees
-- **Watershed calendar:** local ecological cycles from EarthCal's planned cycle API
-- **Secure messaging:** an add-on app, to be designed later
-
-These will run as separate services that use Buwana to log in, so a fault in one never stops people logging in.
+| Question | Recommended | Needed by |
+| --- | --- | --- |
+| Which way will 1.0's host let 2.0 reach the accounts? | Encryption first, then an SSH tunnel, then the private API | Phase 1 |
+| Which watershed size feels like home? | Try two or three levels first | Phase 2 |
+| What do admins check in an Approved Buwana App review, and which changes need a new one? | Who runs the app, its privacy terms and its permissions. A new review when its name, owner, return addresses or permissions change | Phase 3 |
+| Who does the outside security review, and what can we spend? | Ask early, because reviewers book ahead | Phase 4 |
+| What is the exact location permission called? | `buwana:location.exact` | Phase 5 |
+| Who draws the permission icons? | | Phase 5 |
+| What can guests do in Bearthen? | Read and try the app on one device. Syncing needs a full account | Phase 8 |
+| How long are unused guests kept? | 7 days if unconfirmed, 3 months if unused | Phase 8 |
+| How do admins confirm people they already know? | The QR code, in person | Phase 8 |
+| Does 1.0's support chat continue? | Keep it out of the login server | Phase 9 |

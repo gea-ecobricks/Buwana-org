@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Status
+
+This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026 it is in Phase 0: the code is a "hello" page and a script that tests the link to 1.0's database. There is no login code yet.
+
+- `README.md`: purpose, history and a summary of the planned design.
+- `docs/architecture.md`: the full design, including tables, tokens, guests, watersheds, IDauth, the app manager and 3.0 groundwork.
+- `docs/launch_roadmap.md`: the phased build and launch plan, with "done when" lists. Section 9 separates decided items from open ones; "recommended" there does not mean decided.
+
+## Commands
+
+Needs Node.js 26 (`.nvmrc`), which runs the TypeScript directly, so there is no build step.
+
+- `npm run dev`: run locally at `http://localhost:3000`, restarting on changes
+- `npm run check:types`: type check
+- `npm test`: all tests. For one file: `node --test test/app.test.ts`
+- `npm run check:db-link`: read-only test of the link to 1.0's database, using `.env` (copy `.env.example`). It never sends the password over an unencrypted link
+
+There is no code style check yet. GitHub Actions (`.github/workflows`) runs the type check, tests and `npm audit`.
+
+## Planned stack
+
+TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](https://github.com/panva/node-oidc-provider) for the protocol, and MySQL 8.4 LTS, on a dedicated Ubuntu VPS with nginx and systemd. The login protocol must come from the library; hand-writing it was 1.0's main mistake.
+
+## Architecture
+
+**Two servers, shared accounts.** 2.0 runs beside 1.0 (`buwana.ecobricks.org`) while apps move one at a time: Bearthen, EarthCal, AirBuddy, HopeTurtles and Turtle Wrangler, the Moodle Learning site, then GoBrik. Launch means Bearthen and EarthCal are on 2.0 and at least three real Bearthen users have connected to EarthCal. Guests, IDauth and app events come after launch. Until 1.0 retires:
+
+- 1.0's database remains the only home for accounts, passwords and app connections. 2.0 reaches it over an encrypted link with a restricted database user. Don't copy accounts into 2.0's database.
+- 2.0's own database holds sessions, tokens, app settings, watersheds, IDauth, guests, profile items and app events.
+- Any app must be able to switch back to 1.0, so IDs must be identical on both servers.
+
+**Identity claims**
+
+- `sub` must be exactly what 1.0 sends: the person's `open_id`, or `buwana_<id>` if they have none. `buwana_id` is sent too, because several apps look people up by it.
+- Guests get a long random `sub`, which is saved as `open_id` when they sign up so it never changes. They have no `buwana_id`.
+- Every app receives `idauth` (`none`, `basic`, `full`, `admin`) and `account_type` (`guest`, `member`), whatever its scopes. An `idauth` level gives no special rights inside an app.
+- 1.0's scope names (`buwana:basic`, `buwana:profile` and so on) are kept. Exact coordinates need a permission separate from the watershed.
+
+**Connecting apps.** Permissions are all or nothing: a person agrees to everything an app asks for or doesn't connect. Declining leads to a page explaining the permissions, with Back (to the connect screen) and Exit (to the app's registered redirect URI with the standard `access_denied` error, so phone and desktop apps aren't left waiting).
+
+**App approval.** An app's owner can go live without approval once automatic checks pass. An optional GEA admin review earns the "Approved Buwana App" check, which must never look like a person's IDauth check.
+
+**Tokens**
+
+- ID token: 10 minutes, signed with ML-DSA-65, or ES256 for apps that can't use it yet. The signing method is set per app. RSA is not used.
+- Access token: opaque random string, 30 minutes, revocable.
+- Refresh token: opaque random string, rotated at each use, expires after 60 days unused.
+
+**Boundaries**
+
+- Apps never get database access and Buwana never writes into an app's database. Each app creates its own user record at a person's first login.
+- Signing keys live in protected files outside the database. Client secrets, login codes and reset links are stored only as hashes.
+
+**Places.** Map basins (HydroBASINS shapes) and community-named watersheds are stored separately, so a watershed can be renamed or merged without changing the map. Place IDs are permanent and never reused; a merged place's old ID points to the new one. Confirmed watershed names are written back to 1.0's `location_watershed`, but a person's original river name is never overwritten by a guess.
+
+## Conventions
+
+- Database tables use the `_tb` suffix, as in 1.0. Planned table names are listed in `docs/architecture.md`.
+- Pages reuse 1.0's look and its translations in seven languages, support light and dark modes, and are kept low-weight because carbon accounting is a design goal.
+- New profile items default to "only me" visibility.
+- Code is GPL v3; documentation and other content are CC BY-SA 4.0. The project names and logos are covered by neither.

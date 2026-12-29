@@ -1,17 +1,17 @@
 # Buwana 2.0 architecture
 
-Updated December 27, 2026
+Updated December 29, 2026
 
 This document explains how Buwana 2.0 is designed and why. For the order of work, how each app moves, and the decisions still open, see the [roadmap](launch_roadmap.md).
 
-**Contents:** [Platform](#platform-and-language) · [Accounts](#accounts) · [Tokens](#tokens) · [Guests](#guest-sign-up) · [Watersheds](#watersheds) · [IDauth](#idauth-community-identity-checks) · [App approval](#app-approval) · [Groundwork for 3.0](#groundwork-for-30) · [Looking ahead](#looking-ahead-to-30)
+**Contents:** [Platform](#platform-and-language) · [Accounts](#accounts) · [Tokens](#tokens) · [Guests](#guest-sign-up) · [Watersheds](#watersheds) · [IDauth](#idauth-community-identity-checks) · [App manager](#app-manager) · [App approval](#app-approval) · [Groundwork for 3.0](#groundwork-for-30) · [Looking ahead](#looking-ahead-to-30)
 
 **2.0 proves who you are. 3.0 shows where you belong and what you care for.**
 
 Buwana 2.0 is a new login server at `buwana.org`, written in TypeScript on Node.js. It runs beside Buwana 1.0 and shares its accounts, and apps move over one at a time, starting with Bearthen.
 
 - **People keep their accounts.** Same email, password and Buwana ID on both servers, with no sign-up again.
-- **Screens stay almost the same.** Sign-up, login and app-connect keep today's look and steps. Only the watershed step changes.
+- **Screens stay familiar.** Sign-up and login keep today's look and steps, apart from the watershed step. The app-connect screen is redesigned to show permissions more clearly.
 - **Nothing goes offline.** 1.0 keeps serving every app that hasn't moved, and an app can switch back.
 - **Watershed comes first.** It becomes a proper record chosen from a map, above country and community.
 - **People vouch for people.** A new identity check, IDauth, shows who has been confirmed in person. Every app receives it. In 2.0 admins do most of the confirming, and 3.0 opens it to the community.
@@ -22,7 +22,7 @@ Buwana 2.0 is a new login server at `buwana.org`, written in TypeScript on Node.
 flowchart TB
     subgraph apps[Apps]
         new["On 2.0<br/>Bearthen first: website, then phone app"]
-        old["Still on 1.0<br/>AirBuddy, HopeTurtles, Turtle Wrangler, EarthCal, GoBrik"]
+        old["Still on 1.0<br/>EarthCal, AirBuddy, HopeTurtles, Turtle Wrangler, Learning, GoBrik"]
     end
     b2["Buwana 2.0<br/>buwana.org<br/>TypeScript on Node.js"]
     b1["Buwana 1.0<br/>buwana.ecobricks.org<br/>PHP, stays online as it is"]
@@ -259,6 +259,32 @@ All four levels are built in 2.0, but the community side stays quiet until 3.0.
 2. Buwana guides people towards being confirmed. See [Guiding people to be confirmed](#guiding-people-to-be-confirmed).
 3. Communities start nominating their own Full IDauth holders.
 
+## App manager
+
+One page per app, with short sections instead of long forms.
+
+| Section | What it holds | Stage |
+| --- | --- | --- |
+| Overview | Health, sign-ups and what needs fixing | First, in a simple form |
+| Identity | Name, slogan, description, links, contact | First, in a simple form |
+| Login | Return addresses, client secret, signing method, guests, test login | First |
+| Permissions | Each permission in plain words, why the app needs it, and what people will see | First |
+| Team | Owner, developer, designer and viewer roles | First |
+| Activity | Who changed what, and recent login errors | First |
+| Look and feel | Image uploads, with a live light and dark preview | Second |
+| People | User numbers, with personal details limited to what the app may see | Second |
+
+### Rules to build in
+
+- Each section saves separately, checks fields while the person types, and shows what will change before saving.
+- Only the fields that login needs are required.
+- Sensitive changes ask the person to log in again, and email the app's owners.
+- Secrets are shown once and stored as hashes. An old one keeps working for a set time during replacement.
+- Signing keys never leave the server and are never shown.
+- New apps start in test mode, where only their team can log in.
+- No approval is needed to go live. See [App approval](#app-approval).
+- Every switch does what it says: turning an app off stops its logins.
+
 ## App approval
 
 Anyone can launch a Buwana app without waiting for an admin. Review is optional, and earns the app a green check mark: **Approved Buwana App**.
@@ -273,7 +299,7 @@ Anyone can launch a Buwana app without waiting for an admin. Review is optional,
 - The check is always shown with its words, on Buwana's login and app-connect pages. IDauth uses green checks for people, so an app's check must never look like one.
 - Only Buwana shows the check as proof. An app could copy the picture onto its own pages.
 - Admins can take approval away, and can turn off an app that is misused. Every decision records who made it, when and why.
-- What reviewers check, and which changes need a new review, is still [to be decided](launch_roadmap.md#9-decisions-we-still-need).
+- What reviewers check, and which changes need a new review, is still [to be decided](launch_roadmap.md#9-decisions).
 
 ## Groundwork for 3.0
 

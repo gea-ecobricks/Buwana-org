@@ -80,10 +80,13 @@ Enter Buwana**2.0 proves who you are.** It is a new login server, planned for `b
 2.0 will run beside 1.0 and share its accounts, so nothing goes offline. Apps move one at a time:
 
 1. Bearthen
-2. AirBuddy
-3. HopeTurtles and Turtle Wrangler
-4. EarthCal
-5. GoBrik
+2. EarthCal
+3. AirBuddy
+4. HopeTurtles and Turtle Wrangler
+5. Learning
+6. GoBrik
+
+Buwana 2.0 launches once Bearthen and EarthCal have both moved and Bearthen users have connected their accounts to EarthCal. The [launch roadmap](docs/launch_roadmap.md) has the full plan.
 
 Once GoBrik has moved, accounts move into 2.0's own database and 1.0 is switched off.
 

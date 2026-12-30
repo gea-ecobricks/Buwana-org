@@ -82,6 +82,20 @@ button.quiet {
   color: var(--accent);
 }
 
+button.link {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+input.code {
+  font-size: 1.5rem;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

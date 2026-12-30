@@ -1,7 +1,9 @@
 import express, { type NextFunction, type Request, type Response, Router } from "express";
 import type Provider from "oidc-provider";
 import { errors } from "oidc-provider";
-import { type Accounts, subjectOf } from "./accounts.ts";
+import { type Accounts, isGoodPassword, subjectOf } from "./accounts.ts";
+import type { Mailer } from "./email.ts";
+import type { EmailCodes, Purpose } from "./email-codes.ts";
 import { logEvent } from "./log.ts";
 import { describePermissions, PAGE_HEADERS, type PageData, renderPage } from "./pages.ts";
 
@@ -12,8 +14,21 @@ async function send(res: Response, status: number, view: string, data: PageData)
     .send(await renderPage(view, data));
 }
 
+type Parts = {
+  provider: Provider;
+  accounts: Accounts;
+  codes: EmailCodes;
+  mailer: Mailer;
+  endLogins: (subject: string) => Promise<void>;
+  /** Shows phones a number pad for codes. */
+  digitsOnly: boolean;
+};
+
+const textOf = (value: unknown) => (typeof value === "string" ? value : "");
+
 /** The pages people see in the middle of a login. The cookie for each login is checked by the library. */
-export function interactionRoutes(provider: Provider, accounts: Accounts): Router {
+export function interactionRoutes(parts: Parts): Router {
+  const { provider, accounts, codes, mailer, endLogins, digitsOnly } = parts;
   const router = Router();
   const form = express.urlencoded({ extended: false, limit: "10kb" });
 
@@ -71,12 +86,107 @@ export function interactionRoutes(provider: Provider, accounts: Accounts): Route
       return;
     }
     logEvent("login_succeeded", { app: app.clientId });
-    await provider.interactionFinished(
+    await finishLogin(req, res, subjectOf(account));
+  });
+
+  function finishLogin(req: Request, res: Response, subject: string) {
+    return provider.interactionFinished(
       req,
       res,
-      { login: { accountId: subjectOf(account) } },
+      { login: { accountId: subject } },
       { mergeWithLastSubmission: false },
     );
+  }
+
+  function sendCode(purpose: Purpose) {
+    return async (req: Request, res: Response) => {
+      const { details, app, appName } = await load(req, res, "login");
+      const email = textOf(req.body?.email).trim().toLowerCase();
+      const page = { uid: details.uid, purpose, email };
+      const title = purpose === "reset" ? "Reset your password" : "Log in with a code";
+      if (!email) {
+        await send(res, 200, "email", { ...page, title });
+        return;
+      }
+
+      const account = await accounts.findByEmail(email);
+      const subject = account && subjectOf(account);
+      const code = await codes.create(details.uid, purpose, email, subject);
+      if (!code) {
+        logEvent("code_limit_reached", { app: app.clientId });
+        await send(res, 429, "message", {
+          title: "Too many codes",
+          message: "This email has been sent too many codes. Please try again later.",
+          back: details.uid,
+        });
+        return;
+      }
+      if (account) {
+        // Don't wait for it: a slower reply, or an error, would show that the account exists.
+        mailer.sendCode(email, purpose, code, appName).then(
+          () => logEvent("code_sent", { app: app.clientId }),
+          (error: Error) => logEvent("email_failed", { app: app.clientId, error: error.message }),
+        );
+      }
+      await send(res, 200, "code", {
+        ...page,
+        title: "Check your email",
+        digitsOnly,
+        failed: false,
+      });
+    };
+  }
+  router.post("/:uid/code", form, sendCode("login"));
+  router.post("/:uid/reset", form, sendCode("reset"));
+
+  router.post("/:uid/check-code", form, async (req, res) => {
+    const { details, app } = await load(req, res, "login");
+    const accepted = await codes.check(details.uid, textOf(req.body?.code));
+    if (!accepted) {
+      logEvent("code_refused", { app: app.clientId });
+      await send(res, 401, "code", {
+        title: "Check your email",
+        uid: details.uid,
+        purpose: req.body?.purpose === "reset" ? "reset" : "login",
+        email: textOf(req.body?.email),
+        digitsOnly,
+        failed: true,
+      });
+      return;
+    }
+    if (accepted.purpose === "reset") {
+      await send(res, 200, "new-password", {
+        title: "Choose a new password",
+        uid: details.uid,
+        failed: false,
+      });
+      return;
+    }
+    logEvent("login_succeeded", { app: app.clientId });
+    await finishLogin(req, res, accepted.subject);
+  });
+
+  router.post("/:uid/new-password", form, async (req, res) => {
+    const { details, app } = await load(req, res, "login");
+    const subject = await codes.findReset(details.uid);
+    if (!subject) throw new errors.SessionNotFound("no accepted code for this login");
+    const password = textOf(req.body?.password);
+    if (!isGoodPassword(password)) {
+      await send(res, 400, "new-password", {
+        title: "Choose a new password",
+        uid: details.uid,
+        failed: true,
+      });
+      return;
+    }
+    if (!(await accounts.setPassword(subject, password))) {
+      throw new errors.SessionNotFound("no account for this reset");
+    }
+    // Whoever knew the old password must not stay logged in.
+    await codes.cancelAll(subject);
+    await endLogins(subject);
+    logEvent("password_reset", { app: app.clientId });
+    await finishLogin(req, res, subject);
   });
 
   // All or nothing: a person agrees to everything the app asks for, or doesn't connect.

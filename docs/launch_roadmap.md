@@ -119,7 +119,9 @@ Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 - [ ] Read 1.0's accounts and check existing password hashes. Works with made-up accounts; the real ones wait for a trial with one test account
 - [ ] Send the same `sub` and `buwana_id` as 1.0 for every account. The rule is built and tested; real accounts are still to be compared
 - [x] Build login and logout
-- [ ] Build email codes and password reset
+- [x] Build email codes and password reset. Works with made-up accounts
+- [ ] Review the new actions in 1.0's accounts API in a fresh session, then deploy them. Until then, the live API can't find a person by email or set a password
+- [ ] Choose the address that Buwana's emails come from, and set up Mailgun for it
 - [x] Issue ID, access and refresh tokens, with cancellation
 - [x] Sign ID tokens with ML-DSA-65 or ES256, set per app, with keys in protected files
 - [ ] Replace signing keys on a schedule
@@ -495,7 +497,7 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 
 | Risk | What we do about it |
 | --- | --- |
-| The accounts API in 1.0 is misused | Only a server with the key can call it, it answers about one person at a time, and it never sends password hashes. Limit it to 2.0's address |
+| The accounts API in 1.0 is misused | Only a server with the key can call it, it answers about one person at a time, and it never sends password hashes. But the key can set any password, so limiting it to 2.0's address matters |
 | The link to 1.0 fails after launch | Monitor it, and show a clear message. Nobody can log in to 2.0 without it until Phase 10 |
 | An ID differs between servers, and someone loses their data in an app | Compare every user's ID before each move |
 | Connecting creates a second record for someone who already uses EarthCal | Match by `sub`, and test with people who use both apps before inviting everyone |

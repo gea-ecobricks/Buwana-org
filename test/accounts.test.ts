@@ -75,8 +75,7 @@ test("refuses broken replies, without quoting them", async (t) => {
 
 test("shows a clear page when 1.0 can't be reached", async (t) => {
   const { issuer } = await startServer(t, "accounts", {
-    url: "http://127.0.0.1:1/",
-    key: "unused",
+    api: { url: "http://127.0.0.1:1/", key: "unused" },
   });
   assert.equal(await (await fetch(issuer)).text(), "Hello from Buwana 2.0");
 

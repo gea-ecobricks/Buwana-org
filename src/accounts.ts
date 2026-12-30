@@ -33,7 +33,17 @@ export type Accounts = {
   findBySubject(subject: string): Promise<Account | undefined>;
   /** Returns nothing for a wrong password, an unknown person or too many tries. */
   logIn(credential: string, password: string): Promise<Account | undefined>;
+  /** Finds the one person who logs in with this email. It proves nothing about who is asking. */
+  findByEmail(email: string): Promise<Account | undefined>;
+  /** Returns nothing for an unknown person. */
+  setPassword(subject: string, password: string): Promise<Account | undefined>;
 };
+
+/** 1.0's password hashes ignore everything after 72 bytes. Its accounts API has the same rule. */
+export function isGoodPassword(password: string): boolean {
+  const bytes = Buffer.byteLength(password);
+  return password.length >= 8 && bytes <= 72 && !password.includes("\0");
+}
 
 /** The permanent ID apps know a person by. It must be exactly what 1.0 sends. */
 export function subjectOf(account: Pick<Account, "buwanaId" | "openId">): string {
@@ -71,12 +81,16 @@ export function createAccounts(api: AccountsApi): Accounts {
     return account ?? undefined;
   }
 
+  async function askAbout(subject: string, question: Record<string, string>) {
+    const account = await ask({ ...question, subject });
+    return account && subjectOf(account) === subject ? account : undefined;
+  }
+
   return {
-    async findBySubject(subject) {
-      const account = await ask({ action: "find", subject });
-      return account && subjectOf(account) === subject ? account : undefined;
-    },
+    findBySubject: (subject) => askAbout(subject, { action: "find" }),
     logIn: (credential, password) => ask({ action: "log_in", credential, password }),
+    findByEmail: (credential) => ask({ action: "find_by_email", credential }),
+    setPassword: (subject, password) => askAbout(subject, { action: "set_password", password }),
   };
 }
 

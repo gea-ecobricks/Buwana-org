@@ -18,6 +18,9 @@ if (!existsSync("local/signing-keys.json")) {
 if (!existsSync("local/accounts-api-key")) {
   writeFileSync("local/accounts-api-key", randomBytes(32).toString("base64url"), { mode: 0o600 });
 }
+if (!existsSync("local/email-api-key")) {
+  writeFileSync("local/email-api-key", randomBytes(32).toString("base64url"), { mode: 0o600 });
+}
 if (!existsSync("local/apps.json")) {
   const app = {
     client_id: "test-app",

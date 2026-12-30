@@ -77,6 +77,19 @@ export function createStore(db: Pool): (model: string) => Adapter {
   });
 }
 
+/**
+ * Logs a person out everywhere, and cancels their tokens and grants.
+ * A login that has been accepted but not finished would open a new session, so it goes too.
+ */
+export async function endLogins(db: Pool, subject: string): Promise<void> {
+  await db.execute("DELETE FROM oidc_records_tb WHERE account_id = ?", [subject]);
+  await db.execute(
+    `DELETE FROM oidc_records_tb
+      WHERE model = 'Interaction' AND payload->>'$.result.login.accountId' = ?`,
+    [subject],
+  );
+}
+
 export async function deleteExpired(db: Pool): Promise<void> {
   await db.execute("DELETE FROM oidc_records_tb WHERE expires_at <= ?", [now()]);
 }

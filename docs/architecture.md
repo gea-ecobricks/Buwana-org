@@ -56,14 +56,15 @@ The setup steps already written for `b.earthen.io` can be reused, with newer Nod
 Buwana 1.0's database stays the only home for accounts until 1.0 retires. Copying accounts between two databases would let passwords and profiles drift apart.
 
 - **Connection:** 2.0 never touches 1.0's database. It asks 1.0's private accounts API, [`api/buwana2_accounts.php`](https://github.com/gea-ecobricks/Buwana/blob/main/api/buwana2_accounts.php), over HTTPS. We chose this because 1.0's database doesn't offer encryption.
-- **What it answers:** it finds one person by their exact `sub`, and checks one email and password, with 1.0's limit of 5 tries in 10 minutes. It can't list or search people. Later phases add setting a password, creating an account, recording a connection and saving a watershed name.
+- **What it answers:** it finds one person by their exact `sub`, checks one email and password, with 1.0's limit of 5 tries in 10 minutes, finds one person by their exact email, and sets a password. It can't list or search people. For the last two, it trusts 2.0 to have checked an emailed code, so the key could open any account. Later phases add creating an account, recording a connection and saving a watershed name.
 - **Passwords:** 1.0 checks them itself, so password hashes never leave it.
 - **Who may call:** only a server with the shared key. 2.0 keeps the key in a protected file, and 1.0 keeps only its SHA-256 fingerprint. 1.0 accepts two keys while one is being replaced, and can also limit calls to 2.0's address.
 - **2.0's own database** holds what is new: sessions, tokens, app settings, watersheds, IDauth, guests, profile items and app events.
 - **Identity:** each person's `sub` must be exactly what 1.0 sends today: their `open_id`, or `buwana_<id>` if they have none. Bearthen finds its users by this value.
 - **Passwords:** 2.0 checks the existing hashes as they are. Moving to the stronger Argon2id waits until 1.0 retires, because 1.0 must still be able to read them.
 - **Sessions:** logins on 1.0 and 2.0 are separate, so someone using apps on both may log in twice during the move.
-- **Login codes and reset links:** stored only as hashes, used once, valid for 10 minutes, with limited attempts.
+- **Login and reset codes:** 5 digits, sent by email. They work once, for 10 minutes, only in the browser that asked, with 5 tries each. An email can get 5 codes an hour and 10 a day, so nobody can guess more than 50 times a day for one account. They are stored only as keyed hashes in `email_codes_tb`. The page never shows whether an email has an account.
+- **Password reset:** a code rather than a link, so the person stays in the same login. It ends all of their logins and tokens on 2.0. Logins on 1.0 can't be ended early.
 
 ## Tokens
 

@@ -169,14 +169,16 @@ In 2.0, admins do most of the confirming. In 3.0, it opens to the community. An 
 
 ### Running it
 
-You need Node.js 26 and Docker. So far, an app can log someone in with a made-up account. There is no sign-up, email code or password reset yet.
+You need Node.js 26 and Docker. So far, an app can log someone in with a made-up account, by password or by a 5-digit code sent by email, and people can reset their password. There is no sign-up yet.
+
+In development, emails appear in the terminal instead of being sent. The `TEST_CODE` in `.env` also works in place of any emailed code. The server won't start with it unless the accounts are a local stand-in.
 
 ```bash
 npm install
 cp .env.example .env
 docker compose up --detach --wait   # database, for development only
 npm run dev:setup      # makes the tables, keys and a test app; run again to start afresh
-npm run dev            # http://localhost:3000
+npm run dev            # http://localhost:3300
 npm run check:types
 npm run check:style    # npm run fix:style tidies the code
 npm test               # needs the database running

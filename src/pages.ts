@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import ejs from "ejs";
 import type { ClientMetadata } from "oidc-provider";
@@ -6,6 +7,7 @@ import {
   directionOf,
   fill,
   fillBold,
+  fillHtml,
   fillLink,
   type Language,
   languageLinks,
@@ -54,6 +56,14 @@ export function renderPage(view: string, data: PageData, visit: Visit): Promise<
   return ejs.renderFile(join(VIEWS, `${view}.ejs`), page, {
     cache: process.env.NODE_ENV === "production",
   });
+}
+
+/** 1.0's privacy policy, which speaks of the app that the person came from. */
+export function renderPrivacy(visit: Visit): Promise<string> {
+  const { language, app } = visit;
+  const file = join(import.meta.dirname, `../texts/privacy/${language}.html`);
+  const policy = fillHtml(readFileSync(file, "utf8"), { app: appOnPage(app).name });
+  return renderPage("privacy", { title: textsIn(language).privacyTitle, policy }, visit);
 }
 
 /** Phase 5 replaces these with the redesigned connect screen. */

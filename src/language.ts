@@ -74,6 +74,12 @@ export function fill(text: string, values: Record<string, string>): string {
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
+/** Puts values in a text that is already HTML. */
+export function fillHtml(html: string, values: Record<string, string>): string {
+  const safe = Object.entries(values).map(([name, value]) => [name, escapeHtml(value)]);
+  return fill(html, Object.fromEntries(safe));
+}
+
 /** Like `fill`, but gives safe HTML with the values in bold. */
 export function fillBold(text: string, values: Record<string, string>): string {
   // dir="auto" keeps a name or email in one piece in a right-to-left sentence.

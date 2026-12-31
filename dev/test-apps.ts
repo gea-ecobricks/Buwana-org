@@ -34,6 +34,9 @@ export function describeTestApps(address: string) {
     grant_types: ["authorization_code"],
     id_token_signed_response_alg: signedWith,
     scope: TEST_SCOPES,
+    client_uri: `${address}/`,
+    // Only allowed with https, so the menu has no login link on a local copy.
+    ...(address.startsWith("https:") && { initiate_login_uri: `${address}/login?app=${id}` }),
     look: { slogan: "Made up, for trying Buwana" },
   }));
 }

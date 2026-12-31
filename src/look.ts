@@ -38,6 +38,9 @@ export type Look = {
   wordmarkDark: string;
   banner: string;
   bannerDark: string;
+  /** For the top of the menu. */
+  logo: string;
+  logoDark: string;
   slogan?: string;
 };
 
@@ -46,6 +49,8 @@ const BUWANA: Look = {
   wordmarkDark: "/assets/art/wordmark.svg",
   banner: "/assets/art/banner-day.svg",
   bannerDark: "/assets/art/banner-night.svg",
+  logo: "/assets/art/logo-day.webp",
+  logoDark: "/assets/art/logo-night.webp",
 };
 
 /** Stops the server from starting with a look that its pages can't show. */
@@ -64,6 +69,10 @@ export function checkLook(look: unknown) {
 export type AppOnPage = {
   name: string;
   look: Look;
+  /** Without one, the page is Buwana's own. */
+  id?: string | undefined;
+  /** Where a login to the app starts. */
+  login?: string | undefined;
   about?: string | undefined;
   terms?: string | undefined;
   privacy?: string | undefined;
@@ -75,6 +84,8 @@ export function appOnPage(app: ClientMetadata | undefined): AppOnPage {
   return {
     name: app.client_name ?? app.client_id,
     look: { ...BUWANA, ...(app.look as Partial<Look> | undefined) },
+    id: app.client_id,
+    login: app.initiate_login_uri,
     about: app.client_uri,
     terms: app.tos_uri,
     privacy: app.policy_uri,

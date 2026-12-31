@@ -62,6 +62,8 @@ describe("email codes", () => {
   beforeEach(async () => {
     emails.length = 0;
     await db.query("DELETE FROM email_codes_tb");
+    // Login times count in whole seconds, so one test's reset could refuse the next one's login.
+    await db.query("DELETE FROM login_resets_tb");
   });
 
   async function ask(action: "/code" | "/reset", email: string, browser = new Browser(issuer)) {
@@ -160,6 +162,29 @@ describe("email codes", () => {
       const [rows] = await db.query<RowDataPacket[]>("SELECT 1 FROM email_codes_tb");
       assert.equal(rows.length, action === "/code" ? 1 : 2);
       assert.equal((await enter(browser, reloaded, code)).status, 200);
+    }
+  });
+
+  test("the email leaves the browser once the login is over", async () => {
+    for (const [action, last] of [
+      ["/code", "log in"],
+      ["/code", "exit"],
+      ["/reset", "log in"],
+    ] as const) {
+      emails.length = 0;
+      const { browser, page, code } = await askAndRead(action, MAYA);
+      assert.match(browser.cookie("code_page")?.value ?? "", /maya/);
+      assert.equal(browser.cookie("code_page")?.maxAge, 600);
+      if (last === "exit") {
+        const login = await browser.open(page.url.pathname.replace(/\/code$/, ""));
+        await browser.submit(login, "/exit");
+      } else {
+        const next = await enter(browser, page, code);
+        if (action === "/reset") {
+          await browser.submit(next, "/new-password", { password: TEST_PASSWORD });
+        }
+      }
+      assert.equal(browser.cookie("code_page"), undefined);
     }
   });
 
@@ -309,38 +334,48 @@ describe("resets that meet other requests or faults", () => {
     return browser.submit(choose, "/new-password", { password: TEST_PASSWORD });
   }
 
-  test("a new password sent twice at the same time still logs in", async (t) => {
+  /** Sends the form again while 1.0 is still answering the first, whose reply may get lost. */
+  async function sendTwice(t: TestContext, label: string, lost: number) {
     let calls = 0;
-    let secondArrived = () => {};
-    let firstDone = () => {};
-    const second = new Promise<void>((resolve) => {
-      secondArrived = resolve;
+    let release = () => {};
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
     });
-    const first = new Promise<void>((resolve) => {
-      firstDone = resolve;
-    });
-    const { issuer } = await startWithMeddler(t, "twoatonce", async (action) => {
+    const { issuer } = await startWithMeddler(t, label, async (action) => {
       if (action !== "set_password") return undefined;
-      calls++;
-      if (calls === 1) await second;
-      else {
-        secondArrived();
-        await first;
-      }
-      return undefined;
+      const call = ++calls;
+      if (call === 1) await released;
+      return call === lost ? "lose the reply" : undefined;
     });
     const browser = new Browser(issuer);
     const choose = await chooseNew(browser, authUrl(issuer));
     const form = { password: TEST_PASSWORD };
-    const ignored = browser.submitAndIgnore(choose, "/new-password", form).then(firstDone);
+    const ignored = browser.submitAndIgnore(choose, "/new-password", form);
     while (calls === 0) await new Promise((resolve) => setTimeout(resolve, 5));
-    const done = await browser.submit(choose, "/new-password", form);
+    const second = browser.submit(choose, "/new-password", form);
+    // Long enough for the second to reach 1.0 if nothing held it back.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const callsMeanwhile = calls;
+    release();
     await ignored;
-    assert.equal(calls, 2);
+    return { done: await second, calls, callsMeanwhile };
+  }
+
+  test("a new password sent twice at the same time is saved once, and logs in", async (t) => {
+    // A second change could fail, and so end the login that the first one accepted.
+    const { done, calls } = await sendTwice(t, "twoatonce", 2);
     assert.match(done.html, /logged in as <strong>Maya/);
+    assert.equal(calls, 1);
   });
 
-  test("a new password sent again just after the first still logs in", async (t) => {
+  test("a new password sent twice still logs in if the first one fails", async (t) => {
+    const { done, calls, callsMeanwhile } = await sendTwice(t, "firstfails", 1);
+    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.equal(callsMeanwhile, 1);
+    assert.equal(calls, 2);
+  });
+
+  test("the same password sent again goes on, but another one isn't dropped silently", async (t) => {
     let calls = 0;
     const { issuer } = await startWithMeddler(t, "twiceinarow", async (action) => {
       if (action === "set_password") calls++;
@@ -349,9 +384,63 @@ describe("resets that meet other requests or faults", () => {
     const browser = new Browser(issuer);
     const choose = await chooseNew(browser, authUrl(issuer));
     await browser.submitAndIgnore(choose, "/new-password", { password: TEST_PASSWORD });
-    const done = await browser.submit(choose, "/new-password", { password: "not this one" });
+    for (const password of ["not this one", "short"]) {
+      const other = await browser.submit(choose, "/new-password", { password });
+      assert.equal(other.status, 409);
+      assert.match(other.html, /password was already changed/);
+      const address = /action="([^"]+)"/.exec(other.html)?.[1] ?? "";
+      assert.match((await browser.open(address)).html, /Log in to Server App/);
+    }
+    const done = await browser.submit(choose, "/new-password", { password: TEST_PASSWORD });
     assert.match(done.html, /logged in as <strong>Maya/);
     assert.equal(calls, 1);
+  });
+
+  test("ends other resets even if this login runs out meanwhile", async (t) => {
+    let endLogin = async () => {};
+    const { issuer, db } = await startWithMeddler(t, "ranout", async (action) => {
+      if (action === "set_password") await endLogin();
+      return undefined;
+    });
+    const intruder = new Browser(issuer);
+    const theirs = await chooseNew(intruder, authUrl(issuer));
+    const browser = new Browser(issuer);
+    const choose = await chooseNew(browser, authUrl(issuer));
+    const uid = /interaction\/([\w-]+)\/new-password/.exec(choose.html)?.[1] ?? "";
+    endLogin = async () => {
+      const [ended] = await db.query<ResultSetHeader>(
+        `UPDATE oidc_records_tb SET expires_at = 1
+          WHERE model = 'Interaction' AND id_hash = SHA2(?, 256)`,
+        [uid],
+      );
+      assert.equal(ended.affectedRows, 1);
+    };
+    const form = { password: TEST_PASSWORD };
+    const done = await browser.submit(choose, "/new-password", form);
+    assert.equal(done.status, 400);
+    assert.match(done.html, /Your new password is saved/);
+    assert.equal(browser.cookie("code_page"), undefined);
+    endLogin = async () => {};
+    assert.equal((await intruder.submit(theirs, "/new-password", form)).status, 400);
+  });
+
+  test("ends other resets, but can be sent again, if the login couldn't be saved", async (t) => {
+    const { issuer, db } = await startWithMeddler(t, "faultyaccept", nothing);
+    const intruder = new Browser(issuer);
+    const theirs = await chooseNew(intruder, authUrl(issuer));
+    const browser = new Browser(issuer);
+    const choose = await chooseNew(browser, authUrl(issuer));
+    await db.query(
+      `CREATE TRIGGER faulty BEFORE UPDATE ON oidc_records_tb
+        FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'made-up fault'`,
+    );
+    const form = { password: TEST_PASSWORD };
+    const failed = await browser.submit(choose, "/new-password", form);
+    assert.equal(failed.status, 503);
+    await db.query("DROP TRIGGER faulty");
+    assert.equal((await intruder.submit(theirs, "/new-password", form)).status, 400);
+    const done = await browser.submit(failed, "/new-password", form);
+    assert.match(done.html, /logged in as <strong>Maya/);
   });
 
   async function logIn(browser: Browser, issuer: string) {

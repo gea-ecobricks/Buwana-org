@@ -6,7 +6,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 export const CODE_LENGTH = 5;
-const CODE_LIFE = 10 * MINUTE;
+export const CODE_LIFE = 10 * MINUTE;
 /** Five digits can be guessed in 100,000 tries, so both limits matter. */
 const MAX_TRIES = 5;
 const MAX_PER_HOUR = 5;
@@ -32,8 +32,8 @@ export type EmailCodes = {
   check(uid: string, typed: string): Promise<{ purpose: Purpose; subject: string } | undefined>;
   /** Who may choose a new password in this login: someone whose reset code was just accepted. */
   findReset(uid: string): Promise<string | undefined>;
-  /** Ends every code and reset in progress for a person. */
-  cancelAll(subject: string): Promise<void>;
+  /** Ends every code and reset in progress for a person, except those of one login if given. */
+  cancelAll(subject: string, exceptUid?: string): Promise<void>;
 };
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -124,10 +124,11 @@ export function createEmailCodes(db: Pool, secret: string, testCode?: string): E
       return ready ? row.subject : undefined;
     },
 
-    async cancelAll(subject) {
+    async cancelAll(subject, exceptUid) {
       await db.execute(
-        "UPDATE email_codes_tb SET ended_at = ? WHERE subject = ? AND ended_at IS NULL",
-        [now(), subject],
+        `UPDATE email_codes_tb SET ended_at = ?
+          WHERE subject = ? AND ended_at IS NULL AND uid_hash <> ?`,
+        [now(), subject, exceptUid === undefined ? "" : hash("uid", exceptUid)],
       );
     },
   };

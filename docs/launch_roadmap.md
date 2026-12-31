@@ -38,7 +38,7 @@ AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move
 | Repository, README, licence, architecture | Done |
 | Code | Core login with made-up accounts, tests, automatic checks and the link to 1.0's accounts API. Running on the server, as a live copy and a test copy |
 | Server | Its own VPS, set up. See [the server guide](../deploy/README.md) |
-| `buwana.org` | Shows a "hello" page over HTTPS. The test copy is at `test.buwana.org` |
+| `buwana.org` | Shows the landing page over HTTPS. The test copy is at `test.buwana.org` |
 | Link to 1.0's accounts | A private accounts API is reviewed, deployed to 1.0 and checked live. No real account has been read through it yet. It is switched off until 2.0 has a server |
 
 **Next step:** limit emailed codes overall, and review the new actions in 1.0's accounts API. Backups, Mike O'Flanagan's access and the link to 1.0 are still open in Phase 0.
@@ -131,7 +131,7 @@ Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 - [ ] Carry each person's language and light or dark setting, as 1.0 does. Apps receive both. Buwana's pages match the mode an app sends and remember a change in the browser, but don't save it to the account yet, or use the language
 - [x] Bring over 1.0's look: sky, card, banner, green button, menu, footer, and light and dark modes, on every login page. **Keeping 1.0's look and feel is a top priority**, so new pages start from it
 - [ ] Add the language menu, with 1.0's seven languages on the login pages
-- [ ] Build the landing page at `buwana.org` from 1.0's: its banner, its introduction and its grid of apps
+- [x] Build the landing page at `buwana.org` from 1.0's: its banner, its introduction and its grid of apps. The apps' links still lead to 1.0, and change as each one moves
 - [x] Limit wrong passwords for each account, and log security events without personal details
 - [ ] Limit attempts from each network address, and emailed codes overall. **Needed before real accounts use codes:** today, anyone who knows an email can use up its 10 codes a day, and someone guessing across thousands of accounts would sometimes succeed
 - [ ] Run the [OpenID conformance tests](https://openid.net/certification/) as part of the automatic checks
@@ -465,6 +465,7 @@ After this, work on [Buwana 3.0](architecture.md#looking-ahead-to-30) can begin.
 **Go live**
 
 - [ ] Compare IDs for all of the app's users
+- [ ] Change the app's links on the landing page, in `src/landing.ts`
 - [ ] Keep the old settings ready, and practise switching back
 - [ ] Watch for two weeks before starting the next app
 

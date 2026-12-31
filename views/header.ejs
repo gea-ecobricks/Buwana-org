@@ -8,6 +8,7 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="<%= theme || "light dark" %>">
+  <% if (locals.description) { %><meta name="description" content="<%= description %>"><% } %>
   <title><%= title %> · Buwana</title>
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="icon" href="/assets/buwana-icon.svg">
@@ -41,10 +42,10 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
     <div id="settings" popover role="group" aria-label="Settings">
       <button type="button" role="switch" class="theme-switch" aria-checked="<%= theme === "dark" %>"><span class="track"></span>Dark mode</button>
     </div>
-    <main>
-      <picture class="banner">
+    <main<% if (locals.landing) { %> class="landing"<% } %>>
+      <% if (locals.landing) { %><img class="landing-banner" src="/assets/art/landing-banner.webp" alt="" width="1000" height="413"><% } else { %><picture class="banner">
         <source data-dark media="<%= dark %>" srcset="<%= app.look.bannerDark %>">
         <img src="<%= app.look.banner %>" alt="">
-      </picture>
+      </picture><% } %>
       <h1><%= locals.heading || title %></h1>
       <% if (locals.lead) { %><p class="lead"><%= lead %></p><% } %>

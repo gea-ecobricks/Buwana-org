@@ -43,6 +43,8 @@
   --placeholder: light-dark(#6b6b6b, #9ea2b8);
   --green: light-dark(#2db337, #007907);
   --green-over: light-dark(#008000, #008000);
+  --tile: light-dark(#ffffff73, #ffffff1a);
+  --small-button: light-dark(#05b905, #236d96);
   --panel: light-dark(#e1e1e1, #181a26);
   --panel-line: light-dark(#0000001f, #ffffff1f);
   --settings: light-dark(#d5d5d5, #171928);
@@ -473,6 +475,138 @@ form:not(:has(#way-code:checked)) .for-code {
   padding: 24px 10px 40px;
 }
 
+/* The landing page */
+
+.landing {
+  max-width: 1000px;
+  margin-top: 32px;
+}
+
+.landing-banner {
+  display: block;
+  width: 100%;
+  height: 350px;
+  margin-top: -40px;
+  object-fit: contain;
+}
+
+.landing h1 {
+  margin-top: 20px;
+  font-family: Arvo, Georgia, serif;
+  font-weight: 400;
+}
+
+.landing > p:not(.lead) {
+  max-width: 940px;
+  margin: 1rem auto;
+  font-size: 1.3rem;
+  font-weight: 300;
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 20px;
+  max-width: 600px;
+  margin: 0 auto 30px;
+  padding: 10px;
+  list-style: none;
+}
+
+.apps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 182px;
+  padding: 15px;
+  border: 1px solid var(--soft);
+  border-radius: 12px;
+  background: var(--tile);
+  box-shadow: 0 1px 5px #0000000f;
+  transition: transform 0.3s;
+}
+
+.apps img {
+  object-fit: contain;
+}
+
+.apps h2 {
+  margin: 12px 0 8px;
+  color: var(--heading);
+  font:
+    1.1rem Arvo,
+    Georgia,
+    serif;
+}
+
+.slogan {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.about-button {
+  width: 100%;
+  min-height: 32px;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.small-button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--small-button);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.about-app[popover] {
+  max-width: min(440px, calc(100vw - 20px));
+  margin: auto;
+  padding: 40px 30px 30px;
+  border-radius: 20px;
+  box-shadow: 0 5px 40px #0008;
+}
+
+.about-app::backdrop {
+  background: light-dark(#e1e1e1cc, #000000a6);
+}
+
+/* With a mouse, a tile shows its buttons in place of its name, as on 1.0. */
+@media (hover: hover) {
+  .actions {
+    position: absolute;
+    inset: 0;
+    align-content: center;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .apps li:is(:hover, :focus-within) {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px #0000001a;
+  }
+
+  .apps li:is(:hover, :focus-within) .actions {
+    opacity: 1;
+  }
+
+  .apps li:is(:hover, :focus-within) > :is(img, h2, .slogan) {
+    opacity: 0.08;
+  }
+}
+
 /* The menu and the settings */
 
 [popover] {
@@ -684,6 +818,19 @@ form:not(:has(#way-code:checked)) .for-code {
     font-size: 1.9rem;
   }
 
+  .landing-banner {
+    height: auto;
+    margin-top: -25px;
+  }
+
+  .landing h1 {
+    font-size: 1.5rem;
+  }
+
+  .landing > p:not(.lead) {
+    font-size: 1.1rem;
+  }
+
   .ways {
     max-width: none;
   }
@@ -698,6 +845,8 @@ form:not(:has(#way-code:checked)) .for-code {
     animation: none;
   }
 
+  .actions,
+  .apps li,
   .ways .go,
   .track::before {
     transition: none;

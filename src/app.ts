@@ -6,6 +6,7 @@ import type { Config } from "./config.ts";
 import type { Mailer } from "./email.ts";
 import { createEmailCodes } from "./email-codes.ts";
 import { interactionRoutes } from "./interactions.ts";
+import { LISTED_APPS } from "./landing.ts";
 import { logEvent } from "./log.ts";
 import { keepAppTheme } from "./look.ts";
 import { endLogins } from "./oidc-store.ts";
@@ -25,8 +26,16 @@ export function createApp(
   app.disable("x-powered-by");
   app.use("/assets", express.static(join(import.meta.dirname, "../public"), { maxAge: "1h" }));
 
-  app.get("/", (_req, res) => {
-    res.type("text/plain").send("Hello from Buwana 2.0");
+  app.get("/", async (req, res) => {
+    const heading =
+      "Buwana is an open-source login system for regenerative web applications, developed by the Global Ecobrick Alliance.";
+    const page = {
+      title: "Login for regenerative apps",
+      heading,
+      description: heading,
+      listed: LISTED_APPS,
+    };
+    res.set(PAGE_HEADERS).send(await renderPage("landing", page, { cookies: req.headers.cookie }));
   });
   const secureCookies = config.issuer.startsWith("https:");
   app.get("/auth", (req, res, next) => {

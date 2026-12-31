@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { LISTED_APPS } from "../src/landing.ts";
 import { checkLook, readTheme } from "../src/look.ts";
 import { Browser, CALLBACK, startServer } from "./helpers.ts";
 
@@ -59,7 +60,9 @@ test("the look of the pages", async (t) => {
   });
 
   await t.test("uses only files that exist, and nothing the browser would block", async () => {
-    const { html } = await new Browser(issuer).open(authUrl(issuer));
+    const login = await new Browser(issuer).open(authUrl(issuer));
+    const landing = await new Browser(issuer).open("/");
+    const html = login.html + landing.html;
     const style = await (await fetch(new URL("/assets/style.css", issuer))).text();
     const files = [
       ...[...html.matchAll(/(?:src|srcset|href)="\/assets\/([^"]+)"/g)].map((m) => m[1] ?? ""),
@@ -71,6 +74,21 @@ test("the look of the pages", async (t) => {
     }
     assert.doesNotMatch(html, /<style|\sstyle=|\son[a-z]+=|<script(?! src="\/assets\/)/);
   });
+});
+
+test("the landing page lists every app, with links that a browser can open", async (t) => {
+  const { issuer } = await startServer(t, "landing");
+  const browser = new Browser(issuer);
+  const { html, status } = await browser.open("/");
+  assert.equal(status, 200);
+  for (const app of LISTED_APPS) {
+    assert.ok(html.includes(`<h2>${app.name}</h2>`), app.name);
+    for (const link of [app.login, app.signUp]) {
+      if (link) assert.equal(new URL(link).protocol, "https:");
+    }
+  }
+  // Looking around must not start a login.
+  assert.equal(browser.cookie("_interaction"), undefined);
 });
 
 test("refuses a look that the pages can't show", () => {

@@ -96,6 +96,42 @@
   "somethingWrongText": "Veuillez revenir à l'application et réessayer.",
   "cannotLogIn": "Buwana ne peut pas vous connecter pour le moment. Veuillez réessayer dans quelques minutes.",
 
+  "accountSettings": "Paramètres du compte",
+  "accountLead": "La maison de votre compte Buwana. Nous sommes encore en train de la construire.",
+  "accountPlans": "Voici ce que vous pourrez faire ici :",
+  "accountForNow": "En attendant, vous pouvez voir et modifier vos informations sur Buwana 1.0.",
+  "accountOpenOld": "Ouvrir mon profil sur Buwana 1.0",
+  "accountSections": {
+    "details": {
+      "title": "Vos informations",
+      "about": "Voir et modifier votre nom, e-mail, date de naissance, langue et emoji Earthling."
+    },
+    "area": {
+      "title": "Votre région",
+      "about": "Choisir votre communauté, bassin versant, lieu et fuseau horaire."
+    },
+    "security": {
+      "title": "Connexion et sécurité",
+      "about": "Changer votre mot de passe et voir où vous êtes connecté·e."
+    },
+    "apps": {
+      "title": "Vos applications",
+      "about": "Voir les applications connectées et ce que chacune peut voir, et les déconnecter."
+    },
+    "visibility": {
+      "title": "Qui voit quoi",
+      "about": "Choisir qui peut voir chaque partie de votre profil."
+    },
+    "newsletters": {
+      "title": "Lettres d'information",
+      "about": "Choisir les lettres d'information que vous recevez."
+    },
+    "data": {
+      "title": "Vos données",
+      "about": "Télécharger tout ce que Buwana conserve sur vous, ou supprimer votre compte."
+    }
+  },
+
   "landingTitle": "Connexion pour applications régénératives",
   "landingHeading": "Buwana est un système de connexion open source pour les applications web régénératives, développé par la Global Ecobrick Alliance.",
   "landingIntro": "Buwana offre aux applications une alternative aux connexions d'entreprise, pour un écosystème d'entreprises vertes en résonance avec la Terre. Il a été lancé en juin 2025. Voici les applications qui l'utilisent déjà...",

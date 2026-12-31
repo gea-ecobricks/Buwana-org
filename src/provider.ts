@@ -37,8 +37,13 @@ export function createProvider(
     adapter: createStore(db),
     clients: config.apps,
     extraClientMetadata: {
-      properties: ["look"],
-      validator: (_ctx, _name, look) => checkLook(look),
+      properties: ["look", "terms"],
+      validator(_ctx, name, value) {
+        if (name === "look") checkLook(value);
+        else if (value !== undefined && typeof value !== "string") {
+          throw new Error("An app's terms must be text");
+        }
+      },
     },
     jwks: config.jwks,
     cookies: { keys: config.cookieKeys },

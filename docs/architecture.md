@@ -319,6 +319,23 @@ Communities and watersheds get permanent IDs, as people have. Apps save the ID a
 - 1.0 already numbers its communities, but its sign-up looks them up by name. 2.0 always uses the ID.
 - Each community can be linked to its watershed.
 
+### Account settings
+
+One page, at `/account`, where a person sees everything Buwana knows about them and can change it. It replaces 1.0's `edit-profile.php`. The page is a placeholder until Phase 2.
+
+| Section | What it holds |
+| --- | --- |
+| Your details | Name, email, birth date, language and Earthling emoji |
+| Your local area | Community, watershed, location and time zone |
+| Login and security | Password, and where the person is logged in |
+| Your apps | Each connected app, what it can see, and a way to disconnect it |
+| Who sees what | The visibility of each profile item, as below |
+| Newsletters | Which ones the person gets |
+| Your data | [Download and delete](#download-and-delete) |
+
+- Each section saves separately. Changing the email or the password asks the person to log in again, and a new email must be confirmed with a code.
+- Accounts stay in 1.0's database, so changes go through 1.0's accounts API.
+
 ### Visibility for each profile item
 
 Every profile item is stored with who can see it: **only me, my community, my watershed,** or **everyone**. New items start as "only me". An app sees an item only if the person has also given that app permission.

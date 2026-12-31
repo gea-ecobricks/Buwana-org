@@ -62,7 +62,8 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
         const slogan = app.look.slogan || (!app.id && texts.apps.Buwana.slogan);
         const login = app.id ? app.login : buwanaApps.find(({ name }) => name === "Buwana").login;
         if (login) { %><li><a href="<%= login %>"><%= fill(texts.appLogin, { app: app.name }) %></a></li><% } %>
-        <% if (app.terms) { %><li class="terms"><a href="<%= app.terms %>" target="_blank" rel="noopener"><%= fill(texts.appTerms, { app: app.name }) %></a></li><% } %>
+        <li class="account"><a href="/account"<% if (app.id) { %> target="_blank"<% } %>><%= texts.accountSettings %></a></li>
+        <% if (app.termsText) { %><li class="terms"><button type="button" popovertarget="terms"><%= fill(texts.appTerms, { app: app.name }) %></button></li><% } else if (app.terms) { %><li class="terms"><a href="<%= app.terms %>" target="_blank" rel="noopener"><%= fill(texts.appTerms, { app: app.name }) %></a></li><% } %>
         <% if (app.privacy) { %><li class="privacy"><a href="<%= app.privacy %>" target="_blank" rel="noopener"><%= fill(texts.appPrivacy, { app: app.name }) %></a></li><% } %>
         <% if (app.about) { %><li class="about"><a href="<%= app.about %>" target="_blank" rel="noopener"><%= fill(texts.aboutApp, { app: app.name }) %></a></li><% } %>
         <% if (!app.id) { %><li class="about"><button type="button" popovertarget="about-buwana"><%= fill(texts.aboutApp, { app: "Buwana" }) %></button></li><% } %>
@@ -81,6 +82,10 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
       <p><%= texts.aboutBuwana %></p>
       <a class="small-button" href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">🌏 <%= texts.viewRepository %></a>
     </div>
+    <% if (app.termsText) { %><div popover class="about-app long" id="terms" role="dialog" aria-label="<%= fill(texts.appTerms, { app: app.name }) %>">
+      <button type="button" class="close" popovertarget="terms" aria-label="<%= texts.close %>"></button>
+      <div class="reading" tabindex="0" dir="auto"><%- app.termsText %></div>
+    </div><% } %>
     <div popover class="about-app long" id="privacy" role="dialog" aria-labelledby="privacy-title">
       <button type="button" class="close" popovertarget="privacy" aria-label="<%= texts.close %>"></button>
       <div class="reading" tabindex="0">

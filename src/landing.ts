@@ -28,6 +28,9 @@ const APPS: ListedApp[] = [
   { name: "Wrangler", icon: "wrangler.svg", clientId: "wran_cf5edf033a3c", login: null },
 ];
 
+/** Until 2.0 has its own account page. */
+export const oldProfile = (language: Language) => `${BUWANA_1}/${language}/edit-profile.php`;
+
 /** 1.0 has its login and sign-up pages in the same seven languages. */
 export function listApps(language: Language, texts: Texts) {
   const pages = `${BUWANA_1}/${language}`;

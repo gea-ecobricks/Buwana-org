@@ -151,13 +151,19 @@ Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 
 **Goal:** a new person can create an account on 2.0, and control their data.
 
-Design: [Watersheds](architecture.md#watersheds), [Groundwork for 3.0](architecture.md#groundwork-for-30)
+Design: [Account settings](architecture.md#account-settings), [Watersheds](architecture.md#watersheds), [Groundwork for 3.0](architecture.md#groundwork-for-30)
 
 - [ ] Rebuild the sign-up screens with 1.0's steps
 - [ ] Try two or three HydroBASINS levels on Luzon and in one other region we know, then choose one
 - [ ] Import the basin shapes, and build the watershed step with its map
 - [ ] Give watersheds and communities permanent IDs
 - [ ] Write each confirmed watershed name back to 1.0's `location_watershed`
+- [ ] Build the **account settings page**, which shows a person all their core information and lets them change it. A placeholder is at `/account`, linked from the menu
+  - [ ] Let people open it directly, by logging in to Buwana itself
+  - [ ] Your details and your local area, with everything 1.0's `edit-profile.php` has. This needs new actions in 1.0's accounts API
+  - [ ] Login and security: change the password, see where you're logged in, and log out everywhere
+  - [ ] Your apps: what each one can see, and disconnecting
+  - [ ] Newsletters
 - [ ] Store profile items with visibility settings, starting as "only me"
 - [ ] Build download and delete, including telling connected apps about a deletion
 - [ ] Record each consent separately: privacy terms, optional cookies, newsletter
@@ -167,6 +173,7 @@ Design: [Watersheds](architecture.md#watersheds), [Groundwork for 3.0](architect
 **Done when**
 
 - a person who signs up on 2.0 can also log in to an app still on 1.0
+- they can see and change their core information on the account settings page
 - they can download and delete their data
 
 ### Phase 3: App manager, first stage
@@ -498,6 +505,8 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 | `authorize.php`, `token.php`, `userinfo.php` | Replaced by the library |
 | Sign-up and login pages | Rebuilt with the same steps |
 | App-connect page | Redesigned. See [Phase 5](#phase-5-connecting-apps) |
+| Profile page (`edit-profile.php`) | Becomes the account settings page. See [Phase 2](#phase-2-sign-up-and-places) |
+| App terms | Shown in a pop-up, as in 1.0. Each app's text moves with the app |
 | App manager | Rebuilt with 1.0's look and a simpler layout. See [Phase 3](#phase-3-app-manager-first-stage) |
 | Writing new users straight into an app's database | Dropped. Each app creates its own record at a person's first login |
 | Landing page | Rebuilt from 1.0's, in Phase 1 |

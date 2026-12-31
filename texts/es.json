@@ -96,6 +96,39 @@
   "somethingWrongText": "Vuelve a la aplicación e inténtalo de nuevo.",
   "cannotLogIn": "Buwana no puede iniciar tu sesión en este momento. Inténtalo de nuevo en unos minutos.",
 
+  "accountSettings": "Ajustes de la cuenta",
+  "accountLead": "El hogar de tu cuenta Buwana. Todavía lo estamos construyendo.",
+  "accountPlans": "Esto es lo que podrás hacer aquí:",
+  "accountForNow": "Hasta que esté lista, puedes ver y cambiar tus datos en Buwana 1.0.",
+  "accountOpenOld": "Abrir mi perfil en Buwana 1.0",
+  "accountSections": {
+    "details": {
+      "title": "Tus datos",
+      "about": "Mira y cambia tu nombre, correo, fecha de nacimiento, idioma y emoji Earthling."
+    },
+    "area": {
+      "title": "Tu zona",
+      "about": "Elige tu comunidad, cuenca, ubicación y zona horaria."
+    },
+    "security": {
+      "title": "Acceso y seguridad",
+      "about": "Cambia tu contraseña y mira dónde tienes la sesión abierta."
+    },
+    "apps": {
+      "title": "Tus aplicaciones",
+      "about": "Mira qué aplicaciones has conectado y qué puede ver cada una, y desconéctalas."
+    },
+    "visibility": {
+      "title": "Quién ve qué",
+      "about": "Elige quién puede ver cada parte de tu perfil."
+    },
+    "newsletters": { "title": "Boletines", "about": "Elige los boletines que recibes." },
+    "data": {
+      "title": "Tu información",
+      "about": "Descarga todo lo que Buwana guarda sobre ti, o elimina tu cuenta."
+    }
+  },
+
   "landingTitle": "Inicio de sesión para aplicaciones regenerativas",
   "landingHeading": "Buwana es un sistema de inicio de sesión de código abierto para aplicaciones web regenerativas, desarrollado por la Alianza Global de Ecoladrillos.",
   "landingIntro": "Buwana ofrece a las aplicaciones una alternativa a los inicios de sesión corporativos, para un ecosistema de empresas resonantes y verdes para la Tierra. Se lanzó en junio de 2025. Estas son las aplicaciones que lo usan hasta ahora...",

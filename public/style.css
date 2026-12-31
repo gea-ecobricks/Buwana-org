@@ -524,6 +524,22 @@ form:not(:has(#way-code:checked)) .for-code {
   background: var(--field);
 }
 
+.sections li {
+  display: flex;
+  gap: 14px;
+}
+
+.sections .emoji {
+  font-size: 1.5rem;
+}
+
+.sections h2 {
+  margin: 0 0 2px;
+  color: var(--heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
 .below {
   margin: 0 auto;
   padding: 24px 10px 40px;
@@ -992,8 +1008,8 @@ form:not(:has(#way-code:checked)) .for-code {
   color: var(--text);
 }
 
-/* Slides in from the side. On a wide window it pushes the page along by half its width,
- * covers the rest, and stays until it is closed. */
+/* Slides in from the side. On a wide window it pushes the page along by three quarters of its
+ * width, covers the rest, and stays until it is closed. */
 #menu {
   --away: -100%;
   --side: calc(6.5vw + 20px);
@@ -1005,6 +1021,7 @@ form:not(:has(#way-code:checked)) .for-code {
   height: 100%;
   max-height: none;
   padding: 10px var(--side) 20px;
+  background: var(--settings);
   transform: translateX(var(--away));
   transition:
     transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
@@ -1040,7 +1057,7 @@ form:not(:has(#way-code:checked)) .for-code {
   }
 
   body:has(#menu:popover-open) {
-    padding-inline-start: 180px;
+    padding-inline-start: 270px;
   }
 
   body:has(#menu:popover-open) .menu-button {
@@ -1095,6 +1112,10 @@ form:not(:has(#way-code:checked)) .for-code {
 
 #menu .about::after {
   background: fuchsia;
+}
+
+#menu .account::after {
+  background: orange;
 }
 
 #menu .terms::after {

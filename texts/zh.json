@@ -96,6 +96,24 @@
   "somethingWrongText": "请返回应用重试。",
   "cannotLogIn": "Buwana 目前无法为你登录。请几分钟后再试。",
 
+  "accountSettings": "账户设置",
+  "accountLead": "这里是您的 Buwana 账户之家，我们仍在建设中。",
+  "accountPlans": "您将可以在这里：",
+  "accountForNow": "在此页面完成之前，您可以在 Buwana 1.0 上查看和更改您的资料。",
+  "accountOpenOld": "在 Buwana 1.0 上打开我的资料",
+  "accountSections": {
+    "details": {
+      "title": "您的资料",
+      "about": "查看和更改您的姓名、电子邮件、出生日期、语言和 Earthling 表情符号。"
+    },
+    "area": { "title": "您的所在地", "about": "选择您的社区、流域、位置和时区。" },
+    "security": { "title": "登录与安全", "about": "更改密码，并查看您在哪些地方已登录。" },
+    "apps": { "title": "您的应用", "about": "查看已连接的应用及其可见内容，并断开连接。" },
+    "visibility": { "title": "谁能看到什么", "about": "选择谁可以看到您资料的每个部分。" },
+    "newsletters": { "title": "通讯", "about": "选择您接收的通讯。" },
+    "data": { "title": "您的数据", "about": "下载 Buwana 保存的有关您的所有信息，或删除您的账户。" }
+  },
+
   "landingTitle": "面向再生类应用的登录系统",
   "landingHeading": "Buwana 是一个由全球生态砖联盟开发的开源登录系统，适用于再生类的网络应用。",
   "landingIntro": "Buwana 为应用提供企业登录之外的另一种选择，致力于构建一个与地球共振的绿色企业生态系统。它于 2025 年 6 月推出。以下是目前正在使用它的应用……",

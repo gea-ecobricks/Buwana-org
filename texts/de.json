@@ -96,6 +96,39 @@
   "somethingWrongText": "Bitte geh zurück zur App und versuche es noch einmal.",
   "cannotLogIn": "Buwana kann dich gerade nicht anmelden. Bitte versuche es in ein paar Minuten noch einmal.",
 
+  "accountSettings": "Kontoeinstellungen",
+  "accountLead": "Das Zuhause deines Buwana-Kontos. Wir bauen noch daran.",
+  "accountPlans": "Das kannst du hier bald tun:",
+  "accountForNow": "Bis die Seite fertig ist, kannst du deine Angaben bei Buwana 1.0 ansehen und ändern.",
+  "accountOpenOld": "Mein Profil bei Buwana 1.0 öffnen",
+  "accountSections": {
+    "details": {
+      "title": "Deine Angaben",
+      "about": "Name, E-Mail, Geburtsdatum, Sprache und Earthling-Emoji ansehen und ändern."
+    },
+    "area": {
+      "title": "Deine Umgebung",
+      "about": "Gemeinschaft, Wassereinzugsgebiet, Standort und Zeitzone wählen."
+    },
+    "security": {
+      "title": "Anmeldung und Sicherheit",
+      "about": "Passwort ändern und sehen, wo du angemeldet bist."
+    },
+    "apps": {
+      "title": "Deine Apps",
+      "about": "Sehen, welche Apps verbunden sind und was jede sehen kann, und sie trennen."
+    },
+    "visibility": {
+      "title": "Wer sieht was",
+      "about": "Wählen, wer welchen Teil deines Profils sehen kann."
+    },
+    "newsletters": { "title": "Newsletter", "about": "Wählen, welche Newsletter du bekommst." },
+    "data": {
+      "title": "Deine Daten",
+      "about": "Alles herunterladen, was Buwana über dich speichert, oder dein Konto löschen."
+    }
+  },
+
   "landingTitle": "Anmeldung für regenerative Apps",
   "landingHeading": "Buwana ist ein Open-Source-Anmeldesystem für regenerative Webanwendungen, entwickelt von der Global Ecobrick Alliance.",
   "landingIntro": "Buwana bietet Apps eine Alternative zu Firmen-Logins, für ein Ökosystem resonanter, grüner Unternehmen für die Erde. Es ist im Juni 2025 gestartet. Diese Apps nutzen es bisher...",

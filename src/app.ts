@@ -6,7 +6,7 @@ import type { Config } from "./config.ts";
 import type { Mailer } from "./email.ts";
 import { createEmailCodes } from "./email-codes.ts";
 import { interactionRoutes } from "./interactions.ts";
-import { listApps } from "./landing.ts";
+import { listApps, oldProfile } from "./landing.ts";
 import { chooseLanguage, textsIn } from "./language.ts";
 import { logEvent } from "./log.ts";
 import { keepAppTheme } from "./look.ts";
@@ -46,6 +46,18 @@ export function createApp(
     };
     const visit = { cookies: req.headers.cookie, language, here: req.originalUrl };
     res.set(PAGE_HEADERS).send(await renderPage("landing", page, visit));
+  });
+  // Shows what is planned. The page itself comes in Phase 2.
+  app.get("/account", async (req, res) => {
+    const { language } = res.locals;
+    const texts = textsIn(language);
+    const page = {
+      title: texts.accountSettings,
+      lead: texts.accountLead,
+      oldProfile: oldProfile(language),
+    };
+    const visit = { cookies: req.headers.cookie, language, here: req.originalUrl };
+    res.set(PAGE_HEADERS).send(await renderPage("account", page, visit));
   });
   app.get("/auth", (req, res, next) => {
     keepAppTheme(req, res, secureCookies);

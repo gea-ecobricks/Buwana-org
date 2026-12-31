@@ -96,6 +96,39 @@
   "somethingWrongText": "Please go back to the app and try again.",
   "cannotLogIn": "Buwana can't log you in right now. Please try again in a few minutes.",
 
+  "accountSettings": "Account settings",
+  "accountLead": "The home of your Buwana account. We're still building it.",
+  "accountPlans": "Here's what you'll be able to do here:",
+  "accountForNow": "Until it's ready, you can see and change your details on Buwana 1.0.",
+  "accountOpenOld": "Open my profile on Buwana 1.0",
+  "accountSections": {
+    "details": {
+      "title": "Your details",
+      "about": "See and change your name, email, birth date, language and Earthling emoji."
+    },
+    "area": {
+      "title": "Your local area",
+      "about": "Choose your community, watershed, location and time zone."
+    },
+    "security": {
+      "title": "Login and security",
+      "about": "Change your password, and see where you're logged in."
+    },
+    "apps": {
+      "title": "Your apps",
+      "about": "See which apps you've connected and what each one can see, and disconnect them."
+    },
+    "visibility": {
+      "title": "Who sees what",
+      "about": "Choose who can see each part of your profile."
+    },
+    "newsletters": { "title": "Newsletters", "about": "Choose the newsletters you get." },
+    "data": {
+      "title": "Your data",
+      "about": "Download everything Buwana holds about you, or delete your account."
+    }
+  },
+
   "landingTitle": "Login for regenerative apps",
   "landingHeading": "Buwana is an open-source login system for regenerative web applications, developed by the Global Ecobrick Alliance.",
   "landingIntro": "Buwana gives apps an alternative to corporate logins, for an ecosystem of resonant, green for-Earth enterprises. It launched in June 2025. Here are the apps that use it so far...",

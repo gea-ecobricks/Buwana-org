@@ -37,6 +37,7 @@ export function describeTestApps(address: string) {
     client_uri: `${address}/`,
     // Only allowed with https, so the menu has no login link on a local copy.
     ...(address.startsWith("https:") && { initiate_login_uri: `${address}/login?app=${id}` }),
+    terms: `<h1>${name} Terms</h1><p>This app is <strong>made up</strong>, for trying Buwana.</p><h2>What it does</h2><ul><li>It logs you in with a made-up account.</li><li>It shows the details that Buwana sent.</li></ul><p>Don't enter anything real.</p>`,
     look: { slogan: "Made up, for trying Buwana" },
   }));
 }

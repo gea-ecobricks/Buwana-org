@@ -1,6 +1,6 @@
 # Buwana 2.0 launch roadmap
 
-Updated December 30, 2026
+Updated December 31, 2026
 
 This is the working plan for building and launching Buwana 2.0 in this repository. It covers the order of work, what each phase must deliver, and what we still need to decide.
 
@@ -36,12 +36,12 @@ AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move
 | Item | Status |
 | --- | --- |
 | Repository, README, licence, architecture | Done |
-| Code | Core login with made-up accounts, tests, automatic checks and the link to 1.0's accounts API. Not running on a server yet |
-| Server | Its own VPS, set up. The test copy runs on it, but can't be reached from outside until `buwana.org` points to it |
-| `buwana.org` | We own the domain. Nothing runs there yet |
+| Code | Core login with made-up accounts, tests, automatic checks and the link to 1.0's accounts API. Running on the server's test copy; not released to live yet |
+| Server | Its own VPS, set up. The test copy runs on it, but can't be reached from outside until HTTPS is on |
+| `buwana.org` | Points to the server, as do `www` and `test`. No HTTPS or page yet |
 | Link to 1.0's accounts | A private accounts API is reviewed, deployed to 1.0 and checked live. No real account has been read through it yet. It is switched off until 2.0 has a server |
 
-**Next step:** point `buwana.org` at the server, to continue Phase 0. See [the server guide](../deploy/README.md).
+**Next step:** make the HTTPS certificates and turn on both sites, to continue Phase 0. See [the server guide](../deploy/README.md).
 
 ## 3. How we work
 

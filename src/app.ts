@@ -3,17 +3,22 @@ import express, { type NextFunction, type Request, type Response } from "express
 import type { Pool } from "mysql2/promise";
 import type { Accounts } from "./accounts.ts";
 import type { Config } from "./config.ts";
+import type { Mailer } from "./email.ts";
+import { createEmailCodes } from "./email-codes.ts";
 import { interactionRoutes } from "./interactions.ts";
 import { logEvent } from "./log.ts";
+import { endLogins } from "./oidc-store.ts";
 import { PAGE_HEADERS, renderPage } from "./pages.ts";
 import { createProvider } from "./provider.ts";
 
 export function createApp(
-  config: Pick<Config, "issuer" | "cookieKeys" | "jwks" | "apps">,
+  config: Pick<Config, "issuer" | "cookieKeys" | "emailCodesKey" | "jwks" | "apps" | "testCode">,
   accounts: Accounts,
+  mailer: Mailer,
   db: Pool,
 ): express.Express {
   const provider = createProvider(config, accounts, db);
+  const codes = createEmailCodes(db, config.emailCodesKey, config.testCode);
 
   const app = express();
   app.disable("x-powered-by");
@@ -22,7 +27,18 @@ export function createApp(
   app.get("/", (_req, res) => {
     res.type("text/plain").send("Hello from Buwana 2.0");
   });
-  app.use("/interaction", interactionRoutes(provider, accounts));
+  app.use(
+    "/interaction",
+    interactionRoutes({
+      provider,
+      accounts,
+      codes,
+      mailer,
+      endLogins: (subject, currentUid) => endLogins(db, subject, currentUid),
+      digitsOnly: !config.testCode,
+      secureCookies: config.issuer.startsWith("https:"),
+    }),
+  );
   app.use(provider.callback());
 
   app.use(async (error: Error, _req: Request, res: Response, next: NextFunction) => {

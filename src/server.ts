@@ -2,6 +2,8 @@ import { createAccounts } from "./accounts.ts";
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
 import { createPool } from "./database.ts";
+import { createMailer } from "./email.ts";
+import { deleteOldCodes } from "./email-codes.ts";
 import { logEvent } from "./log.ts";
 import { deleteExpired } from "./oidc-store.ts";
 
@@ -9,7 +11,7 @@ const config = readConfig(process.env);
 const db = createPool(config.ownDb);
 
 // Local only: nginx faces the internet.
-createApp(config, createAccounts(config.accountsApi), db).listen(
+createApp(config, createAccounts(config.accountsApi), createMailer(config.emailApi), db).listen(
   config.port,
   "127.0.0.1",
   (error) => {
@@ -20,5 +22,7 @@ createApp(config, createAccounts(config.accountsApi), db).listen(
 
 const HOUR = 60 * 60 * 1000;
 setInterval(() => {
-  deleteExpired(db).catch((error: Error) => logEvent("cleanup_failed", { error: error.message }));
+  Promise.all([deleteExpired(db), deleteOldCodes(db)]).catch((error: Error) =>
+    logEvent("cleanup_failed", { error: error.message }),
+  );
 }, HOUR).unref();

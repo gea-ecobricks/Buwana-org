@@ -6,15 +6,19 @@ import type { Pool } from "mysql2/promise";
 import type { ClientMetadata } from "oidc-provider";
 import { startAccountsApi } from "../dev/accounts-api.ts";
 import { resetDatabase } from "../dev/databases.ts";
+import { type Email, startEmailApi } from "../dev/email-api.ts";
 import { type AccountsApi, createAccounts } from "../src/accounts.ts";
 import { createApp } from "../src/app.ts";
 import type { DatabaseConfig } from "../src/config.ts";
 import { createPool } from "../src/database.ts";
+import { createMailer } from "../src/email.ts";
 import { generateKeys } from "../src/keys.ts";
 
 export const CALLBACK = "http://localhost:4000/callback";
 export const ALL_SCOPES =
   "openid offline_access buwana:basic buwana:profile buwana:community buwana:bioregion";
+
+export const COOKIE_KEY = "test-only-".repeat(4);
 
 const APPS: ClientMetadata[] = [
   {
@@ -57,8 +61,14 @@ export async function accountsApi(t: Pick<TestContext, "after">): Promise<Accoun
 export async function startServer(
   t: Pick<TestContext, "after">,
   label: string,
-  api?: AccountsApi,
-): Promise<{ issuer: string; db: Pool }> {
+  options: { api?: AccountsApi; testCode?: string } = {},
+): Promise<{
+  issuer: string;
+  db: Pool;
+  emails: Email[];
+  /** Starts the app again with other cookie keys, and the same database. */
+  restart: (cookieKeys: string[]) => void;
+}> {
   const ownDb: DatabaseConfig = {
     host: "127.0.0.1",
     port: 3318,
@@ -68,7 +78,10 @@ export async function startServer(
   };
   await resetDatabase(ownDb);
   const db = createPool(ownDb);
-  const accounts = createAccounts(api ?? (await accountsApi(t)));
+  const accounts = createAccounts(options.api ?? (await accountsApi(t)));
+  const emails: Email[] = [];
+  const mail = await startEmailApi("test-only", 0, (email) => emails.push(email));
+  const mailer = createMailer({ url: mail.url, key: "test-only", from: "test@example.org" });
 
   const server = createServer();
   server.listen(0, "127.0.0.1");
@@ -76,18 +89,26 @@ export async function startServer(
   const issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const config = {
     issuer,
-    cookieKeys: ["test-only-".repeat(4)],
+    cookieKeys: [COOKIE_KEY],
+    emailCodesKey: "test-only-codes-".repeat(3),
     jwks: generateKeys(),
     apps: APPS,
+    testCode: options.testCode,
   };
-  server.on("request", createApp(config, accounts, db));
+  server.on("request", createApp(config, accounts, mailer, db));
   t.after(async () => {
     server.closeAllConnections();
     server.close();
+    mail.server.closeAllConnections();
+    mail.server.close();
     await db.query(`DROP DATABASE ${ownDb.name}`);
     await db.end();
   });
-  return { issuer, db };
+  const restart = (cookieKeys: string[]) => {
+    server.removeAllListeners("request");
+    server.on("request", createApp({ ...config, cookieKeys }, accounts, mailer, db));
+  };
+  return { issuer, db, emails, restart };
 }
 
 /** Just enough of a browser: it keeps cookies by path, and follows redirects within Buwana. */
@@ -135,10 +156,19 @@ export class Browser {
 
   /** Submits the form on the page whose action ends this way. */
   submit(page: { html: string }, action: string, form: Record<string, string> = {}) {
+    return this.open(this.#addressOf(page, action), form);
+  }
+
+  /** The first click of a double-click: the server gets the form, but the reply isn't followed. */
+  async submitAndIgnore(page: { html: string }, action: string, form: Record<string, string> = {}) {
+    await this.#request(new URL(this.#addressOf(page, action), this.#issuer), form);
+  }
+
+  #addressOf(page: { html: string }, action: string): string {
     const match = [...page.html.matchAll(/action="([^"]+)"/g)].find(([, url]) =>
       url?.endsWith(action),
     );
     if (!match?.[1]) throw new Error(`No ${action} form on this page: ${page.html}`);
-    return this.open(match[1], form);
+    return match[1];
   }
 }

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (server, domain, deploying 1.0's accounts API) and Phase 1 has begun: core login works against made-up accounts. Sign-up, email codes and password reset don't exist yet.
+This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (server, domain; 1.0's accounts API is deployed but switched off until the server exists) and Phase 1 has begun: core login, email codes and password reset work against made-up accounts. Sign-up doesn't exist yet.
 
 - `README.md`: purpose, history and a summary of the planned design.
 - `docs/architecture.md`: the full design, including tables, tokens, guests, watersheds, IDauth, the app manager and 3.0 groundwork.
@@ -16,7 +16,7 @@ Needs Node.js 26 (`.nvmrc`), which runs the TypeScript directly, so there is no 
 
 - `docker compose up --detach --wait`: MySQL for 2.0's own data, in memory. `npm run dev` and `npm test` need it
 - `npm run dev:setup`: deletes and remakes the development database, and makes keys and a test app in `local/`. Needs `.env` (copy `.env.example`)
-- `npm run dev`: run locally at `http://localhost:3000`, restarting on changes, with a stand-in for 1.0's accounts API on port 3001
+- `npm run dev`: run locally at `http://localhost:3300`, restarting on changes, with a stand-in for 1.0's accounts API on port 3301
 - `npm run check:types`: type check
 - `npm run check:style`: code style check (Biome). `npm run fix:style` fixes what it can
 - `npm test`: all tests. For one file: `node --test test/accounts.test.ts`
@@ -32,6 +32,8 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 
 - `src/accounts.ts`: the only code that reaches 1.0's accounts. It asks 1.0's private accounts API, `api/buwana2_accounts.php` in the 1.0 repository. A change to either side needs the same change in the other, and in `dev/accounts-api.ts`.
 - `src/claims.ts`: which details each scope gives an app, matching 1.0's `token.php`.
+- `src/email-codes.ts`: 5-digit codes for logging in and for password reset, with their limits (`email_codes_tb`). `src/email.ts` sends them through Mailgun; `dev/email-api.ts` stands in for it and shows emails in the terminal.
+- `TEST_CODE` in `.env` is accepted in place of any emailed code. `readTestCode` in `src/config.ts` stops the server from starting with it unless the accounts API is local. Never weaken that check.
 - `src/oidc-store.ts`: oidc-provider's storage in `oidc_records_tb` (`db/schema.sql`). Token IDs are stored only as hashes.
 - `src/provider.ts`: oidc-provider's settings. `src/interactions.ts`: login and permission pages, from `views/`.
 - Apps come from the JSON file in `APPS_FILE` until the app manager exists.
@@ -67,7 +69,7 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 **Boundaries**
 
 - Apps never get database access and Buwana never writes into an app's database. Each app creates its own user record at a person's first login.
-- Signing keys live in protected files outside the database. Client secrets, login codes and reset links are stored only as hashes.
+- Signing keys live in protected files outside the database. Client secrets, login codes and reset codes are stored only as hashes.
 
 **Places.** Map basins (HydroBASINS shapes) and community-named watersheds are stored separately, so a watershed can be renamed or merged without changing the map. Place IDs are permanent and never reused; a merged place's old ID points to the new one. Confirmed watershed names are written back to 1.0's `location_watershed`, but a person's original river name is never overwritten by a guess.
 

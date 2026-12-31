@@ -1,0 +1,11 @@
+<%- include("header") %>
+<p>Enter your email, and we'll send you a 5-digit code.</p>
+<form method="post" action="/interaction/<%= uid %>/<%= purpose === "reset" ? "reset" : "code" %>">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="username" required>
+  <button type="submit">Send the code</button>
+</form>
+<form method="get" action="/interaction/<%= uid %>">
+  <button type="submit" class="link">Back to login</button>
+</form>
+<%- include("footer") %>

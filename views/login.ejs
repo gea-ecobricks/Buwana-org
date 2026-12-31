@@ -9,6 +9,8 @@
   <label for="password">Password</label>
   <input id="password" name="password" type="password" autocomplete="current-password" required>
   <button type="submit">Log in</button>
+  <button type="submit" class="quiet" formnovalidate formaction="/interaction/<%= uid %>/code">Email me a code instead</button>
+  <button type="submit" class="link" formnovalidate formaction="/interaction/<%= uid %>/reset">Forgot your password?</button>
 </form>
 <form method="post" action="/interaction/<%= uid %>/exit">
   <button type="submit" class="quiet">Cancel</button>

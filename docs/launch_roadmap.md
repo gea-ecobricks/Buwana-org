@@ -1,6 +1,6 @@
 # Buwana 2.0 launch roadmap
 
-Updated December 29, 2026
+Updated December 30, 2026
 
 This is the working plan for building and launching Buwana 2.0 in this repository. It covers the order of work, what each phase must deliver, and what we still need to decide.
 
@@ -39,9 +39,9 @@ AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move
 | Code | Core login with made-up accounts, tests, automatic checks and the link to 1.0's accounts API. Not running on a server yet |
 | Server | Will be its own VPS. Not set up yet |
 | `buwana.org` | We own the domain. Nothing runs there yet |
-| Link to 1.0's accounts | A private accounts API is built and tested on both sides with made-up accounts. Not deployed to 1.0 yet |
+| Link to 1.0's accounts | A private accounts API is reviewed, deployed to 1.0 and checked live. No real account has been read through it yet. It is switched off until 2.0 has a server |
 
-**Next step:** review and deploy the accounts API on 1.0, and continue Phase 0.
+**Next step:** set up the server and `buwana.org`, to continue Phase 0.
 
 ## 3. How we work
 
@@ -76,9 +76,11 @@ flowchart LR
 
 - [x] Check whether 1.0's database offers encryption. It doesn't
 - [x] Build a small private accounts API in the 1.0 repository instead, and connect 2.0 to it
-- [ ] Have the API reviewed in a fresh session, then deploy it to 1.0 with its settings file
-- [ ] Try it with one test account. `npm run check:accounts-api` tests the link
-- [ ] Limit it to the new server's address, once the server exists
+- [x] Have the API reviewed in a fresh session, then deploy it to 1.0 with its settings file. The review's fixes didn't change the request or reply format
+- [x] Test the live link with `npm run check:accounts-api`. From the developer's computer, each question took about 270 ms
+- [ ] Switch the API back on when the server needs it: on 1.0, rename `accounts_api_off_env.php` to `accounts_api_env.php`. It is off because, with no address list, the key is its only protection
+- [ ] Try it with one real test account: find it, and log in
+- [ ] Limit it to the new server's address, once the server exists. First check that `REMOTE_ADDR` on 1.0's host holds the caller's real address
 - [ ] Measure the delay it adds to a login, from the new server. One login asks 1.0 about six questions, so choose a server near 1.0's
 - [ ] Ask the host to close the database's port 3306 to the internet, if nothing else uses it
 
@@ -114,10 +116,12 @@ flowchart LR
 Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 
 - [x] Set up oidc-provider with storage in 2.0's own database
-- [ ] Read 1.0's accounts and check existing password hashes. Works with made-up accounts; the real ones wait for the accounts API to be deployed
+- [ ] Read 1.0's accounts and check existing password hashes. Works with made-up accounts; the real ones wait for a trial with one test account
 - [ ] Send the same `sub` and `buwana_id` as 1.0 for every account. The rule is built and tested; real accounts are still to be compared
 - [x] Build login and logout
-- [ ] Build email codes and password reset
+- [x] Build email codes and password reset. Works with made-up accounts
+- [ ] Review the new actions in 1.0's accounts API in a fresh session, then deploy them. Until then, the live API can't find a person by email or set a password
+- [ ] Choose the address that Buwana's emails come from, and set up Mailgun for it
 - [x] Issue ID, access and refresh tokens, with cancellation
 - [x] Sign ID tokens with ML-DSA-65 or ES256, set per app, with keys in protected files
 - [ ] Replace signing keys on a schedule
@@ -126,7 +130,7 @@ Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 - [x] Send `idauth` as `none` and `account_type` as `member` from the first day
 - [ ] Carry each person's language and light or dark setting, as 1.0 does. Apps receive both; Buwana's own pages don't use them yet
 - [x] Limit wrong passwords for each account, and log security events without personal details
-- [ ] Limit attempts from each network address
+- [ ] Limit attempts from each network address, and emailed codes overall. **Needed before real accounts use codes:** today, anyone who knows an email can use up its 10 codes a day, and someone guessing across thousands of accounts would sometimes succeed
 - [ ] Run the [OpenID conformance tests](https://openid.net/certification/) as part of the automatic checks
 
 **Done when**
@@ -467,7 +471,7 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 
 | Change | Needed by |
 | --- | --- |
-| A private accounts API for 2.0: `api/buwana2_accounts.php`. Built, not deployed yet | Phase 0 |
+| A private accounts API for 2.0: `api/buwana2_accounts.php`. Deployed, and switched off until 2.0 has a server | Phase 0 |
 | Up-to-date security, with fresh signing keys and app secrets | Phase 0 |
 | A notice in the README pointing here | Phase 7 |
 | An `idauth` column in `users_tb`, sent by `token.php` and `userinfo.php` | Phase 8 |
@@ -493,7 +497,7 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 
 | Risk | What we do about it |
 | --- | --- |
-| The accounts API in 1.0 is misused | Only a server with the key can call it, it answers about one person at a time, and it never sends password hashes. Limit it to 2.0's address |
+| The accounts API in 1.0 is misused | Only a server with the key can call it, it answers about one person at a time, and it never sends password hashes. But the key can set any password, so limiting it to 2.0's address matters |
 | The link to 1.0 fails after launch | Monitor it, and show a clear message. Nobody can log in to 2.0 without it until Phase 10 |
 | An ID differs between servers, and someone loses their data in an app | Compare every user's ID before each move |
 | Connecting creates a second record for someone who already uses EarthCal | Match by `sub`, and test with people who use both apps before inviting everyone |

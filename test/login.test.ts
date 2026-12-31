@@ -138,6 +138,12 @@ describe("logging in", () => {
     assert.equal(callback.searchParams.get("error"), "invalid_scope");
   });
 
+  test("ignores permissions Buwana doesn't know, as 1.0 does", async () => {
+    const { claims } = await logIn(BROWSER_APP, BUDI, "openid email profile buwana:basic");
+    assert.equal(claims.sub, "buwana_102");
+    assert.equal(claims.email, "budi@example.org");
+  });
+
   test("refuses an app without a secret that skips PKCE", async () => {
     const { url } = await startLogin(BROWSER_APP, "openid");
     url.searchParams.delete("code_challenge");
@@ -245,6 +251,25 @@ describe("logging in", () => {
     const { url, finish } = await startLogin(SERVER_APP, "openid");
     const { url: callback } = await browser.open(url);
     assert.equal((await finish(callback)).claims()?.sub, "7d9f3c1e-made-up-open-id");
+  });
+
+  test("agreeing again starts a new year", async () => {
+    const { browser } = await logIn(BROWSER_APP, MAYA, "openid offline_access");
+    const now = Math.floor(Date.now() / 1000);
+    const soon = now + 3600;
+    await db.query(
+      `UPDATE oidc_records_tb SET expires_at = ?, payload = JSON_SET(payload, '$.exp', ?)
+        WHERE model = 'Grant'`,
+      [soon, soon],
+    );
+
+    const { url, finish } = await startLogin(BROWSER_APP, "openid offline_access");
+    const { url: callback } = await browser.submit(await browser.open(url), "/connect");
+    await finish(callback);
+    const [rows] = await db.query<RowDataPacket[]>(
+      "SELECT MAX(expires_at) AS latest FROM oidc_records_tb WHERE model = 'Grant'",
+    );
+    assert.ok(rows[0]?.latest >= now + 365 * 24 * 60 * 60);
   });
 
   test("another browser can't take over a login in progress", async () => {

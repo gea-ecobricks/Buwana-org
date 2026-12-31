@@ -1,13 +1,13 @@
 # Buwana-org
 Buwana is an open source user authentication platform for regenerative apps.  Its developed by the Global Ecobrick Alliance along Earthen principles to serve and power apps with quantum-safe, human-friendly and Earth-first design.  First built and launched by the [Global Ecobrfick Alliance](https://ecobricks.org/en/about.php) (GEA), it does the job of a "Log in with Google" button, without a corporation in the middle. It also carries something those buttons don't: a person's connection to their watershed and community.
 
-This repository is the home of **Buwana 2.0**, a complete rebuild of the system.  See the old Buwana 1-0 repository here (which in fact is still live as we roll out this new version).
+This repository is the home of **Buwana 2.0**, a complete rebuild of the original PHP system.  See the old Buwana 1-0 repository here (which in fact is still live as we roll out this new version).
 
 **Contents:** [Why we built our own login](#why-we-built-our-own-login) · [Buwana 1.0](#buwana-10) · [Buwana 2.0](#buwana-20) · [Technical overview](#technical-overview) · [Looking ahead to 3.0](#looking-ahead-to-30) · [The name](#where-the-name-comes-from) · [Stewardship and licence](#stewardship-and-licence)
 
 ## Why we built our own login
 
-The GEA has been building tools for the plastic transition movement since 2016, when the first version of [GoBrik](https://gobrik.com) helped twenty trainers in Yogyakarta, Indonesia, log their ecobricks. GoBrik has since grown into a platform for ecobrickers around the world.
+The Global Ecobrick Alliance has been building tools for the plastic transition movement since 2016, when the first version of [GoBrik](https://gobrik.com) helped twenty trainers in Yogyakarta, Indonesia, log their ecobricks. GoBrik has since grown into a platform for ecobrickers around the world.
 
 As it grew, we had to answer an ordinary question: how do people log in? The easy answer was a corporate login service. We used them with great reluctance. They are quick to add and familiar to everyone, but they put a for-profit company between our community and its own tools. That company sets the terms, can change them at any time, and learns who uses which app.  Booo.
 
@@ -169,14 +169,16 @@ In 2.0, admins do most of the confirming. In 3.0, it opens to the community. An 
 
 ### Running it
 
-You need Node.js 26 and Docker. So far, an app can log someone in with a made-up account. There is no sign-up, email code or password reset yet.
+You need Node.js 26 and Docker. So far, an app can log someone in with a made-up account, by password or by a 5-digit code sent by email, and people can reset their password. There is no sign-up yet.
+
+In development, emails appear in the terminal instead of being sent. The `TEST_CODE` in `.env` also works in place of any emailed code. The server won't start with it unless the accounts are a local stand-in.
 
 ```bash
 npm install
 cp .env.example .env
 docker compose up --detach --wait   # database, for development only
 npm run dev:setup      # makes the tables, keys and a test app; run again to start afresh
-npm run dev            # http://localhost:3000
+npm run dev            # http://localhost:3300
 npm run check:types
 npm run check:style    # npm run fix:style tidies the code
 npm test               # needs the database running

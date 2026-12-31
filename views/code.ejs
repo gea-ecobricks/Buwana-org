@@ -1,0 +1,20 @@
+<%- include("header") %>
+<p>If <strong><%= email %></strong> has a Buwana account, we've sent it a 5-digit code. It works for 10 minutes.</p>
+<% if (failed) { %>
+<p class="error" role="alert">That code didn't work. Check it, or ask for a new one. Each code allows 5 tries.</p>
+<% } %>
+<form method="post" action="/interaction/<%= uid %>/check-code">
+  <input type="hidden" name="email" value="<%= email %>">
+  <input type="hidden" name="purpose" value="<%= purpose %>">
+  <label for="code">Code</label>
+  <input id="code" name="code" class="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required autofocus<% if (digitsOnly) { %> inputmode="numeric"<% } %>>
+  <button type="submit">Continue</button>
+</form>
+<form method="post" action="/interaction/<%= uid %>/<%= purpose === "reset" ? "reset" : "code" %>">
+  <input type="hidden" name="email" value="<%= email %>">
+  <button type="submit" class="quiet">Send a new code</button>
+</form>
+<form method="get" action="/interaction/<%= uid %>">
+  <button type="submit" class="link">Back to login</button>
+</form>
+<%- include("footer") %>

@@ -37,6 +37,7 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 - `src/oidc-store.ts`: oidc-provider's storage in `oidc_records_tb` (`db/schema.sql`). Token IDs are stored only as hashes.
 - `src/provider.ts`: oidc-provider's settings. `src/interactions.ts`: login and permission pages, from `views/`.
 - `views/`, `public/`, `src/look.ts`: 1.0's look, rebuilt. The theme comes from the `color_mode` cookie, which the app's `mode` parameter sets, so pages never flash. An app's own images go in its `look` setting and must be served by Buwana. Everything must work without `public/page.js`; the pages allow no inline scripts or styles.
+- `src/language.ts`, `texts/`: every word on the pages and in the emails, in seven languages. Never write text straight into a view or route: add it to all seven files, which the type check and `test/language.test.ts` compare. The language comes from `lang` (sent by the menu and by apps), then the `language` cookie, then the browser. In `public/style.css` use `inline-start` and `inline-end`, not left and right, because Arabic mirrors the page.
 - `src/landing.ts`: the apps in the landing page's grid, separate from `APPS_FILE`, because they still log in through 1.0. Change an app's links when it moves.
 - Apps come from the JSON file in `APPS_FILE` until the app manager exists.
 - `dev/accounts-api.ts`: a stand-in for that API, with made-up people. With `TEST_ACCOUNTS_API_URL` set, `npm test` uses 1.0's real PHP code instead (see `README.md`).

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"<% if (theme) { %> data-theme="<%= theme %>"<% } %>>
+<html lang="<%= language %>" dir="<%= direction %>"<% if (theme) { %> data-theme="<%= theme %>"<% } %>>
 <%
 // The browser loads only the image for the theme in use. page.js changes these when it is switched.
 const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefers-color-scheme: dark)";
@@ -17,30 +17,37 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
 <body>
   <div class="sky">
     <header>
-      <button type="button" class="icon menu-button" popovertarget="menu" aria-label="Menu"></button>
+      <button type="button" class="icon menu-button" popovertarget="menu" aria-label="<%= texts.menu %>"></button>
       <picture class="wordmark">
         <source data-dark media="<%= dark %>" srcset="<%= app.look.wordmarkDark %>">
         <img src="<%= app.look.wordmark %>" alt="<%= app.name %>">
       </picture>
-      <button type="button" class="icon settings-button" popovertarget="settings" aria-label="Settings" hidden></button>
+      <button type="button" class="icon settings-button" popovertarget="settings" aria-label="<%= texts.settings %>"<% if (!languages.length) { %> hidden<% } %>></button>
     </header>
-    <nav id="menu" popover aria-label="Menu">
-      <button type="button" class="close" popovertarget="menu" aria-label="Close the menu">✕</button>
+    <nav id="menu" popover aria-label="<%= texts.menu %>">
+      <button type="button" class="close" popovertarget="menu" aria-label="<%= texts.close %>">✕</button>
       <h2><%= app.name %></h2>
       <% if (app.look.slogan) { %><p><%= app.look.slogan %></p><% } %>
       <ul>
-        <% if (app.about) { %><li class="about"><a href="<%= app.about %>" target="_blank" rel="noopener">About <%= app.name %></a></li><% } %>
-        <% if (app.terms) { %><li class="terms"><a href="<%= app.terms %>" target="_blank" rel="noopener"><%= app.name %> terms</a></li><% } %>
-        <% if (app.privacy) { %><li class="privacy"><a href="<%= app.privacy %>" target="_blank" rel="noopener"><%= app.name %> privacy</a></li><% } %>
+        <% if (app.about) { %><li class="about"><a href="<%= app.about %>" target="_blank" rel="noopener"><%= fill(texts.aboutApp, { app: app.name }) %></a></li><% } %>
+        <% if (app.terms) { %><li class="terms"><a href="<%= app.terms %>" target="_blank" rel="noopener"><%= fill(texts.appTerms, { app: app.name }) %></a></li><% } %>
+        <% if (app.privacy) { %><li class="privacy"><a href="<%= app.privacy %>" target="_blank" rel="noopener"><%= fill(texts.appPrivacy, { app: app.name }) %></a></li><% } %>
         <li class="buwana"><details>
-          <summary>About Buwana</summary>
-          <p>Buwana is a regenerative alternative to corporate login systems, created to serve our global community with privacy, security, and principle. It is an open, not-for-profit account system that gives secure access to our apps while respecting your data and ecological values.</p>
+          <summary><%= fill(texts.aboutApp, { app: "Buwana" }) %></summary>
+          <p><%= texts.aboutBuwana %></p>
         </details></li>
       </ul>
-      <p class="by">Authentication by Buwana</p>
+      <p class="by"><%= texts.authenticationBy %></p>
     </nav>
-    <div id="settings" popover role="group" aria-label="Settings">
-      <button type="button" role="switch" class="theme-switch" aria-checked="<%= theme === "dark" %>"><span class="track"></span>Dark mode</button>
+    <div id="settings" popover role="group" aria-label="<%= texts.settings %>">
+      <button type="button" role="switch" class="theme-switch" aria-checked="<%= theme === "dark" %>" hidden><span class="track"></span><%= texts.darkMode %></button>
+      <% if (languages.length) { %><nav aria-labelledby="languages">
+        <h2 id="languages"><%= texts.switchLanguage %></h2>
+        <ul class="languages">
+          <% for (const { code, name, flag, href } of languages) { %><li><a href="<%= href %>" lang="<%= code %>" hreflang="<%= code %>"<% if (code === language) { %> aria-current="true"<% } %>><span class="flag" aria-hidden="true"><%= flag %></span><%= name %></a></li>
+          <% } %>
+        </ul>
+      </nav><% } %>
     </div>
     <main<% if (locals.landing) { %> class="landing"<% } %>>
       <% if (locals.landing) { %><img class="landing-banner" src="/assets/art/landing-banner.webp" alt="" width="1000" height="413"><% } else { %><picture class="banner">

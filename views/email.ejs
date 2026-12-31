@@ -1,16 +1,16 @@
 <%- include("header") %>
-<p class="lead">Enter your email, and we'll send you a 5-digit code.</p>
+<p class="lead"><%= texts.enterEmail %></p>
 <form method="post" action="/interaction/<%= uid %>/<%= purpose === "reset" ? "reset" : "code" %>">
   <div class="fields">
     <div class="field">
-      <label for="email" class="hidden">Email</label>
-      <input id="email" name="email" type="email" autocomplete="username" placeholder="Your e-mail..." required>
+      <label for="email" class="hidden"><%= texts.email %></label>
+      <input id="email" name="email" type="email" autocomplete="username" placeholder="<%= texts.yourEmail %>" required>
       <span class="in-field" aria-hidden="true">🌏</span>
     </div>
   </div>
-  <button type="submit" class="go">📨 Send code</button>
+  <button type="submit" class="go">📨 <%= texts.sendCode %></button>
 </form>
 <form method="get" action="/interaction/<%= uid %>">
-  <button type="submit" class="link alone">Back to login</button>
+  <button type="submit" class="link alone"><%= texts.backToLogin %></button>
 </form>
 <%- include("footer") %>

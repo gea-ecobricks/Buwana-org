@@ -3,6 +3,7 @@ import Provider, { type KoaContextWithOIDC } from "oidc-provider";
 import { type Accounts, subjectOf } from "./accounts.ts";
 import { CLAIMS_BY_SCOPE, claimsOf } from "./claims.ts";
 import type { Config } from "./config.ts";
+import { type Language, type Texts, textsIn } from "./language.ts";
 import { logEvent } from "./log.ts";
 import { checkLook } from "./look.ts";
 import { createStore } from "./oidc-store.ts";
@@ -11,10 +12,20 @@ import { PAGE_HEADERS, type PageData, renderPage } from "./pages.ts";
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
 
-async function sendPage(ctx: KoaContextWithOIDC, view: string, data: PageData) {
+async function sendPage(
+  ctx: KoaContextWithOIDC,
+  view: string,
+  describe: (texts: Texts) => PageData,
+) {
   ctx.set(PAGE_HEADERS);
-  const app = ctx.oidc?.client?.metadata();
-  ctx.body = await renderPage(view, data, { cookies: ctx.get("cookie"), app });
+  // The library runs inside Express, which has already chosen the language.
+  const { language } = (ctx.res as unknown as { locals: { language: Language } }).locals;
+  ctx.body = await renderPage(view, describe(textsIn(language)), {
+    cookies: ctx.get("cookie"),
+    language,
+    here: ctx.method === "GET" ? ctx.originalUrl : undefined,
+    app: ctx.oidc?.client?.metadata(),
+  });
 }
 
 export function createProvider(
@@ -64,12 +75,13 @@ export function createProvider(
       resourceIndicators: { enabled: false },
       revocation: { enabled: true },
       rpInitiatedLogout: {
-        logoutSource: (ctx, form) => sendPage(ctx, "logout", { title: "Log out of Buwana?", form }),
+        logoutSource: (ctx, form) =>
+          sendPage(ctx, "logout", (texts) => ({ title: texts.logOutOfBuwana, form })),
         postLogoutSuccessSource: (ctx) =>
-          sendPage(ctx, "message", {
-            title: "You're logged out",
-            message: "You can close this page.",
-          }),
+          sendPage(ctx, "message", (texts) => ({
+            title: texts.loggedOut,
+            message: texts.loggedOutText,
+          })),
       },
     },
 
@@ -78,11 +90,11 @@ export function createProvider(
       (client.redirectUris ?? []).some((uri) => URL.parse(uri)?.origin === origin),
 
     renderError: (ctx, out) =>
-      sendPage(ctx, "message", {
-        title: "Something went wrong",
-        message: "Please go back to the app and try again.",
+      sendPage(ctx, "message", (texts) => ({
+        title: texts.somethingWrong,
+        message: texts.somethingWrongText,
         detail: out.error_description || out.error,
-      }),
+      })),
   });
 
   // In production nginx handles HTTPS, and must overwrite the X-Forwarded headers.

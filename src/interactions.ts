@@ -4,15 +4,32 @@ import { errors } from "oidc-provider";
 import { type Account, type Accounts, isGoodPassword, subjectOf } from "./accounts.ts";
 import type { Mailer } from "./email.ts";
 import { CODE_LIFE, type EmailCodes, type Purpose } from "./email-codes.ts";
+import { fill, type Texts, textsIn } from "./language.ts";
 import { logEvent } from "./log.ts";
 import { describePermissions, PAGE_HEADERS, type PageData, renderPage } from "./pages.ts";
 
-async function send(res: Response, status: number, view: string, data: PageData) {
+/** `here` is for pages that answer a form: the address that shows the same page, for the language menu. */
+async function send(res: Response, status: number, view: string, data: PageData, here?: string) {
+  const { method, originalUrl, headers } = res.req;
+  const visit = {
+    cookies: headers.cookie,
+    language: res.locals.language,
+    here: method === "GET" ? originalUrl : here,
+    app: res.locals.app,
+  };
   res
     .status(status)
     .set(PAGE_HEADERS)
-    .send(await renderPage(view, data, { cookies: res.req.headers.cookie, app: res.locals.app }));
+    .send(await renderPage(view, data, visit));
 }
+
+const textsFor = (res: Response): Texts => textsIn(res.locals.language);
+
+const loginPage = (texts: Texts, app: string) => ({
+  title: fill(texts.logInTo, { app }),
+  heading: texts.welcomeBack,
+  lead: fill(texts.loginLead, { app }),
+});
 
 type Parts = {
   provider: Provider;
@@ -94,9 +111,7 @@ export function interactionRoutes(parts: Parts): Router {
     if (details.prompt.name === "login") {
       const hint = details.params.login_hint;
       await send(res, 200, "login", {
-        title: `Log in to ${appName}`,
-        heading: "Welcome back!",
-        lead: `Log in to ${appName} with your Buwana account.`,
+        ...loginPage(textsFor(res), appName),
         uid: details.uid,
         email: typeof hint === "string" ? hint : "",
         failed: false,
@@ -106,12 +121,13 @@ export function interactionRoutes(parts: Parts): Router {
 
     const account = await accounts.findBySubject(details.session?.accountId ?? "");
     if (!account) throw new errors.SessionNotFound("no account for this login");
+    const texts = textsFor(res);
     await send(res, 200, "consent", {
-      title: `Connect to ${appName}`,
-      lead: `${appName} will be able to:`,
+      title: fill(texts.connectTo, { app: appName }),
+      lead: fill(texts.willBeAbleTo, { app: appName }),
       uid: details.uid,
       account,
-      permissions: describePermissions(String(details.params.scope)),
+      permissions: describePermissions(String(details.params.scope), texts),
     });
   });
 
@@ -129,14 +145,13 @@ export function interactionRoutes(parts: Parts): Router {
 
     if (!account) {
       logEvent("login_failed", { app: app.clientId });
-      await send(res, 401, "login", {
-        title: `Log in to ${appName}`,
-        heading: "Welcome back!",
-        lead: `Log in to ${appName} with your Buwana account.`,
+      const page = {
+        ...loginPage(textsFor(res), appName),
         uid: details.uid,
         email: credential,
         failed: true,
-      });
+      };
+      await send(res, 401, "login", page, `/interaction/${details.uid}`);
       return;
     }
     logEvent("login_succeeded", { app: app.clientId });
@@ -166,7 +181,8 @@ export function interactionRoutes(parts: Parts): Router {
     return async (req: Request, res: Response) => {
       const { details, app, appName } = await load(req, res, "login");
       const email = textOf(req.body?.email).trim().toLowerCase();
-      const title = purpose === "reset" ? "Reset your password" : "Log in with a code";
+      const texts = textsFor(res);
+      const title = purpose === "reset" ? texts.resetPassword : texts.logInWithCode;
       if (!email) {
         await send(res, 200, "email", { title, uid: details.uid, purpose });
         return;
@@ -178,15 +194,15 @@ export function interactionRoutes(parts: Parts): Router {
       if (!code) {
         logEvent("code_limit_reached", { app: app.clientId });
         await send(res, 429, "message", {
-          title: "Too many codes",
-          message: "This email has been sent too many codes. Please try again later.",
+          title: texts.tooManyCodes,
+          message: texts.tooManyCodesText,
           back: details.uid,
         });
         return;
       }
       if (account) {
         // Don't wait for it: a slower reply, or an error, would show that the account exists.
-        mailer.sendCode(email, purpose, code, appName).then(
+        mailer.sendCode(email, purpose, code, appName, res.locals.language).then(
           () => logEvent("code_sent", { app: app.clientId }),
           (error: Error) => logEvent("email_failed", { app: app.clientId, error: error.message }),
         );
@@ -209,7 +225,7 @@ export function interactionRoutes(parts: Parts): Router {
     }
     await send(res, 200, "code", {
       ...page,
-      title: "Check your email",
+      title: textsFor(res).checkEmail,
       uid: details.uid,
       digitsOnly,
       failed: false,
@@ -224,26 +240,40 @@ export function interactionRoutes(parts: Parts): Router {
     const accepted = await codes.check(details.uid, textOf(req.body?.code));
     if (!accepted) {
       logEvent("code_refused", { app: app.clientId });
-      await send(res, 401, "code", {
-        title: "Check your email",
+      const page = {
+        title: textsFor(res).checkEmail,
         uid: details.uid,
         purpose: req.body?.purpose === "reset" ? "reset" : "login",
         email: textOf(req.body?.email),
         digitsOnly,
         failed: true,
-      });
+      };
+      await send(res, 401, "code", page, `/interaction/${details.uid}/code`);
       return;
     }
     if (accepted.purpose === "reset") {
-      await send(res, 200, "new-password", {
-        title: "Choose a new password",
-        uid: details.uid,
-        failed: false,
-      });
+      await sendNewPassword(res, 200, details.uid);
       return;
     }
     logEvent("login_succeeded", { app: app.clientId });
     await finishLogin(req, res, accepted.subject, startedAt);
+  });
+
+  function sendNewPassword(
+    res: Response,
+    status: number,
+    uid: string,
+    problem: { failed?: boolean; retry?: boolean } = {},
+  ) {
+    const page = { title: textsFor(res).chooseNewPassword, uid, failed: false, ...problem };
+    return send(res, status, "new-password", page, `/interaction/${uid}/new-password`);
+  }
+
+  // For the language menu, and for reloading the page.
+  router.get("/:uid/new-password", async (req, res) => {
+    const { details } = await load(req, res, "login");
+    if (await codes.findReset(details.uid)) await sendNewPassword(res, 200, details.uid);
+    else res.redirect(303, `/interaction/${details.uid}`);
   });
 
   router.post("/:uid/new-password", form, async (req, res) => {
@@ -253,6 +283,7 @@ export function interactionRoutes(parts: Parts): Router {
   });
 
   async function setNewPassword(req: Request, res: Response) {
+    const texts = textsFor(res);
     const { details, app } = await load(req, res, "login");
     const password = textOf(req.body?.password);
     const subject = await codes.findReset(details.uid);
@@ -265,17 +296,14 @@ export function interactionRoutes(parts: Parts): Router {
         return;
       }
       await send(res, 409, "message", {
-        title: "Your password was already changed",
-        message:
-          "We saved the new password you sent first, but not the one you sent after it. " +
-          "Log in with the first one, or reset your password again.",
+        title: texts.alreadyChanged,
+        message: texts.alreadyChangedText,
         back: details.uid,
       });
       return;
     }
-    const page = { title: "Choose a new password", uid: details.uid };
     if (!isGoodPassword(password)) {
-      await send(res, 400, "new-password", { ...page, failed: true });
+      await sendNewPassword(res, 400, details.uid, { failed: true });
       return;
     }
 
@@ -302,7 +330,7 @@ export function interactionRoutes(parts: Parts): Router {
       await codes.cancelAll(subject);
     } catch (error) {
       logEvent("password_reset_failed", { app: app.clientId, error: (error as Error).message });
-      await send(res, 503, "new-password", { ...page, failed: false, retry: true });
+      await sendNewPassword(res, 503, details.uid, { retry: true });
       return;
     }
     if (!account) throw new errors.SessionNotFound("no account for this reset");
@@ -310,8 +338,8 @@ export function interactionRoutes(parts: Parts): Router {
     if (returnTo === undefined) {
       forgetCodePage(res, details.uid);
       await send(res, 400, "message", {
-        title: "This login has ended",
-        message: "Your new password is saved. Please go back to the app and log in with it.",
+        title: texts.loginEnded,
+        message: texts.loginEndedSaved,
       });
       return;
     }
@@ -368,8 +396,8 @@ export function interactionRoutes(parts: Parts): Router {
   router.use(async (error: Error, _req: Request, res: Response, next: NextFunction) => {
     if (!(error instanceof errors.SessionNotFound)) return next(error);
     await send(res, 400, "message", {
-      title: "This login has ended",
-      message: "Please go back to the app and start again.",
+      title: textsFor(res).loginEnded,
+      message: textsFor(res).loginEndedText,
     });
   });
 

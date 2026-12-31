@@ -1,33 +1,33 @@
 <%- include("header") %>
 <form method="post" action="/interaction/<%= uid %>/login">
   <%# The Enter key uses the first button in a form, which must not be "Reset it". %>
-  <button type="submit" class="hidden" tabindex="-1" aria-hidden="true">Continue</button>
+  <button type="submit" class="hidden" tabindex="-1" aria-hidden="true"><%= texts.continue %></button>
   <div class="fields">
     <div class="field">
-      <label for="email" class="hidden">Email</label>
-      <input id="email" name="email" type="email" autocomplete="username" placeholder="Your e-mail..." required value="<%= email %>">
+      <label for="email" class="hidden"><%= texts.email %></label>
+      <input id="email" name="email" type="email" autocomplete="username" placeholder="<%= texts.yourEmail %>" required value="<%= email %>">
       <span class="in-field" aria-hidden="true">🌏</span>
     </div>
     <div class="field for-password">
-      <label for="password" class="hidden">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password..."<% if (failed) { %> aria-describedby="failed"<% } %>>
-      <button type="button" class="in-field show-password" aria-label="Show the password" aria-pressed="false" hidden>🙈</button>
+      <label for="password" class="hidden"><%= texts.password %></label>
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="<%= texts.yourPassword %>"<% if (failed) { %> aria-describedby="failed"<% } %>>
+      <button type="button" class="in-field show-password" aria-label="<%= texts.showPassword %>" aria-pressed="false" hidden>🙈</button>
       <% if (failed) { %>
-      <p id="failed" class="error shake" role="alert">👉 That didn't work. Check your email and password. After 5 wrong tries, you need to wait 10 minutes.</p>
+      <p id="failed" class="error shake" role="alert">👉 <%= texts.loginFailed %></p>
       <% } %>
-      <p class="caption">Forgot your password? <button type="submit" class="link" formnovalidate formaction="/interaction/<%= uid %>/reset">Reset it.</button></p>
+      <p class="caption"><%= texts.forgotPassword %> <button type="submit" class="link" formnovalidate formaction="/interaction/<%= uid %>/reset"><%= texts.resetIt %></button></p>
     </div>
     <div class="field for-code">
       <div class="boxes" aria-hidden="true"><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span></div>
-      <p class="caption">We'll email you a code to log in with.</p>
+      <p class="caption"><%= texts.codeWillBeSent %></p>
     </div>
   </div>
-  <div class="ways" role="group" aria-label="How to log in">
+  <div class="ways" role="group" aria-label="<%= texts.howToLogIn %>">
     <input type="radio" class="hidden" id="way-password" name="way" value="password" checked>
-    <label for="way-password"><span aria-hidden="true">🔑</span><span class="hidden">Use my password</span></label>
+    <label for="way-password"><span aria-hidden="true">🔑</span><span class="hidden"><%= texts.usePassword %></span></label>
     <input type="radio" class="hidden" id="way-code" name="way" value="code">
-    <label for="way-code"><span aria-hidden="true">📱</span><span class="hidden">Email me a code</span></label>
-    <button type="submit" class="go"><span class="for-password">Log in</span><span class="for-code">📨 Send code</span></button>
+    <label for="way-code"><span aria-hidden="true">📱</span><span class="hidden"><%= texts.useCode %></span></label>
+    <button type="submit" class="go"><span class="for-password"><%= texts.logIn %></span><span class="for-code">📨 <%= texts.sendCode %></span></button>
   </div>
 </form>
 <%- include("footer", { exit: uid }) %>

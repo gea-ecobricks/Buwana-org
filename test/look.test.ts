@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { LISTED_APPS } from "../src/landing.ts";
+import { listApps } from "../src/landing.ts";
+import { textsIn } from "../src/language.ts";
 import { checkLook, readTheme } from "../src/look.ts";
 import { Browser, CALLBACK, startServer } from "./helpers.ts";
 
@@ -30,7 +31,7 @@ test("the look of the pages", async (t) => {
   await t.test("matches the mode an app sends, and keeps it for later pages", async () => {
     const browser = new Browser(issuer);
     const page = await browser.open(authUrl(issuer, { mode: "dark" }));
-    assert.match(page.html, /<html lang="en" data-theme="dark">/);
+    assert.match(page.html, /<html lang="en" dir="ltr" data-theme="dark">/);
     assert.equal(browser.cookie("color_mode")?.maxAge, 31536000);
     const next = await browser.submit(page, "/login", { way: "code" });
     assert.match(next.html, /data-theme="dark"/);
@@ -81,7 +82,7 @@ test("the landing page lists every app, with links that a browser can open", asy
   const browser = new Browser(issuer);
   const { html, status } = await browser.open("/");
   assert.equal(status, 200);
-  for (const app of LISTED_APPS) {
+  for (const app of listApps("en", textsIn("en"))) {
     assert.ok(html.includes(`<h2>${app.name}</h2>`), app.name);
     for (const link of [app.login, app.signUp]) {
       if (link) assert.equal(new URL(link).protocol, "https:");

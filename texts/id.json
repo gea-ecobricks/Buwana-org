@@ -1,0 +1,137 @@
+{
+  "menu": "Menu",
+  "close": "Tutup",
+  "settings": "Pengaturan",
+  "switchLanguage": "Ganti bahasa",
+  "darkMode": "Mode gelap",
+  "about": "Tentang",
+  "aboutApp": "Tentang {app}",
+  "appTerms": "Ketentuan {app}",
+  "appPrivacy": "Privasi {app}",
+  "aboutBuwana": "Buwana adalah alternatif regeneratif untuk sistem login korporat, dibuat untuk melayani komunitas global kami dengan privasi, keamanan, dan prinsip. Buwana adalah sistem akun terbuka dan nirlaba yang memberi akses aman ke aplikasi kami, sambil menghormati data Anda dan nilai ekologi.",
+  "authenticationBy": "Otentikasi oleh Buwana",
+
+  "vision": "Kami membayangkan Transisi di Rumah Tangga, Komunitas, dan Usaha kita menuju Harmoni yang semakin Hijau dengan Siklus Bumi.",
+  "visionImage": "Sungai di antara kota kelabu dan desa hijau",
+  "regen": "Kami melacak dan mengungkap dampak ekologi net-hijau kami. Lihat {link} kami.",
+  "regenLink": "Laporan Regen",
+  "noBigTech": "Kami tidak menggunakan platform, basis data, atau layanan web dari Big-Tech. Buwana adalah proyek sumber terbuka oleh {link}. Lihat kodenya di GitHub:",
+  "noBigTechLink": "Global Ecobrick Alliance Earthen Enterprise",
+  "copyright": "Logo dan lambang Buwana, GEA, Earthen, AES, dan GoBrik adalah hak cipta 2010-2026 Global Ecobrick Alliance.",
+
+  "logIn": "Masuk",
+  "signUp": "Daftar",
+  "logInTo": "Masuk ke {app}",
+  "signUpFor": "Daftar di {app}",
+  "welcomeBack": "Selamat datang kembali!",
+  "loginLead": "Masuk ke {app} dengan akun Buwana Anda.",
+  "email": "Email",
+  "yourEmail": "Email Anda...",
+  "password": "Kata sandi",
+  "yourPassword": "Kata sandi Anda...",
+  "showPassword": "Tampilkan kata sandi",
+  "loginFailed": "Tidak berhasil. Periksa email dan kata sandi Anda. Setelah 5 kali salah, Anda perlu menunggu 10 menit.",
+  "forgotPassword": "Lupa kata sandi Anda?",
+  "resetIt": "Atur ulang.",
+  "howToLogIn": "Cara masuk",
+  "usePassword": "Gunakan kata sandi saya",
+  "useCode": "Kirimi saya kode lewat email",
+  "codeWillBeSent": "Kode untuk masuk akan dikirim ke email Anda.",
+  "goBackTo": "Kembali ke {app}",
+  "backToLogin": "Kembali ke halaman masuk",
+
+  "logInWithCode": "Masuk dengan kode",
+  "resetPassword": "Atur ulang kata sandi Anda",
+  "enterEmail": "Masukkan email Anda, dan kami akan mengirimkan kode 5 digit.",
+  "sendCode": "Kirim kode",
+  "checkEmail": "Periksa email Anda",
+  "codeSent": "Jika {email} memiliki akun Buwana, kami telah mengirimkan kode 5 digit ke alamat itu. Kode berlaku selama 10 menit.",
+  "code": "Kode",
+  "codeFailed": "Kode itu tidak berhasil. Periksa lagi, atau minta kode baru. Setiap kode dapat dicoba 5 kali.",
+  "continue": "Lanjutkan",
+  "sendNewCode": "Kirim kode baru",
+  "tooManyCodes": "Terlalu banyak kode",
+  "tooManyCodesText": "Terlalu banyak kode telah dikirim ke email ini. Silakan coba lagi nanti.",
+
+  "chooseNewPassword": "Pilih kata sandi baru",
+  "passwordRule": "Gunakan minimal 8 karakter, dan tidak lebih dari 72. Ini mengubah kata sandi Anda untuk semua aplikasi Buwana.",
+  "passwordNotSaved": "Terjadi kesalahan sebelum kami selesai. Silakan masukkan kata sandi baru Anda lagi.",
+  "newPassword": "Kata sandi baru",
+  "yourNewPassword": "Kata sandi baru Anda...",
+  "saveAndLogIn": "Simpan dan masuk",
+  "alreadyChanged": "Kata sandi Anda sudah diubah",
+  "alreadyChangedText": "Kami menyimpan kata sandi baru yang Anda kirim pertama, tetapi bukan yang Anda kirim setelahnya. Masuklah dengan yang pertama, atau atur ulang kata sandi Anda lagi.",
+
+  "connectTo": "Hubungkan ke {app}",
+  "willBeAbleTo": "{app} akan dapat:",
+  "loggedInAs": "Anda masuk sebagai {name} ({email}).",
+  "connect": "Hubungkan",
+  "noThanks": "Tidak, terima kasih",
+  "permissions": {
+    "openid": "Mengenali Anda, dengan ID Buwana, pengaturan terang atau gelap, tingkat IDauth, dan jenis akun Anda",
+    "buwana:basic": "Melihat nama depan, email, dan emoji Earthling Anda",
+    "buwana:profile": "Melihat profil Anda yang lebih lengkap: nama belakang, tanggal lahir, bahasa, negara, zona waktu, foto, nomor komunitas, peran, saldo Brikcoin, dan aplikasi yang terhubung",
+    "buwana:community": "Melihat komunitas Anda",
+    "buwana:bioregion": "Melihat daerah aliran sungai dan lokasi umum Anda",
+    "buwana:profile.read": "Membaca profil Buwana Anda saat Anda menggunakan aplikasi",
+    "buwana:profile.write": "Mengubah profil Buwana Anda",
+    "offline_access": "Membuat Anda tetap masuk saat Anda tidak aktif"
+  },
+
+  "logOutOfBuwana": "Keluar dari Buwana?",
+  "logOut": "Keluar",
+  "stayLoggedIn": "Tetap masuk",
+  "loggedOut": "Anda sudah keluar",
+  "loggedOutText": "Anda dapat menutup halaman ini.",
+  "loginEnded": "Proses masuk ini telah berakhir",
+  "loginEndedText": "Silakan kembali ke aplikasi dan mulai lagi.",
+  "loginEndedSaved": "Kata sandi baru Anda telah disimpan. Silakan kembali ke aplikasi dan masuk dengan kata sandi itu.",
+  "somethingWrong": "Terjadi kesalahan",
+  "somethingWrongText": "Silakan kembali ke aplikasi dan coba lagi.",
+  "cannotLogIn": "Buwana tidak dapat memproses login Anda saat ini. Silakan coba lagi dalam beberapa menit.",
+
+  "landingTitle": "Login untuk aplikasi regeneratif",
+  "landingHeading": "Buwana adalah sistem login open-source untuk aplikasi web regeneratif yang dikembangkan oleh Global Ecobrick Alliance.",
+  "landingIntro": "Buwana memberi aplikasi alternatif dari login korporat, untuk ekosistem usaha hijau yang selaras dengan bumi. Buwana diluncurkan pada Juni 2025. Berikut aplikasi yang sudah menggunakannya...",
+  "onGitHub": "Kode sumber dan dokumentasi Buwana ada di GitHub.",
+  "viewRepository": "Lihat repositori",
+  "apps": {
+    "AirBuddy": {
+      "slogan": "Kenali udara Anda",
+      "about": "Rumah bagi perangkat, data, dan dasbor airBuddy: portal Anda untuk mengelola dan memantau udara di rumah."
+    },
+    "Bearthen": {
+      "slogan": "Membaca dengan cara Earthen.",
+      "about": "Membaca buku dengan cara Earthen."
+    },
+    "Buwana": {
+      "slogan": "Otentikasi yang mudah, keren, dan hijau untuk aplikasi regeneratif Anda.",
+      "about": "Buat sistem pendaftaran dan login yang keren untuk aplikasi regeneratif Anda dengan Buwana App Manager. Atur alur pendaftaran, sesuaikan grafis, serta pantau dan kelola pengguna Anda."
+    },
+    "EarthCal": {
+      "slogan": "Selaraskan momen Anda dengan Siklus Bumi",
+      "about": "EarthCal adalah kalender melingkar yang terhubung dengan siklus Bumi. Gunakan aplikasi kami untuk mengelola dan menyelaraskan acara Anda dengan siklus bulan, planet, dan bumi."
+    },
+    "GoBrik": {
+      "slogan": "Lacak plastik Anda dan membangun dengan tujuan.",
+      "about": "GoBrik adalah platform ekologis untuk mencatat plastik Anda, melacak transisi plastik Anda, dan membangun dengan ecobrick."
+    },
+    "HopeTurtles": {
+      "slogan": "Menghubungkan manusia dengan manusia, satu penyu demi satu.",
+      "about": "HopeTurtles adalah inisiatif teknologi kemanusiaan yang regeneratif untuk jarak terakhir. HopeTurtles membantu aksi bersama menjangkau manusia yang membutuhkan melintasi samudra dan perbatasan, dengan perangkat keras sumber terbuka dan prinsip desain Earthen."
+    },
+    "Learning": {
+      "slogan": "Platform untuk pembelajaran regeneratif.",
+      "about": "Platform kursus regeneratif Global Ecobrick Alliance, digunakan oleh jaringan pelatih global kami untuk mendaftarkan, berbagi, dan mengelola pengalaman belajar."
+    },
+    "Wrangler": {
+      "slogan": "Pengiriman Harapan dari Manusia ke Manusia.",
+      "about": "Kelola hope turtle dan kelompoknya. Masuk dari aplikasi Android."
+    }
+  },
+
+  "loginEmailSubject": "Kode masuk Buwana Anda",
+  "loginEmail": "Halo,\n\nKode Anda untuk masuk ke {app} dengan Buwana adalah:\n\n{code}\n\nKode ini berlaku satu kali, selama 10 menit, di halaman tempat Anda memintanya.\n\nJangan pernah membagikan kode ini kepada siapa pun. Jika Anda tidak memintanya, abaikan saja email ini.\n\nTim Buwana\n",
+  "resetEmailSubject": "Atur ulang kata sandi Buwana Anda",
+  "resetEmail": "Halo,\n\nKode Anda untuk mengatur ulang kata sandi Buwana adalah:\n\n{code}\n\nKode ini berlaku satu kali, selama 10 menit, di halaman tempat Anda memintanya.\n\nJangan pernah membagikan kode ini kepada siapa pun. Jika Anda tidak memintanya, abaikan saja email ini.\n\nTim Buwana\n"
+}

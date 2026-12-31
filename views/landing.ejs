@@ -1,5 +1,5 @@
 <%- include("header", { landing: true }) %>
-<p>Buwana gives apps an alternative to corporate logins, for an ecosystem of resonant, green for-Earth enterprises. It launched in June 2025. Here are the apps that use it so far...</p>
+<p><%= texts.landingIntro %></p>
 <ul class="apps">
   <% listed.forEach((item, i) => { %>
   <li>
@@ -7,12 +7,12 @@
     <h2><%= item.name %></h2>
     <p class="slogan"><%= item.slogan %></p>
     <div class="actions">
-      <% if (item.login) { %><a class="small-button" href="<%= item.login %>" aria-label="Log in to <%= item.name %>">Log in</a><% } %>
-      <a class="small-button" href="<%= item.signUp %>" aria-label="Sign up for <%= item.name %>">Sign up</a>
-      <button type="button" class="link about-button" popovertarget="about-<%= i %>" aria-label="About <%= item.name %>">ℹ️ About</button>
+      <% if (item.login) { %><a class="small-button" href="<%= item.login %>" aria-label="<%= fill(texts.logInTo, { app: item.name }) %>"><%= texts.logIn %></a><% } %>
+      <a class="small-button" href="<%= item.signUp %>" aria-label="<%= fill(texts.signUpFor, { app: item.name }) %>"><%= texts.signUp %></a>
+      <button type="button" class="link about-button" popovertarget="about-<%= i %>" aria-label="<%= fill(texts.aboutApp, { app: item.name }) %>">ℹ️ <%= texts.about %></button>
     </div>
-    <div popover class="about-app" id="about-<%= i %>" role="dialog" aria-label="About <%= item.name %>">
-      <button type="button" class="close" popovertarget="about-<%= i %>" aria-label="Close">✕</button>
+    <div popover class="about-app" id="about-<%= i %>" role="dialog" aria-label="<%= fill(texts.aboutApp, { app: item.name }) %>">
+      <button type="button" class="close" popovertarget="about-<%= i %>" aria-label="<%= texts.close %>">✕</button>
       <img src="/assets/art/apps/<%= item.icon %>" alt="" width="80" height="80" loading="lazy">
       <h2><%= item.name %></h2>
       <p><%= item.about %></p>
@@ -20,5 +20,5 @@
   </li>
   <% }) %>
 </ul>
-<p>Buwana's code and documentation are on GitHub.<br><a href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">View the repository ↗</a></p>
+<p><%= texts.onGitHub %><br><a href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener"><%= texts.viewRepository %> ↗</a></p>
 <%- include("footer") %>

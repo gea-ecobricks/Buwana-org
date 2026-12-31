@@ -71,7 +71,7 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
       <p class="by"><%= texts.authenticationBy %></p>
       <p class="links">
         <button type="button" class="link" popovertarget="about-buwana">Buwana</button> |
-        <a href="/privacy<% if (app.id) { %>?app=<%= encodeURIComponent(app.id) %><% } %>" target="_blank"><%= texts.privacy %></a> |
+        <button type="button" class="link" popovertarget="privacy"><%= texts.privacy %></button> |
         <button type="button" class="link" popovertarget="about-earthen">Earthen</button>
       </p>
     </nav>
@@ -80,6 +80,13 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
       <img src="/assets/art/wordmark.svg" alt="Buwana" height="50" loading="lazy">
       <p><%= texts.aboutBuwana %></p>
       <a class="small-button" href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">🌏 <%= texts.viewRepository %></a>
+    </div>
+    <div popover class="about-app long" id="privacy" role="dialog" aria-labelledby="privacy-title">
+      <button type="button" class="close" popovertarget="privacy" aria-label="<%= texts.close %>"></button>
+      <div class="reading" tabindex="0">
+        <h2 id="privacy-title" class="title"><%= texts.privacyTitle %></h2>
+        <%- policy %>
+      </div>
     </div>
     <div popover class="about-app" id="about-earthen" role="dialog" aria-label="<%= texts.earthenTitle %>">
       <button type="button" class="close" popovertarget="about-earthen" aria-label="<%= texts.close %>"></button>

@@ -63,16 +63,13 @@ test("the look of the pages", async (t) => {
   await t.test("explains Buwana's privacy, with the name of the app", async () => {
     const browser = new Browser(issuer);
     const page = await browser.open(authUrl(issuer));
-    assert.match(page.html, /href="\/privacy\?app=server-app"/);
+    assert.match(page.html, /popovertarget="privacy"/);
     for (const { code } of LANGUAGES) {
-      const privacy = await browser.open(`/privacy?app=server-app&lang=${code}`);
-      assert.equal(privacy.status, 200);
-      assert.match(privacy.html, /Server App/);
-      assert.doesNotMatch(privacy.html, /\{\w+\}|\sstyle=/);
+      const { html } = await browser.open(`${page.url.pathname}?lang=${code}`);
+      const policy = html.slice(html.indexOf('id="privacy"'), html.indexOf('id="about-earthen"'));
+      assert.ok(policy.split("Server App").length > 5, code);
+      assert.doesNotMatch(policy, /\{\w+\}|\sstyle=/);
     }
-    const unknown = await browser.open("/privacy?app=%3Cscript%3E&lang=en");
-    assert.equal(unknown.status, 200);
-    assert.doesNotMatch(unknown.html, /<script>/);
   });
 
   await t.test("uses only files that exist, and nothing the browser would block", async () => {

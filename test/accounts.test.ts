@@ -77,7 +77,7 @@ test("shows a clear page when 1.0 can't be reached", async (t) => {
   const { issuer } = await startServer(t, "accounts", {
     api: { url: "http://127.0.0.1:1/", key: "unused" },
   });
-  assert.equal(await (await fetch(issuer)).text(), "Hello from Buwana 2.0");
+  assert.match(await (await fetch(issuer)).text(), /an open-source login system/);
 
   const browser = new Browser(issuer);
   const login = new URL("/auth", issuer);

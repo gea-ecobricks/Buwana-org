@@ -9,6 +9,7 @@ import {
   fillBold,
   fillHtml,
   fillLink,
+  LANGUAGES,
   type Language,
   languageLinks,
   type Texts,
@@ -17,6 +18,14 @@ import {
 import { appOnPage, readTheme } from "./look.ts";
 
 const VIEWS = join(import.meta.dirname, "../views");
+
+/** 1.0's privacy policy, in each language. */
+const POLICIES = new Map(
+  LANGUAGES.map(({ code }) => [
+    code,
+    readFileSync(join(import.meta.dirname, `../texts/privacy/${code}.html`), "utf8"),
+  ]),
+);
 
 export const PAGE_HEADERS = {
   "Cache-Control": "no-store",
@@ -40,10 +49,13 @@ export type Visit = {
 };
 
 export function renderPage(view: string, data: PageData, visit: Visit): Promise<string> {
+  const app = appOnPage(visit.app);
   const page = {
     ...data,
     theme: readTheme(visit.cookies),
-    app: appOnPage(visit.app),
+    app,
+    // It speaks of the app that the person came from.
+    policy: fillHtml(POLICIES.get(visit.language) ?? "", { app: app.name }),
     language: visit.language,
     direction: directionOf(visit.language),
     languages: visit.here === undefined ? [] : languageLinks(visit.here),
@@ -56,14 +68,6 @@ export function renderPage(view: string, data: PageData, visit: Visit): Promise<
   return ejs.renderFile(join(VIEWS, `${view}.ejs`), page, {
     cache: process.env.NODE_ENV === "production",
   });
-}
-
-/** 1.0's privacy policy, which speaks of the app that the person came from. */
-export function renderPrivacy(visit: Visit): Promise<string> {
-  const { language, app } = visit;
-  const file = join(import.meta.dirname, `../texts/privacy/${language}.html`);
-  const policy = fillHtml(readFileSync(file, "utf8"), { app: appOnPage(app).name });
-  return renderPage("privacy", { title: textsIn(language).privacyTitle, policy }, visit);
 }
 
 /** Phase 5 replaces these with the redesigned connect screen. */

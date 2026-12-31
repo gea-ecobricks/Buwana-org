@@ -79,6 +79,13 @@ document.addEventListener("keydown", (event) => {
   slide(false);
 });
 
+// The colour behind the page, which shows when someone pulls the page past its end.
+new IntersectionObserver(
+  ([entry]) => root.classList.toggle("at-footer", entry.isIntersecting),
+  // Some way into the window, so that a footer just below the first screen doesn't count.
+  { rootMargin: "0px 0px -10%" },
+).observe(document.querySelector("footer"));
+
 // The menu stays open beside the page, so a click elsewhere doesn't close it. Escape does.
 const menu = document.querySelector("#menu");
 document.addEventListener("keydown", (event) => {

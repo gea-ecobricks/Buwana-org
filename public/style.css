@@ -117,9 +117,16 @@
   white-space: nowrap;
 }
 
-/* Shows when someone pulls the page past its end, so it matches the top of the sky. */
+/*
+ * Shows when someone pulls the page past its end, so it matches the top of the sky. Page.js adds
+ * .at-footer while the footer is in view, so that the footer seems to stretch.
+ */
 html {
   background: var(--page-top);
+}
+
+html.at-footer {
+  background: var(--footer);
 }
 
 body {
@@ -181,6 +188,13 @@ footer a {
   overflow-x: clip;
   background:
     var(--sky) repeat-x bottom / contain,
+    /* As high as the picture. Inside it, this would show a line wherever the picture repeats. */
+    linear-gradient(
+      light-dark(#5affff00, #00000000) 1.8%,
+      light-dark(#5affff83, #000000) 62.9%,
+      light-dark(#5affffd2, #000000) 99.4%
+    )
+    no-repeat bottom / 100% min(100%, calc(71.15vw / var(--zoom))),
     linear-gradient(var(--page-top), var(--page) 500px);
 }
 
@@ -510,29 +524,6 @@ form:not(:has(#way-code:checked)) .for-code {
   background: var(--field);
 }
 
-.reading {
-  max-width: 680px;
-  margin: 0 auto;
-  text-align: start;
-}
-
-.reading h2 {
-  margin-top: 2rem;
-  color: var(--heading);
-  font:
-    1.5rem Arvo,
-    Georgia,
-    serif;
-}
-
-.reading a {
-  color: inherit;
-}
-
-.reading li {
-  margin-bottom: 6px;
-}
-
 .below {
   margin: 0 auto;
   padding: 24px 10px 40px;
@@ -643,7 +634,49 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 .about-app::backdrop {
-  background: light-dark(#e1e1e1cc, #000000a6);
+  background: light-dark(#303030bf, #000000bf);
+}
+
+/* Only the text scrolls, so that the close button stays in view. */
+.about-app.long {
+  width: 760px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 40px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.long:popover-open {
+  display: flex;
+}
+
+.reading {
+  padding: 40px 60px 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: start;
+}
+
+.reading h2 {
+  margin: 2rem 0 0;
+  color: var(--heading);
+  font:
+    1.5rem / 1.3 Arvo,
+    Georgia,
+    serif;
+}
+
+.reading .title {
+  margin-top: 0;
+  font-size: 1.8rem;
+}
+
+.reading a {
+  color: inherit;
+}
+
+.reading li {
+  margin-bottom: 6px;
 }
 
 /* With a mouse, a tile shows its buttons in place of its name, as on 1.0. */
@@ -959,7 +992,8 @@ form:not(:has(#way-code:checked)) .for-code {
   color: var(--text);
 }
 
-/* Slides in from the side. On a wide window it pushes the page along, and stays until it is closed. */
+/* Slides in from the side. On a wide window it pushes the page along by half its width,
+ * covers the rest, and stays until it is closed. */
 #menu {
   --away: -100%;
   --side: calc(6.5vw + 20px);
@@ -1006,7 +1040,7 @@ form:not(:has(#way-code:checked)) .for-code {
   }
 
   body:has(#menu:popover-open) {
-    padding-inline-start: 360px;
+    padding-inline-start: 180px;
   }
 
   body:has(#menu:popover-open) .menu-button {
@@ -1220,6 +1254,10 @@ form:not(:has(#way-code:checked)) .for-code {
 
   h1 {
     font-size: 1.9rem;
+  }
+
+  .reading {
+    padding: 64px 22px 24px;
   }
 
   .landing-banner {

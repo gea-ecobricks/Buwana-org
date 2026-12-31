@@ -18,6 +18,8 @@ export const CALLBACK = "http://localhost:4000/callback";
 export const ALL_SCOPES =
   "openid offline_access buwana:basic buwana:profile buwana:community buwana:bioregion";
 
+export const COOKIE_KEY = "test-only-".repeat(4);
+
 const APPS: ClientMetadata[] = [
   {
     client_id: "server-app",
@@ -60,7 +62,13 @@ export async function startServer(
   t: Pick<TestContext, "after">,
   label: string,
   options: { api?: AccountsApi; testCode?: string } = {},
-): Promise<{ issuer: string; db: Pool; emails: Email[] }> {
+): Promise<{
+  issuer: string;
+  db: Pool;
+  emails: Email[];
+  /** Starts the app again with other cookie keys, and the same database. */
+  restart: (cookieKeys: string[]) => void;
+}> {
   const ownDb: DatabaseConfig = {
     host: "127.0.0.1",
     port: 3318,
@@ -81,7 +89,8 @@ export async function startServer(
   const issuer = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const config = {
     issuer,
-    cookieKeys: ["test-only-".repeat(4)],
+    cookieKeys: [COOKIE_KEY],
+    emailCodesKey: "test-only-codes-".repeat(3),
     jwks: generateKeys(),
     apps: APPS,
     testCode: options.testCode,
@@ -95,7 +104,11 @@ export async function startServer(
     await db.query(`DROP DATABASE ${ownDb.name}`);
     await db.end();
   });
-  return { issuer, db, emails };
+  const restart = (cookieKeys: string[]) => {
+    server.removeAllListeners("request");
+    server.on("request", createApp({ ...config, cookieKeys }, accounts, mailer, db));
+  };
+  return { issuer, db, emails, restart };
 }
 
 /** Just enough of a browser: it keeps cookies by path, and follows redirects within Buwana. */
@@ -143,10 +156,19 @@ export class Browser {
 
   /** Submits the form on the page whose action ends this way. */
   submit(page: { html: string }, action: string, form: Record<string, string> = {}) {
+    return this.open(this.#addressOf(page, action), form);
+  }
+
+  /** The first click of a double-click: the server gets the form, but the reply isn't followed. */
+  async submitAndIgnore(page: { html: string }, action: string, form: Record<string, string> = {}) {
+    await this.#request(new URL(this.#addressOf(page, action), this.#issuer), form);
+  }
+
+  #addressOf(page: { html: string }, action: string): string {
     const match = [...page.html.matchAll(/action="([^"]+)"/g)].find(([, url]) =>
       url?.endsWith(action),
     );
     if (!match?.[1]) throw new Error(`No ${action} form on this page: ${page.html}`);
-    return this.open(match[1], form);
+    return match[1];
   }
 }

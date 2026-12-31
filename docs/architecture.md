@@ -63,7 +63,7 @@ Buwana 1.0's database stays the only home for accounts until 1.0 retires. Copyin
 - **Identity:** each person's `sub` must be exactly what 1.0 sends today: their `open_id`, or `buwana_<id>` if they have none. Bearthen finds its users by this value.
 - **Passwords:** 2.0 checks the existing hashes as they are. Moving to the stronger Argon2id waits until 1.0 retires, because 1.0 must still be able to read them.
 - **Sessions:** logins on 1.0 and 2.0 are separate, so someone using apps on both may log in twice during the move.
-- **Login and reset codes:** 5 digits, sent by email. They work once, for 10 minutes, only in the browser that asked, with 5 tries each. An email can get 5 codes an hour and 10 a day, so nobody can guess more than 50 times a day for one account. They are stored only as keyed hashes in `email_codes_tb`. The page never shows whether an email has an account.
+- **Login and reset codes:** 5 digits, sent by email. They work for 10 minutes, only for the login and browser that asked, with 5 tries each. Sending the same code again in that login is allowed, so a reload or double-click does no harm. An email can get 5 codes an hour and 10 a day, so nobody can guess more than 50 times a day for one account. They are stored only as keyed hashes in `email_codes_tb`, with a key of their own (`EMAIL_CODES_KEY`). The page never shows whether an email has an account.
 - **Password reset:** a code rather than a link, so the person stays in the same login. It ends all of their logins and tokens on 2.0, and `login_resets_tb` records when, so that a request already running can't bring an old login back. Logins on 1.0 can't be ended early.
 
 ## Tokens

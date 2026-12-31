@@ -25,7 +25,10 @@ export type EmailCodes = {
     email: string,
     subject: string | undefined,
   ): Promise<string | undefined>;
-  /** Uses up the newest code. Returns nothing if it is wrong, old, used or tried too often. */
+  /**
+   * Accepts the newest code. Returns nothing if it is wrong, old, ended or tried too often. The same
+   * code is accepted again in the same login, because pages are reloaded and buttons double-clicked.
+   */
   check(uid: string, typed: string): Promise<{ purpose: Purpose; subject: string } | undefined>;
   /** Who may choose a new password in this login: someone whose reset code was just accepted. */
   findReset(uid: string): Promise<string | undefined>;
@@ -83,10 +86,11 @@ export function createEmailCodes(db: Pool, secret: string, testCode?: string): E
     async check(uid, typed) {
       const row = await newest(uid);
       if (!row) return undefined;
-      // Count the try before checking it, so parallel guesses can't get past the limit.
+      // Count the try before checking it, so parallel guesses can't get past the limit. Once a code
+      // is accepted there is nothing left to guess.
       const [attempt] = await db.execute<ResultSetHeader>(
-        `UPDATE email_codes_tb SET tries = tries + 1
-          WHERE code_id = ? AND tries < ? AND accepted_at IS NULL AND ended_at IS NULL
+        `UPDATE email_codes_tb SET tries = tries + (accepted_at IS NULL)
+          WHERE code_id = ? AND (tries < ? OR accepted_at IS NOT NULL) AND ended_at IS NULL
             AND expires_at > ?`,
         [row.code_id, MAX_TRIES, now()],
       );
@@ -102,7 +106,14 @@ export function createEmailCodes(db: Pool, secret: string, testCode?: string): E
           WHERE code_id = ? AND accepted_at IS NULL AND ended_at IS NULL`,
         [now(), now() + CODE_LIFE, row.code_id],
       );
-      if (accepted.affectedRows === 0) return undefined;
+      if (accepted.affectedRows === 0) {
+        // Either accepted before, which is fine, or ended in the meantime.
+        const [open] = await db.execute<RowDataPacket[]>(
+          "SELECT 1 FROM email_codes_tb WHERE code_id = ? AND ended_at IS NULL",
+          [row.code_id],
+        );
+        if (open.length === 0) return undefined;
+      }
       return { purpose: row.purpose, subject: row.subject };
     },
 

@@ -12,13 +12,13 @@ import { PAGE_HEADERS, renderPage } from "./pages.ts";
 import { createProvider } from "./provider.ts";
 
 export function createApp(
-  config: Pick<Config, "issuer" | "cookieKeys" | "jwks" | "apps" | "testCode">,
+  config: Pick<Config, "issuer" | "cookieKeys" | "emailCodesKey" | "jwks" | "apps" | "testCode">,
   accounts: Accounts,
   mailer: Mailer,
   db: Pool,
 ): express.Express {
   const provider = createProvider(config, accounts, db);
-  const codes = createEmailCodes(db, config.cookieKeys[0] ?? "", config.testCode);
+  const codes = createEmailCodes(db, config.emailCodesKey, config.testCode);
 
   const app = express();
   app.disable("x-powered-by");
@@ -34,8 +34,9 @@ export function createApp(
       accounts,
       codes,
       mailer,
-      endLogins: (subject) => endLogins(db, subject),
+      endLogins: (subject, currentUid) => endLogins(db, subject, currentUid),
       digitsOnly: !config.testCode,
+      secureCookies: config.issuer.startsWith("https:"),
     }),
   );
   app.use(provider.callback());

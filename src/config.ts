@@ -17,6 +17,8 @@ export type Config = {
   issuer: string;
   port: number;
   cookieKeys: string[];
+  /** Hashes emailed codes. Separate from the cookie keys, so that those can change at any time. */
+  emailCodesKey: string;
   jwks: JWKS;
   apps: ClientMetadata[];
   /** Buwana 1.0 is the only home for accounts until it retires. */
@@ -104,11 +106,16 @@ export function readConfig(env: Env): Config {
   if (cookieKeys.some((key) => key.length < 32)) {
     throw new Error("Each of the COOKIE_KEYS must have at least 32 characters");
   }
+  const emailCodesKey = required(env, "EMAIL_CODES_KEY");
+  if (emailCodesKey.length < 32) {
+    throw new Error("EMAIL_CODES_KEY must have at least 32 characters");
+  }
 
   return {
     issuer,
     port: Number(env.PORT || 3300),
     cookieKeys,
+    emailCodesKey,
     jwks: readJson(required(env, "KEYS_FILE")),
     apps: readJson(required(env, "APPS_FILE")),
     accountsApi: readAccountsApi(env),

@@ -10,7 +10,7 @@ import type { Email } from "../dev/email-api.ts";
 import { createAccounts } from "../src/accounts.ts";
 import { readTestCode } from "../src/config.ts";
 import { createMailer } from "../src/email.ts";
-import { accountsApi, Browser, CALLBACK, startServer } from "./helpers.ts";
+import { accountsApi, Browser, CALLBACK, COOKIE_KEY, startServer } from "./helpers.ts";
 
 const MAYA = "maya@example.org";
 const BUDI = "budi@example.org";
@@ -50,10 +50,11 @@ describe("email codes", () => {
   let issuer: string;
   let db: Pool;
   let emails: Email[];
+  let restart: (cookieKeys: string[]) => void;
   const cleanups: (() => unknown)[] = [];
   before(async () => {
     const t = { after: (fn: unknown) => cleanups.push(fn as () => unknown) };
-    ({ issuer, db, emails } = await startServer(t as never, "codes"));
+    ({ issuer, db, emails, restart } = await startServer(t as never, "codes"));
   });
   after(async () => {
     for (const cleanup of cleanups) await cleanup();
@@ -146,6 +147,61 @@ describe("email codes", () => {
       await db.query("UPDATE email_codes_tb SET created_at = created_at - 3601");
     }
     assert.equal((await ask("/code", MAYA)).page.status, 429);
+  });
+
+  test("reloading the code page doesn't send another code", async () => {
+    for (const action of ["/code", "/reset"] as const) {
+      emails.length = 0;
+      const { browser, page, code } = await askAndRead(action, MAYA);
+      assert.doesNotMatch(page.url.href, /maya/);
+      const reloaded = await browser.open(page.url);
+      assert.equal(reloaded.html, page.html);
+      assert.match(reloaded.html, /maya@example\.org/);
+      const [rows] = await db.query<RowDataPacket[]>("SELECT 1 FROM email_codes_tb");
+      assert.equal(rows.length, action === "/code" ? 1 : 2);
+      assert.equal((await enter(browser, reloaded, code)).status, 200);
+    }
+  });
+
+  test("the code page leads to the login page if no code was asked for", async () => {
+    const browser = new Browser(issuer);
+    const login = await browser.open(authUrl(issuer));
+    const page = await browser.open(`${login.url.pathname}/code`);
+    assert.match(page.html, /Log in to Server App/);
+  });
+
+  test("a login code sent twice still logs in", async () => {
+    const { browser, page, code } = await askAndRead("/code", MAYA);
+    await browser.submitAndIgnore(page, "/check-code", { code });
+    assert.match((await enter(browser, page, code)).html, /logged in as <strong>Maya/);
+    // That login is over, so its code is too.
+    assert.equal((await enter(browser, page, code)).status, 400);
+  });
+
+  test("a reset code sent again shows the same page, for no longer than before", async () => {
+    const { browser, page, code } = await askAndRead("/reset", MAYA);
+    for (let i = 0; i < 4; i++) await enter(browser, page, wrongCode(code));
+    assert.match((await enter(browser, page, code)).html, /Choose a new password/);
+    await db.query("UPDATE email_codes_tb SET expires_at = expires_at - 60");
+    const [before] = await db.query<RowDataPacket[]>("SELECT expires_at FROM email_codes_tb");
+    assert.match((await enter(browser, page, code)).html, /Choose a new password/);
+    assert.equal((await enter(browser, page, wrongCode(code))).status, 401);
+    const [after] = await db.query<RowDataPacket[]>("SELECT expires_at FROM email_codes_tb");
+    assert.deepEqual(after, before);
+    await db.query("UPDATE email_codes_tb SET ended_at = UNIX_TIMESTAMP()");
+    assert.equal((await enter(browser, page, code)).status, 401);
+  });
+
+  test("codes and their limits outlast a change of cookie keys", async () => {
+    const { browser, page, code } = await askAndRead("/code", MAYA);
+    for (let i = 0; i < 4; i++) await ask("/code", MAYA);
+    try {
+      restart(["another-key-".repeat(4), COOKIE_KEY]);
+      assert.match((await enter(browser, page, code)).html, /logged in as <strong>Maya/);
+      assert.equal((await ask("/code", MAYA)).page.status, 429);
+    } finally {
+      restart([COOKIE_KEY]);
+    }
   });
 
   test("keeps no code or email in the database", async () => {
@@ -243,11 +299,60 @@ describe("resets that meet other requests or faults", () => {
   const nothing = async () => undefined;
 
   // The password stays the same, because 1.0's real test accounts keep a change.
-  async function reset(browser: Browser, start: URL) {
+  async function chooseNew(browser: Browser, start: URL) {
     const page = await browser.submit(await browser.open(start), "/reset", { email: MAYA });
-    const choose = await browser.submit(page, "/check-code", { code: "DAPAY" });
+    return browser.submit(page, "/check-code", { code: "DAPAY" });
+  }
+
+  async function reset(browser: Browser, start: URL) {
+    const choose = await chooseNew(browser, start);
     return browser.submit(choose, "/new-password", { password: TEST_PASSWORD });
   }
+
+  test("a new password sent twice at the same time still logs in", async (t) => {
+    let calls = 0;
+    let secondArrived = () => {};
+    let firstDone = () => {};
+    const second = new Promise<void>((resolve) => {
+      secondArrived = resolve;
+    });
+    const first = new Promise<void>((resolve) => {
+      firstDone = resolve;
+    });
+    const { issuer } = await startWithMeddler(t, "twoatonce", async (action) => {
+      if (action !== "set_password") return undefined;
+      calls++;
+      if (calls === 1) await second;
+      else {
+        secondArrived();
+        await first;
+      }
+      return undefined;
+    });
+    const browser = new Browser(issuer);
+    const choose = await chooseNew(browser, authUrl(issuer));
+    const form = { password: TEST_PASSWORD };
+    const ignored = browser.submitAndIgnore(choose, "/new-password", form).then(firstDone);
+    while (calls === 0) await new Promise((resolve) => setTimeout(resolve, 5));
+    const done = await browser.submit(choose, "/new-password", form);
+    await ignored;
+    assert.equal(calls, 2);
+    assert.match(done.html, /logged in as <strong>Maya/);
+  });
+
+  test("a new password sent again just after the first still logs in", async (t) => {
+    let calls = 0;
+    const { issuer } = await startWithMeddler(t, "twiceinarow", async (action) => {
+      if (action === "set_password") calls++;
+      return undefined;
+    });
+    const browser = new Browser(issuer);
+    const choose = await chooseNew(browser, authUrl(issuer));
+    await browser.submitAndIgnore(choose, "/new-password", { password: TEST_PASSWORD });
+    const done = await browser.submit(choose, "/new-password", { password: "not this one" });
+    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.equal(calls, 1);
+  });
 
   async function logIn(browser: Browser, issuer: string) {
     const page = await browser.open(authUrl(issuer));

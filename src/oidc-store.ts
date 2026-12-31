@@ -91,10 +91,11 @@ export function createStore(db: Pool): (model: string) => Adapter {
 
 /**
  * Logs a person out everywhere, and cancels their tokens and grants.
- * A login that has been accepted but not finished would open a new session, so it goes too.
+ * A login that has been accepted but not finished would open a new session, so it goes too. The one
+ * that is doing the reset stays: if its form was sent twice, the first may already be accepted.
  * Returns the earliest login time that is accepted from now on.
  */
-export async function endLogins(db: Pool, subject: string): Promise<number> {
+export async function endLogins(db: Pool, subject: string, currentUid: string): Promise<number> {
   const time = now();
   // First, so that nothing saved during the deletion counts.
   await db.execute(
@@ -105,8 +106,8 @@ export async function endLogins(db: Pool, subject: string): Promise<number> {
   await db.execute("DELETE FROM oidc_records_tb WHERE account_id = ?", [subject]);
   await db.execute(
     `DELETE FROM oidc_records_tb
-      WHERE model = 'Interaction' AND payload->>'$.result.login.accountId' = ?`,
-    [subject],
+      WHERE model = 'Interaction' AND payload->>'$.result.login.accountId' = ? AND id_hash <> ?`,
+    [subject, hash(currentUid)],
   );
   return time + 1;
 }

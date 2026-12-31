@@ -20,17 +20,32 @@ type Parts = {
   codes: EmailCodes;
   mailer: Mailer;
   /** Returns the earliest login time that is accepted from now on. */
-  endLogins: (subject: string) => Promise<number>;
+  endLogins: (subject: string, currentUid: string) => Promise<number>;
   /** Shows phones a number pad for codes. */
   digitsOnly: boolean;
+  /** Off only for development without HTTPS. */
+  secureCookies: boolean;
 };
+
+/** Remembers what the code page shows. An email doesn't belong in an address or in the database. */
+const CODE_PAGE_COOKIE = "code_page";
+
+function readCodePage(req: Request): { purpose: Purpose; email: string } | undefined {
+  const pair = req.headers.cookie?.split("; ").find((c) => c.startsWith(`${CODE_PAGE_COOKIE}=`));
+  if (!pair) return undefined;
+  const saved = new URLSearchParams(pair.slice(CODE_PAGE_COOKIE.length + 1));
+  const email = saved.get("email");
+  return email
+    ? { purpose: saved.get("purpose") === "reset" ? "reset" : "login", email }
+    : undefined;
+}
 
 const now = () => Math.floor(Date.now() / 1000);
 const textOf = (value: unknown) => (typeof value === "string" ? value : "");
 
 /** The pages people see in the middle of a login. The cookie for each login is checked by the library. */
 export function interactionRoutes(parts: Parts): Router {
-  const { provider, accounts, codes, mailer, endLogins, digitsOnly } = parts;
+  const { provider, accounts, codes, mailer, endLogins, digitsOnly, secureCookies } = parts;
   const router = Router();
   const form = express.urlencoded({ extended: false, limit: "10kb" });
 
@@ -96,8 +111,8 @@ export function interactionRoutes(parts: Parts): Router {
    * `ts` is when the person began to prove who they are, not when that was accepted. If their
    * password is reset in between, the login is then refused.
    */
-  function finishLogin(req: Request, res: Response, subject: string, ts: number) {
-    return provider.interactionFinished(
+  function acceptLogin(req: Request, res: Response, subject: string, ts: number) {
+    return provider.interactionResult(
       req,
       res,
       { login: { accountId: subject, ts } },
@@ -105,14 +120,17 @@ export function interactionRoutes(parts: Parts): Router {
     );
   }
 
+  async function finishLogin(req: Request, res: Response, subject: string, ts: number) {
+    res.redirect(303, await acceptLogin(req, res, subject, ts));
+  }
+
   function sendCode(purpose: Purpose) {
     return async (req: Request, res: Response) => {
       const { details, app, appName } = await load(req, res, "login");
       const email = textOf(req.body?.email).trim().toLowerCase();
-      const page = { uid: details.uid, purpose, email };
       const title = purpose === "reset" ? "Reset your password" : "Log in with a code";
       if (!email) {
-        await send(res, 200, "email", { ...page, title });
+        await send(res, 200, "email", { title, uid: details.uid, purpose });
         return;
       }
 
@@ -135,14 +153,33 @@ export function interactionRoutes(parts: Parts): Router {
           (error: Error) => logEvent("email_failed", { app: app.clientId, error: error.message }),
         );
       }
-      await send(res, 200, "code", {
-        ...page,
-        title: "Check your email",
-        digitsOnly,
-        failed: false,
+      // Reloading the page that this leads to doesn't send another code.
+      const address = `/interaction/${details.uid}`;
+      res.cookie(CODE_PAGE_COOKIE, new URLSearchParams({ purpose, email }).toString(), {
+        encode: String,
+        httpOnly: true,
+        path: address,
+        sameSite: "lax",
+        secure: secureCookies,
       });
+      res.redirect(303, `${address}/code`);
     };
   }
+  router.get("/:uid/code", async (req, res) => {
+    const { details } = await load(req, res, "login");
+    const page = readCodePage(req);
+    if (!page) {
+      res.redirect(303, `/interaction/${details.uid}`);
+      return;
+    }
+    await send(res, 200, "code", {
+      ...page,
+      title: "Check your email",
+      uid: details.uid,
+      digitsOnly,
+      failed: false,
+    });
+  });
   router.post("/:uid/code", form, sendCode("login"));
   router.post("/:uid/reset", form, sendCode("reset"));
 
@@ -177,7 +214,15 @@ export function interactionRoutes(parts: Parts): Router {
   router.post("/:uid/new-password", form, async (req, res) => {
     const { details, app } = await load(req, res, "login");
     const subject = await codes.findReset(details.uid);
-    if (!subject) throw new errors.SessionNotFound("no accepted code for this login");
+    if (!subject) {
+      // If the form was sent twice, the first may have just finished. Go on from there.
+      const { details: latest } = await load(req, res, "login");
+      if (!latest.result?.login) {
+        throw new errors.SessionNotFound("no accepted code for this login");
+      }
+      res.redirect(303, latest.returnTo);
+      return;
+    }
     const password = textOf(req.body?.password);
     const page = { title: "Choose a new password", uid: details.uid };
     if (!isGoodPassword(password)) {
@@ -192,15 +237,17 @@ export function interactionRoutes(parts: Parts): Router {
       await details.save(details.exp - now());
     }
     let account: Account | undefined;
-    let loginTime: number;
+    let returnTo = "";
     try {
+      let loginTime: number;
       try {
         account = await accounts.setPassword(subject, password);
       } finally {
         // Whoever knew the old password must not stay logged in. If 1.0's reply was lost, the
         // password may have changed all the same.
-        loginTime = await endLogins(subject);
+        loginTime = await endLogins(subject, details.uid);
       }
+      if (account) returnTo = await acceptLogin(req, res, subject, loginTime);
       // Last, so that the person can send the form again if anything above fails.
       await codes.cancelAll(subject);
     } catch (error) {
@@ -210,7 +257,7 @@ export function interactionRoutes(parts: Parts): Router {
     }
     if (!account) throw new errors.SessionNotFound("no account for this reset");
     logEvent("password_reset", { app: app.clientId });
-    await finishLogin(req, res, subject, loginTime);
+    res.redirect(303, returnTo);
   });
 
   // All or nothing: a person agrees to everything the app asks for, or doesn't connect.

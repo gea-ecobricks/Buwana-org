@@ -3,15 +3,30 @@
 import { readAccountsApi, readEmailApi } from "../src/config.ts";
 import { startAccountsApi } from "./accounts-api.ts";
 import { startEmailApi } from "./email-api.ts";
+import { createTestApp, type ReceivedEmail } from "./test-app.ts";
+import { TEST_APP_PORT, testAppAddress } from "./test-apps.ts";
 
 const { url, key } = readAccountsApi(process.env);
-if (new URL(url).host === "localhost:3301") await startAccountsApi(key, 3301);
+const madeUp = new URL(url).host === "localhost:3301";
+if (madeUp) await startAccountsApi(key, 3301);
 
 const email = readEmailApi(process.env);
 if (new URL(email.url).host === "localhost:3302") {
-  await startEmailApi(email.key, 3302, ({ to, subject, text }) =>
-    console.log(`\n--- Email to ${to}: ${subject}\n\n${text}---\n`),
-  );
+  const received: ReceivedEmail[] = [];
+  await startEmailApi(email.key, 3302, (one) => {
+    received.unshift({ ...one, at: new Date() });
+    received.length = Math.min(received.length, 20);
+    console.log(`\n--- Email to ${one.to}: ${one.subject}\n\n${one.text}---\n`);
+  });
+
+  // It shows these emails to anyone, so only made-up people may get them.
+  const { ISSUER: issuer = "" } = process.env;
+  if (madeUp) {
+    createTestApp(issuer, received).listen(TEST_APP_PORT, "127.0.0.1", (error) => {
+      if (error) throw error;
+      console.log(`Try it at ${testAppAddress(issuer)}/`);
+    });
+  }
 }
 
 await import("../src/server.ts");

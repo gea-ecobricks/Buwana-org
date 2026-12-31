@@ -24,6 +24,12 @@ server {
         include snippets/buwana-proxy.conf;
         proxy_pass http://127.0.0.1:3310;
     }
+    # Made-up apps to log in from, and the emails to the made-up people. See dev/test-app.ts
+    location /test-app/ {
+        limit_req zone=general burst=60 nodelay;
+        include snippets/buwana-proxy.conf;
+        proxy_pass http://127.0.0.1:3303;
+    }
     location / {
         limit_req zone=general burst=60 nodelay;
         include snippets/buwana-proxy.conf;

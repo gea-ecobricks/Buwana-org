@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Try Buwana</title>
+  <link rel="stylesheet" href="<%= issuer %>/assets/style.css">
+  <link rel="stylesheet" href="<%= issuer %>/assets/test-app.css">
+  <link rel="icon" href="<%= issuer %>/assets/buwana-icon.svg">
+</head>
+<body>
+  <div class="sky">
+    <main class="landing test-app">
+      <h1>Try Buwana 2.0</h1>
+      <p>Two made-up apps, with made-up people. Nothing here is real, and anyone can open this page, so don't enter your own email or password.</p>
+      <p>Log in as <strong>maya@example.org</strong> or <strong>budi@example.org</strong>. The password is <strong>made-up-password</strong>, unless someone reset it. It goes back to this when the test copy restarts.</p>
+      <% if (problem) { %><p class="error" role="alert"><%= problem %></p><% } %>
+      <% for (const app of apps) { const login = visit.logins.get(app.id); %>
+      <section>
+        <h2><%= app.name %></h2>
+        <% if (login) { %>
+        <p>Logged in. Buwana sent these details, signed with <%= app.signedWith %>:</p>
+        <dl>
+          <% for (const [name, value] of Object.entries(login.claims)) { %><dt><%= name %></dt><dd><%= typeof value === "string" ? value : JSON.stringify(value) %></dd>
+          <% } %>
+        </dl>
+        <p><a class="small-button" href="<%= address %>/logout?app=<%= app.id %>">Log out of Buwana</a></p>
+        <% } else { %>
+        <form method="get" action="<%= address %>/login">
+          <input type="hidden" name="app" value="<%= app.id %>">
+          <label>Language <select name="lang">
+            <option value="">Not sent</option>
+            <% for (const { code, name } of languages) { %><option value="<%= code %>"><%= name %></option>
+            <% } %>
+          </select></label>
+          <label>Mode <select name="mode">
+            <option value="">Not sent</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select></label>
+          <label>Ask again <select name="prompt">
+            <option value="">Only if needed</option>
+            <option value="login">For the login</option>
+            <option value="consent">For permission</option>
+          </select></label>
+          <button type="submit" class="go">Log in with Buwana</button>
+        </form>
+        <% } %>
+      </section>
+      <% } %>
+      <section id="emails">
+        <h2>Emails to the made-up people</h2>
+        <p>The newest is first. Each code only works in the browser that asked for it. <a href="<%= address %>/?again#emails">Look again</a></p>
+        <% if (!emails.length) { %><p>None yet.</p><% } %>
+        <% for (const email of emails) { %><article>
+          <h3><%= email.subject %></h3>
+          <p>To <%= email.to %>, at <%= email.at.toISOString().slice(11, 19) %> UTC</p>
+          <pre dir="auto"><%= email.text %></pre>
+        </article>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

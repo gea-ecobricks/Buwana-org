@@ -88,6 +88,7 @@ flowchart LR
 
 - [x] Set up the VPS with Ubuntu LTS, nginx, systemd, Node.js 26 and MySQL 8.4. It runs Ubuntu 26.04 with OpenSSL 3.5.5
 - [x] Set up a test copy with its own database and made-up accounts, at its own address
+- [ ] Add two made-up apps to the test copy, and log in from them on a computer and a phone. The apps are built; the server needs `set-up-server.sh` run once more
 - [x] Point `buwana.org` at the server, with HTTPS
 - [ ] Protect the domain account with two-step login, a registrar lock and automatic renewal
 - [ ] Set up nightly encrypted backups, and restore one to prove they work
@@ -99,7 +100,7 @@ flowchart LR
 - [x] Add code style checks
 - [ ] Run the checks on every pull request, and protect `main` so that they must pass
 - [ ] Turn on secret scanning and dependency alerts
-- [ ] Deploy merged changes to the test copy automatically. The live server needs a manual step
+- [x] Deploy merged changes to the test copy automatically. The live server needs a manual step
 - [x] Add a `SECURITY.md` with a private way to report problems
 - [x] Add setup and test commands to the README
 

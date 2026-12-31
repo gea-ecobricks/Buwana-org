@@ -83,6 +83,12 @@ copy() { # live|test, account, database, port, address
       const { generateKeys } = await import('$here/../src/keys.ts');
       process.stdout.write(JSON.stringify(generateKeys(), null, 2));" > "$settings/signing-keys.json"
   fi
+  if [[ $name == test ]]; then
+    # Adds the made-up apps at /test-app/, and keeps any others in the file.
+    /opt/node26/bin/node --input-type=module --eval "
+      const { addTestApps } = await import('$here/../dev/test-apps.ts');
+      addTestApps('$settings/apps.json', '$issuer');"
+  fi
   # schema.cnf stays readable by root alone: the app must not be able to change its tables.
   for file in env signing-keys.json apps.json accounts-api-key email-api-key; do
     chown "root:$user" "$settings/$file"

@@ -96,6 +96,39 @@
   "somethingWrongText": "Silakan kembali ke aplikasi dan coba lagi.",
   "cannotLogIn": "Buwana tidak dapat memproses login Anda saat ini. Silakan coba lagi dalam beberapa menit.",
 
+  "accountSettings": "Pengaturan akun",
+  "accountLead": "Rumah bagi akun Buwana Anda. Kami masih membangunnya.",
+  "accountPlans": "Di sini nanti Anda bisa:",
+  "accountForNow": "Sampai halaman ini siap, Anda bisa melihat dan mengubah data Anda di Buwana 1.0.",
+  "accountOpenOld": "Buka profil saya di Buwana 1.0",
+  "accountSections": {
+    "details": {
+      "title": "Data Anda",
+      "about": "Lihat dan ubah nama, email, tanggal lahir, bahasa, dan emoji Earthling Anda."
+    },
+    "area": {
+      "title": "Wilayah Anda",
+      "about": "Pilih komunitas, daerah aliran sungai, lokasi, dan zona waktu Anda."
+    },
+    "security": {
+      "title": "Login dan keamanan",
+      "about": "Ubah kata sandi, dan lihat di mana saja Anda sedang masuk."
+    },
+    "apps": {
+      "title": "Aplikasi Anda",
+      "about": "Lihat aplikasi yang terhubung dan apa yang bisa dilihat masing-masing, serta putuskan sambungannya."
+    },
+    "visibility": {
+      "title": "Siapa melihat apa",
+      "about": "Pilih siapa yang bisa melihat setiap bagian profil Anda."
+    },
+    "newsletters": { "title": "Buletin", "about": "Pilih buletin yang Anda terima." },
+    "data": {
+      "title": "Data tersimpan",
+      "about": "Unduh semua yang disimpan Buwana tentang Anda, atau hapus akun Anda."
+    }
+  },
+
   "landingTitle": "Login untuk aplikasi regeneratif",
   "landingHeading": "Buwana adalah sistem login open-source untuk aplikasi web regeneratif yang dikembangkan oleh Global Ecobrick Alliance.",
   "landingIntro": "Buwana memberi aplikasi alternatif dari login korporat, untuk ekosistem usaha hijau yang selaras dengan bumi. Buwana diluncurkan pada Juni 2025. Berikut aplikasi yang sudah menggunakannya...",

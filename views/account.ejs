@@ -1,0 +1,12 @@
+<%- include("header") %>
+<%
+const sections = Object.entries({ details: "👤", area: "🏞️", security: "🔐", apps: "🔗", visibility: "👁️", newsletters: "📰", data: "📦" });
+%>
+<p><%= texts.accountPlans %></p>
+<ul class="permissions sections">
+  <% for (const [name, emoji] of sections) { %><li><span class="emoji" aria-hidden="true"><%= emoji %></span><div><h2><%= texts.accountSections[name].title %></h2><%= texts.accountSections[name].about %></div></li>
+  <% } %>
+</ul>
+<p><%= texts.accountForNow %></p>
+<p><a class="small-button" href="<%= oldProfile %>" target="_blank" rel="noopener"><%= texts.accountOpenOld %> ↗</a></p>
+<%- include("footer") %>

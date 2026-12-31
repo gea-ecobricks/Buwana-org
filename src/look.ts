@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import type { ClientMetadata } from "oidc-provider";
+import { BUWANA_TERMS, cleanTerms } from "./terms.ts";
 
 export type Theme = "light" | "dark";
 
@@ -74,19 +75,22 @@ export type AppOnPage = {
   /** Where a login to the app starts. */
   login?: string | undefined;
   about?: string | undefined;
+  /** The terms themselves, as safe HTML, or else a link to them. */
+  termsText?: string | undefined;
   terms?: string | undefined;
   privacy?: string | undefined;
 };
 
 /** What the pages show about an app, with Buwana's own images where it has none. */
 export function appOnPage(app: ClientMetadata | undefined): AppOnPage {
-  if (!app) return { name: "Buwana", look: BUWANA };
+  if (!app) return { name: "Buwana", look: BUWANA, termsText: BUWANA_TERMS };
   return {
     name: app.client_name ?? app.client_id,
     look: { ...BUWANA, ...(app.look as Partial<Look> | undefined) },
     id: app.client_id,
     login: app.initiate_login_uri,
     about: app.client_uri,
+    ...(typeof app.terms === "string" && { termsText: cleanTerms(app.terms) }),
     terms: app.tos_uri,
     privacy: app.policy_uri,
   };

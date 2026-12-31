@@ -3,8 +3,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { listApps } from "../src/landing.ts";
-import { LANGUAGES, textsIn } from "../src/language.ts";
+import { escapeHtml, LANGUAGES, textsIn } from "../src/language.ts";
 import { checkLook, readTheme } from "../src/look.ts";
+import { cleanTerms } from "../src/terms.ts";
 import { Browser, CALLBACK, startServer } from "./helpers.ts";
 
 function authUrl(issuer: string, more: Record<string, string> = {}): URL {
@@ -110,4 +111,41 @@ test("refuses a look that the pages can't show", () => {
   assert.throws(() => checkLook({ banner: "https://example.org/banner.svg" }), /in \/assets\//);
   assert.throws(() => checkLook({ colour: "/assets/a" }), /Unknown part/);
   assert.throws(() => checkLook("blue"), /must be an object/);
+});
+
+test("shows an app's terms without letting it change the page", () => {
+  assert.equal(
+    cleanTerms('<h1>Terms</h1><p style="color:red">Be <em>good</em> & green &amp; kind.</p>'),
+    '<h2 class="title">Terms</h2><p>Be <em>good</em> &#38; green &amp; kind.</p>',
+  );
+  assert.equal(
+    cleanTerms('<a href="mailto:a@b.org">Us</a>').includes('href="mailto:a@b.org"'),
+    true,
+  );
+  assert.equal(cleanTerms('<a href="javascript:alert(1)" onclick="x()">Us</a>'), "<a>Us</a>");
+  // Nothing may stay open, or close more than the app opened.
+  assert.equal(
+    cleanTerms("</div></p><ul><li><strong>One"),
+    "&#60;/div&#62;<ul><li><strong>One</strong></li></ul>",
+  );
+  for (const bad of [
+    "<script>x</script>",
+    "<form action=/x>",
+    "<img src=x onerror=x>",
+    "<p <script>>",
+  ]) {
+    assert.doesNotMatch(cleanTerms(bad), /<(script|form|img)/);
+  }
+});
+
+test("the account page shows what is planned, in every language", async (t) => {
+  const { issuer } = await startServer(t, "account_page");
+  const browser = new Browser(issuer);
+  for (const { code } of LANGUAGES) {
+    const { html, status } = await browser.open(`/account?lang=${code}`);
+    assert.equal(status, 200);
+    for (const { title } of Object.values(textsIn(code).accountSections)) {
+      assert.ok(html.includes(`<h2>${escapeHtml(title)}</h2>`), `${code}: ${title}`);
+    }
+  }
 });

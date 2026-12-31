@@ -64,7 +64,7 @@ export async function accountsApi(t: Pick<TestContext, "after">): Promise<Accoun
 export async function startServer(
   t: Pick<TestContext, "after">,
   label: string,
-  options: { api?: AccountsApi; testCode?: string } = {},
+  options: { api?: AccountsApi; testCode?: string; apps?: ClientMetadata[] } = {},
 ): Promise<{
   issuer: string;
   db: Pool;
@@ -95,7 +95,7 @@ export async function startServer(
     cookieKeys: [COOKIE_KEY],
     emailCodesKey: "test-only-codes-".repeat(3),
     jwks: generateKeys(),
-    apps: APPS,
+    apps: options.apps ?? APPS,
     testCode: options.testCode,
   };
   server.on("request", createApp(config, accounts, mailer, db));

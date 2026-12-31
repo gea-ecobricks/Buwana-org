@@ -15,8 +15,8 @@ This is the home of **Buwana 2.0**, an OpenID Connect login server for the Globa
 Needs Node.js 26 (`.nvmrc`), which runs the TypeScript directly, so there is no build step.
 
 - `docker compose up --detach --wait`: MySQL for 2.0's own data, in memory. `npm run dev` and `npm test` need it
-- `npm run dev:setup`: deletes and remakes the development database, and makes keys and a test app in `local/`. Needs `.env` (copy `.env.example`)
-- `npm run dev`: run locally at `http://localhost:3300`, restarting on changes, with a stand-in for 1.0's accounts API on port 3301
+- `npm run dev:setup`: deletes and remakes the development database, and makes keys and the test apps in `local/`. Needs `.env` (copy `.env.example`)
+- `npm run dev`: run locally at `http://localhost:3300`, restarting on changes, with a stand-in for 1.0's accounts API on port 3301 and two test apps at `http://localhost:3303/test-app/`
 - `npm run check:types`: type check
 - `npm run check:style`: code style check (Biome). `npm run fix:style` fixes what it can
 - `npm test`: all tests. For one file: `node --test test/accounts.test.ts`
@@ -41,6 +41,7 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 - `src/language.ts`, `texts/`: every word on the pages and in the emails, in seven languages. Never write text straight into a view or route: add it to all seven files, which the type check and `test/language.test.ts` compare. The language comes from `lang` (sent by the menu and by apps), then the `language` cookie, then the browser. In `public/style.css` use `inline-start` and `inline-end`, not left and right, because Arabic mirrors the page.
 - `src/landing.ts`: the apps in the landing page's grid, separate from `APPS_FILE`, because they still log in through 1.0. Change an app's links when it moves.
 - Apps come from the JSON file in `APPS_FILE` until the app manager exists.
+- `dev/test-app.ts`, `dev/test-apps.ts`: two made-up apps to log in from, and the emails to the made-up people, also on the test copy at `/test-app/`. Anyone can open them, so they must never run beside real accounts. The test copy runs `dev/`, so what `dev/server.ts` needs must be in `dependencies`.
 - `dev/accounts-api.ts`: a stand-in for that API, with made-up people. With `TEST_ACCOUNTS_API_URL` set, `npm test` uses 1.0's real PHP code instead (see `README.md`).
 - `schema/` (not in Git, because this repository is public): the structure of 1.0's whole database.
 - `deploy/`: the server's nginx, service and release files. See `deploy/README.md`. Merging changes there doesn't change the server until someone runs `deploy/set-up-server.sh`. Never put a secret in it.

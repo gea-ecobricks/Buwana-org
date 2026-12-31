@@ -6,7 +6,7 @@ How the server at `buwana.org` is set up, and how to run it. No secrets belong i
 | --- | --- | --- |
 | Address | `https://buwana.org` | `https://test.buwana.org` |
 | Accounts | Buwana 1.0's, through its accounts API | Made up, from `dev/accounts-api.ts` |
-| Emails | Mailgun | Written to the service's log |
+| Emails | Mailgun | Shown to anyone at `https://test.buwana.org/test-app/` |
 | New versions | You release them | Released by themselves, a few minutes after checks pass on `main` |
 | Service | `buwana-live` | `buwana-test` |
 | Account it runs as | `buwana` | `buwana-test` |
@@ -15,6 +15,12 @@ How the server at `buwana.org` is set up, and how to run it. No secrets belong i
 | Code | `/srv/buwana/live/current` | `/srv/buwana/test/current` |
 
 Neither copy can read the other's settings or database, change its own code, or change its own tables.
+
+## Try the test copy
+
+Open `https://test.buwana.org/test-app/`. It has two made-up apps to log in from, the made-up people's emails and password, and the emails they are sent. Two apps show that one login opens both. Anyone can open it, so never point the test copy at real accounts. `dev/server.ts` only shows it beside the made-up ones.
+
+Restarting `buwana-test` puts the made-up password back and clears the emails, but not the limits on codes. After 5 codes for one person in a day, use the other person, or a browser that person has logged in with before.
 
 ## Release a version to live
 
@@ -43,7 +49,7 @@ Merging a change to this folder doesn't change the server. After it is merged an
 /srv/buwana/test/current/deploy/set-up-server.sh
 ```
 
-It keeps all keys, passwords and data. If a service file changed, restart that service.
+It keeps all keys, passwords and data. If a service file or an `apps.json` changed, restart that service.
 
 ## Set up a new server
 

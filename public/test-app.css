@@ -1,0 +1,50 @@
+/* For dev/test-app.ejs, which only the test copy and developers' computers show. */
+.test-app {
+  margin: 32px auto;
+  padding-top: 20px;
+}
+
+.test-app section {
+  max-width: 600px;
+  margin: 24px auto;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--field);
+}
+
+.test-app label {
+  display: inline-block;
+  margin: 0 8px 16px;
+}
+
+.test-app select {
+  padding: 6px;
+  font: inherit;
+}
+
+.test-app dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  text-align: start;
+}
+
+.test-app dt {
+  font-weight: 500;
+}
+
+.test-app dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.test-app article {
+  margin-top: 16px;
+  border-top: 1px solid var(--soft);
+  text-align: start;
+}
+
+.test-app pre {
+  font: inherit;
+  white-space: pre-wrap;
+}

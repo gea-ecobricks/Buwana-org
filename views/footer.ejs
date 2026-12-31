@@ -1,7 +1,10 @@
     </main>
-    <% if (locals.exit) { %><form method="post" action="/interaction/<%= exit %>/exit" class="below">
-      <button type="submit" class="link alone"><%= fill(texts.goBackTo, { app: app.name }) %></button>
-    </form><% } %>
+    <% if (locals.exit || locals.other) { %><div class="below">
+      <% if (locals.other) { %><p><%= other.question %><br><a class="other" href="<%= other.href %>"><%= other.label %></a></p><% } %>
+      <% if (locals.exit) { %><form method="post" action="/interaction/<%= exit %>/exit">
+        <button type="submit" class="link alone"><%= fill(texts.goBackTo, { app: app.name }) %></button>
+      </form><% } %>
+    </div><% } %>
   </div>
   <footer>
     <picture>

@@ -13,6 +13,7 @@ import { keepAppTheme } from "./look.ts";
 import { endLogins } from "./oidc-store.ts";
 import { PAGE_HEADERS, renderPage } from "./pages.ts";
 import { createProvider } from "./provider.ts";
+import { createSignUps } from "./sign-ups.ts";
 
 export function createApp(
   config: Pick<Config, "issuer" | "cookieKeys" | "emailCodesKey" | "jwks" | "apps" | "testCode">,
@@ -69,6 +70,7 @@ export function createApp(
       provider,
       accounts,
       codes,
+      signUps: createSignUps(db),
       mailer,
       endLogins: (subject, currentUid) => endLogins(db, subject, currentUid),
       digitsOnly: !config.testCode,

@@ -26,13 +26,14 @@ CREATE TABLE IF NOT EXISTS login_resets_tb (
   PRIMARY KEY (subject)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Codes sent by email, for logging in and for choosing a new password. Rows are kept for a day,
--- to limit how many are sent. A row without a subject is for an unknown email, so nothing was sent.
+-- Codes sent by email, for logging in, choosing a new password and signing up. Rows are kept for a
+-- day, to limit how many are sent. A login or reset without a subject is for an unknown email, so
+-- nothing was sent. A sign-up has no subject yet.
 -- browser_hash is only set for a browser where the person has logged in before.
 CREATE TABLE IF NOT EXISTS email_codes_tb (
   code_id     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   uid_hash    CHAR(64)     CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  purpose     ENUM('login', 'reset') NOT NULL,
+  purpose     ENUM('login', 'reset', 'sign_up') NOT NULL,
   email_hash  CHAR(64)     CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   address_hash CHAR(64)   CHARACTER SET ascii COLLATE ascii_bin NULL,
   browser_hash CHAR(64)   CHARACTER SET ascii COLLATE ascii_bin NULL,
@@ -48,4 +49,13 @@ CREATE TABLE IF NOT EXISTS email_codes_tb (
   KEY idx_email (email_hash, created_at),
   KEY idx_subject (subject),
   KEY idx_created (created_at)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- Unfinished sign-ups. The answers are encrypted with a key that only the person's browser holds.
+CREATE TABLE IF NOT EXISTS sign_ups_tb (
+  id_hash    CHAR(64)       CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  answers    VARBINARY(4096) NOT NULL,
+  expires_at BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (id_hash),
+  KEY idx_expires (expires_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

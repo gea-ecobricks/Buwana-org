@@ -46,6 +46,7 @@
   --green-line: light-dark(#43cc32, #768c33);
   --tile: light-dark(#ffffff73, #ffffff1a);
   --small-button: light-dark(#05b905, #236d96);
+  --small-button-over: light-dark(#299431, #143952);
   --panel: light-dark(#e1e1e1, #181a26);
   --panel-line: light-dark(#0000001f, #ffffff1f);
   --settings: light-dark(#d5d5d5, #171928);
@@ -252,6 +253,11 @@ main {
   text-align: center;
 }
 
+/* 1.0's sign-up has a wider card, with fields as wide as it. */
+main.wide {
+  max-width: 1000px;
+}
+
 /* The banner rises out of the top of the card. */
 .banner img {
   display: block;
@@ -294,6 +300,10 @@ main > p:not(.lead) {
   margin: 0 auto 16px;
   border-radius: 10px;
   overflow: hidden;
+}
+
+.wide .fields {
+  max-width: none;
 }
 
 .field {
@@ -386,6 +396,51 @@ input::placeholder {
   background: var(--green-over);
 }
 
+/* 1.0's sign-up button, with a stripe of light that sways. */
+.next {
+  position: relative;
+  width: 77%;
+  max-width: 400px;
+  height: 53px;
+  border-radius: 8px;
+  background: var(--small-button);
+  box-shadow: 0 4px 12px #00000026;
+  font:
+    700 1.3rem Arvo,
+    Georgia,
+    serif;
+  overflow: hidden;
+}
+
+.next:hover {
+  border: 0;
+  background: var(--small-button-over);
+}
+
+.next::before {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  width: 40px;
+  height: 100%;
+  background: linear-gradient(to right, #ffffff00, #ffffff33);
+  content: "";
+  transform: skewX(-45deg);
+  animation: sway 3s ease-in-out infinite;
+}
+
+.next:hover::before {
+  left: 80%;
+  animation: none;
+  transition: left 0.4s ease;
+}
+
+@keyframes sway {
+  50% {
+    left: 20%;
+  }
+}
+
 .link {
   padding: 4px;
   border: 0;
@@ -396,7 +451,8 @@ input::placeholder {
   cursor: pointer;
 }
 
-.caption .link {
+.caption .link,
+.agree .link {
   padding: 0;
 }
 
@@ -506,6 +562,62 @@ form:not(:has(#way-code:checked)) .for-code {
   outline: 2px solid var(--focus);
 }
 
+/* 1.0's sign-up fields. The label lies in the field, and moves to its corner to make room. */
+.float input {
+  font-size: 20px;
+}
+
+.field.float > input + label {
+  position: absolute;
+  top: 28px;
+  inset-inline-start: 20px;
+  max-width: calc(100% - 70px);
+  padding: 0 4px;
+  overflow: hidden;
+  background: var(--input);
+  color: var(--soft);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 29px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    top 0.2s ease,
+    font-size 0.2s ease;
+}
+
+.field.float > input:is(:focus, :not(:placeholder-shown)) + label {
+  top: 8px;
+  inset-inline: auto 20px;
+  border-radius: 5px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.agree {
+  text-align: start;
+}
+
+.fields .agree input {
+  width: 20px;
+  height: 20px;
+  margin: 0 7px;
+  accent-color: var(--small-button);
+  vertical-align: middle;
+}
+
+.step[hidden],
+.trap {
+  display: none;
+}
+
+.address {
+  color: var(--heading);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
 /* Permissions */
 
 .permissions {
@@ -543,6 +655,12 @@ form:not(:has(#way-code:checked)) .for-code {
 .below {
   margin: 0 auto;
   padding: 24px 10px 40px;
+  text-align: center;
+}
+
+.other {
+  color: inherit;
+  line-height: 1.8;
 }
 
 /* The landing page */
@@ -1318,11 +1436,13 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shake {
+  .shake,
+  .next::before {
     animation: none;
   }
 
   body,
+  .field.float > input + label,
   #menu,
   .close,
   .actions,

@@ -122,6 +122,36 @@ if (password) {
   update();
 }
 
+// Sign-up shows one step after another, as on 1.0. A step stays once it has been shown.
+const confirm = document.querySelector("#confirm");
+if (confirm) {
+  const steps = [...document.querySelectorAll(".unfolds .step")];
+  const isDone = (step) =>
+    [...step.querySelectorAll("input")].every((input) => input.validity.valid);
+  const update = () => {
+    const differs = confirm.value !== document.querySelector("#password").value;
+    confirm.setCustomValidity(differs ? confirm.dataset.differs : "");
+    const [email, first, second, ...last] = steps;
+    if (!email) return;
+    first.hidden &&= !isDone(email);
+    second.hidden &&= first.hidden || !isDone(first);
+    for (const step of last) step.hidden &&= second.hidden || !isDone(second);
+  };
+  for (const step of steps.slice(1)) step.hidden = true;
+  confirm.form.addEventListener("input", update);
+  // A browser may fill in the form without an input event.
+  confirm.form.addEventListener("change", update);
+  confirm.form.addEventListener("keydown", (event) => {
+    // The Enter key goes to the next step while there are hidden ones, which can't be sent.
+    if (event.key !== "Enter" || event.target.tagName !== "INPUT") return;
+    if (!steps.some((step) => step.hidden)) return;
+    event.preventDefault();
+    if (!event.target.reportValidity()) return;
+    steps[steps.indexOf(event.target.closest(".step")) + 1]?.querySelector("input")?.focus();
+  });
+  update();
+}
+
 // Draws the code in five boxes. It stays one field, so pasting, autofill and screen readers work.
 const code = document.querySelector("#code");
 if (code) {

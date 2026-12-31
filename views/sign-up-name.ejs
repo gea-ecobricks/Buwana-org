@@ -1,0 +1,12 @@
+<%- include("header", { wide: true }) %>
+<form method="post" action="/interaction/<%= uid %>/sign-up">
+  <div class="fields">
+    <div class="field float">
+      <input id="name" name="name" autocomplete="name" maxlength="100" placeholder=" " required value="<%= name %>"<% if (failed) { %> aria-invalid="true" aria-describedby="failed"<% } %>>
+      <label for="name"><%= texts.whatsYourName %></label>
+      <% if (failed) { %><p id="failed" class="error shake" role="alert">👉 <%= texts.nameFailed %></p><% } %>
+    </div>
+  </div>
+  <button type="submit" class="go next"><%= texts.next %></button>
+</form>
+<%- include("footer", { exit: uid, other: { question: texts.alreadyHaveAccount, label: fill(texts.logInTo, { app: app.name }), href: `/interaction/${uid}` } }) %>

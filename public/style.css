@@ -87,6 +87,21 @@
   }
 }
 
+/*
+ * 1.0's sizes are too big for the window of a laptop, so everything is drawn at 80%, except for fingers.
+ * Lengths in vh shrink too, so they are divided by --zoom. The widths in media queries don't.
+ */
+:root {
+  --zoom: 1;
+  zoom: var(--zoom);
+}
+
+@media (min-width: 700px) and (not (pointer: coarse)) {
+  :root {
+    --zoom: 0.8;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -161,7 +176,7 @@ footer a {
 .sky {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: calc(100svh / var(--zoom));
   /* The settings wait beyond the edge, which must not make the page wider. */
   overflow-x: clip;
   background:
@@ -979,7 +994,7 @@ form:not(:has(#way-code:checked)) .for-code {
   }
 }
 
-@media (min-width: 1201px) {
+@media (min-width: 960px) {
   #menu {
     --side: 56px;
     width: 360px;
@@ -999,7 +1014,7 @@ form:not(:has(#way-code:checked)) .for-code {
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 959px) {
   html:has(#menu:popover-open) {
     overflow: hidden;
   }
@@ -1012,7 +1027,7 @@ form:not(:has(#way-code:checked)) .for-code {
 #menu .logo {
   display: block;
   width: 200px;
-  height: 24vh;
+  height: calc(24vh / var(--zoom));
   max-width: 100%;
   object-fit: contain;
 }
@@ -1142,7 +1157,7 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 /* Beside the page it is a small, plain cross. */
-@media (min-width: 1201px) {
+@media (min-width: 960px) {
   #menu .close {
     top: 10px;
     inset-inline-end: 12px;
@@ -1226,6 +1241,20 @@ form:not(:has(#way-code:checked)) .for-code {
 
   footer .vision {
     font-size: 1.15rem;
+  }
+}
+
+/* The smallest texts would be hard to read at 80%. */
+@media (min-width: 700px) and (not (pointer: coarse)) {
+  .caption,
+  .slogan,
+  .about-button,
+  #menu > :is(.by, .links) {
+    font-size: 1rem;
+  }
+
+  .tiles a {
+    font-size: 0.85rem;
   }
 }
 

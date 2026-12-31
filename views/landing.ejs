@@ -12,7 +12,7 @@
       <button type="button" class="link about-button" popovertarget="about-<%= i %>" aria-label="<%= fill(texts.aboutApp, { app: item.name }) %>">ℹ️ <%= texts.about %></button>
     </div>
     <div popover class="about-app" id="about-<%= i %>" role="dialog" aria-label="<%= fill(texts.aboutApp, { app: item.name }) %>">
-      <button type="button" class="close" popovertarget="about-<%= i %>" aria-label="<%= texts.close %>">✕</button>
+      <button type="button" class="close" popovertarget="about-<%= i %>" aria-label="<%= texts.close %>"></button>
       <img src="/assets/art/apps/<%= item.icon %>" alt="" width="80" height="80" loading="lazy">
       <h2><%= item.name %></h2>
       <p><%= item.about %></p>

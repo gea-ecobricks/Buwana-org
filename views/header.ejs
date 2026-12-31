@@ -29,7 +29,7 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
             <button type="button" class="sprocket" aria-label="<%= texts.settings %>" aria-expanded="false"></button>
             <% if (languages.length) { %><button type="button" class="language-button" aria-label="<%= texts.switchLanguage %>" aria-expanded="false" aria-controls="languages">🌐 <span lang="en"><%= language.toUpperCase() %></span></button><% } %>
             <button type="button" class="apps-button" aria-label="<%= texts.buwanaApps %>" aria-expanded="false" aria-controls="buwana-apps"></button>
-            <button type="button" role="switch" class="theme-switch" aria-label="<%= texts.darkMode %>" aria-checked="<%= theme === "dark" %>"></button>
+            <button type="button" role="switch" class="theme-switch" aria-label="<%= texts.darkMode %>" aria-checked="<%= theme === "dark" %>"><span class="sun"></span><span class="moon"></span></button>
           </div>
           <div class="drawer">
             <% if (languages.length) { %><nav id="languages" class="tiles" aria-labelledby="languages-title">
@@ -50,21 +50,43 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
         </div>
       </div>
     </header>
-    <nav id="menu" popover aria-label="<%= texts.menu %>">
-      <button type="button" class="close" popovertarget="menu" aria-label="<%= texts.close %>">✕</button>
-      <h2><%= app.name %></h2>
-      <% if (app.look.slogan) { %><p><%= app.look.slogan %></p><% } %>
+    <%# Beside the page on a wide window, and over it on a narrow one, as on 1.0. %>
+    <nav id="menu" popover="manual" aria-label="<%= texts.menu %>">
+      <button type="button" class="close" popovertarget="menu" autofocus aria-label="<%= texts.close %>"></button>
+      <picture>
+        <source data-dark media="<%= dark %>" srcset="<%= app.look.logoDark %>">
+        <img class="logo" src="<%= app.look.logo %>" alt="<%= app.name %>" loading="lazy">
+      </picture>
       <ul>
-        <% if (app.about) { %><li class="about"><a href="<%= app.about %>" target="_blank" rel="noopener"><%= fill(texts.aboutApp, { app: app.name }) %></a></li><% } %>
+        <%
+        const slogan = app.look.slogan || (!app.id && texts.apps.Buwana.slogan);
+        const login = app.id ? app.login : buwanaApps.find(({ name }) => name === "Buwana").login;
+        if (login) { %><li><a href="<%= login %>"><%= fill(texts.appLogin, { app: app.name }) %></a></li><% } %>
         <% if (app.terms) { %><li class="terms"><a href="<%= app.terms %>" target="_blank" rel="noopener"><%= fill(texts.appTerms, { app: app.name }) %></a></li><% } %>
         <% if (app.privacy) { %><li class="privacy"><a href="<%= app.privacy %>" target="_blank" rel="noopener"><%= fill(texts.appPrivacy, { app: app.name }) %></a></li><% } %>
-        <li class="buwana"><details>
-          <summary><%= fill(texts.aboutApp, { app: "Buwana" }) %></summary>
-          <p><%= texts.aboutBuwana %></p>
-        </details></li>
+        <% if (app.about) { %><li class="about"><a href="<%= app.about %>" target="_blank" rel="noopener"><%= fill(texts.aboutApp, { app: app.name }) %></a></li><% } %>
+        <% if (!app.id) { %><li class="about"><button type="button" popovertarget="about-buwana"><%= fill(texts.aboutApp, { app: "Buwana" }) %></button></li><% } %>
       </ul>
+      <% if (slogan) { %><p><%= slogan %></p><% } %>
       <p class="by"><%= texts.authenticationBy %></p>
+      <p class="links">
+        <button type="button" class="link" popovertarget="about-buwana">Buwana</button> |
+        <a href="/privacy<% if (app.id) { %>?app=<%= encodeURIComponent(app.id) %><% } %>" target="_blank"><%= texts.privacy %></a> |
+        <button type="button" class="link" popovertarget="about-earthen">Earthen</button>
+      </p>
     </nav>
+    <div popover class="about-app" id="about-buwana" role="dialog" aria-label="<%= fill(texts.aboutApp, { app: "Buwana" }) %>">
+      <button type="button" class="close" popovertarget="about-buwana" aria-label="<%= texts.close %>"></button>
+      <img src="/assets/art/wordmark.svg" alt="Buwana" height="50" loading="lazy">
+      <p><%= texts.aboutBuwana %></p>
+      <a class="small-button" href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">🌏 <%= texts.viewRepository %></a>
+    </div>
+    <div popover class="about-app" id="about-earthen" role="dialog" aria-label="<%= texts.earthenTitle %>">
+      <button type="button" class="close" popovertarget="about-earthen" aria-label="<%= texts.close %>"></button>
+      <img src="/assets/art/earthen.svg" alt="" width="135" height="135" loading="lazy">
+      <h2><%= texts.earthenTitle %></h2>
+      <p><%= texts.aboutEarthen %></p>
+    </div>
     <main<% if (locals.landing) { %> class="landing"<% } %>>
       <% if (locals.landing) { %><img class="landing-banner" src="/assets/art/landing-banner.webp" alt="" width="1000" height="413"><% } else { %><picture class="banner">
         <source data-dark media="<%= dark %>" srcset="<%= app.look.bannerDark %>">

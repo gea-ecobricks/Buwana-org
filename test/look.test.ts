@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { listApps } from "../src/landing.ts";
-import { textsIn } from "../src/language.ts";
+import { LANGUAGES, textsIn } from "../src/language.ts";
 import { checkLook, readTheme } from "../src/look.ts";
 import { Browser, CALLBACK, startServer } from "./helpers.ts";
 
@@ -58,6 +58,21 @@ test("the look of the pages", async (t) => {
     assert.match(page.html, /src="\/assets\/art\/banner-day\.svg"/);
     assert.match(page.html, /Made up for tests/);
     assert.match(page.html, /href="https:\/\/app\.example\.org\/terms"/);
+  });
+
+  await t.test("explains Buwana's privacy, with the name of the app", async () => {
+    const browser = new Browser(issuer);
+    const page = await browser.open(authUrl(issuer));
+    assert.match(page.html, /href="\/privacy\?app=server-app"/);
+    for (const { code } of LANGUAGES) {
+      const privacy = await browser.open(`/privacy?app=server-app&lang=${code}`);
+      assert.equal(privacy.status, 200);
+      assert.match(privacy.html, /Server App/);
+      assert.doesNotMatch(privacy.html, /\{\w+\}|\sstyle=/);
+    }
+    const unknown = await browser.open("/privacy?app=%3Cscript%3E&lang=en");
+    assert.equal(unknown.status, 200);
+    assert.doesNotMatch(unknown.html, /<script>/);
   });
 
   await t.test("uses only files that exist, and nothing the browser would block", async () => {

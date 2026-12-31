@@ -11,7 +11,7 @@ import { chooseLanguage, textsIn } from "./language.ts";
 import { logEvent } from "./log.ts";
 import { keepAppTheme } from "./look.ts";
 import { endLogins } from "./oidc-store.ts";
-import { PAGE_HEADERS, renderPage } from "./pages.ts";
+import { PAGE_HEADERS, renderPage, renderPrivacy } from "./pages.ts";
 import { createProvider } from "./provider.ts";
 
 export function createApp(
@@ -46,6 +46,15 @@ export function createApp(
     };
     const visit = { cookies: req.headers.cookie, language, here: req.originalUrl };
     res.set(PAGE_HEADERS).send(await renderPage("landing", page, visit));
+  });
+  app.get("/privacy", async (req, res) => {
+    const visit = {
+      cookies: req.headers.cookie,
+      language: res.locals.language,
+      here: req.originalUrl,
+      app: config.apps.find(({ client_id }) => client_id === req.query.app),
+    };
+    res.set(PAGE_HEADERS).send(await renderPrivacy(visit));
   });
   app.get("/auth", (req, res, next) => {
     keepAppTheme(req, res, secureCookies);

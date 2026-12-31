@@ -79,6 +79,20 @@ document.addEventListener("keydown", (event) => {
   slide(false);
 });
 
+// The menu stays open beside the page, so a click elsewhere doesn't close it. Escape does.
+const menu = document.querySelector("#menu");
+document.addEventListener("keydown", (event) => {
+  // A pop-up over the menu closes first, by itself.
+  if (event.key !== "Escape" || document.querySelector(".about-app:popover-open")) return;
+  if (menu.matches(":popover-open")) menu.hidePopover();
+});
+menu.addEventListener("toggle", ({ newState }) => {
+  const focused = document.activeElement;
+  if (newState === "closed" && (focused === document.body || menu.contains(focused))) {
+    document.querySelector(".menu-button").focus({ preventScroll: true });
+  }
+});
+
 for (const button of document.querySelectorAll(".show-password")) {
   const input = button.parentElement.querySelector("input");
   button.hidden = false;

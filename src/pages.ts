@@ -1,21 +1,28 @@
 import { join } from "node:path";
 import ejs from "ejs";
+import type { ClientMetadata } from "oidc-provider";
+import { appOnPage, readTheme } from "./look.ts";
 
 const VIEWS = join(import.meta.dirname, "../views");
 
 export const PAGE_HEADERS = {
   "Cache-Control": "no-store",
   "Content-Security-Policy":
-    "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'",
   "Content-Type": "text/html; charset=utf-8",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
 
-export type PageData = { title: string; [key: string]: unknown };
+/** `title` is for the browser's tab. The page shows it too, unless it has a `heading`. */
+export type PageData = { title: string; heading?: string; lead?: string; [key: string]: unknown };
 
-export function renderPage(view: string, data: PageData): Promise<string> {
-  return ejs.renderFile(join(VIEWS, `${view}.ejs`), data, {
+/** Who is looking, and which app they came from. */
+export type Visit = { cookies: string | undefined; app?: ClientMetadata | undefined };
+
+export function renderPage(view: string, data: PageData, visit: Visit): Promise<string> {
+  const page = { ...data, theme: readTheme(visit.cookies), app: appOnPage(visit.app) };
+  return ejs.renderFile(join(VIEWS, `${view}.ejs`), page, {
     cache: process.env.NODE_ENV === "production",
   });
 }

@@ -67,7 +67,12 @@ describe("email codes", () => {
   });
 
   async function ask(action: "/code" | "/reset", email: string, browser = new Browser(issuer)) {
-    const page = await browser.submit(await browser.open(authUrl(issuer)), action, { email });
+    const login = await browser.open(authUrl(issuer));
+    // The login page sends both kinds of login to one address. Its switch says which it is.
+    const page =
+      action === "/code"
+        ? await browser.submit(login, "/login", { email, way: "code" })
+        : await browser.submit(login, action, { email });
     return { browser, page };
   }
 
@@ -548,7 +553,10 @@ test("the test code works in place of an emailed one, but not for an unknown ema
     ["nobody@example.org", 401],
   ] as const) {
     const browser = new Browser(issuer);
-    const page = await browser.submit(await browser.open(authUrl(issuer)), "/code", { email });
+    const page = await browser.submit(await browser.open(authUrl(issuer)), "/login", {
+      email,
+      way: "code",
+    });
     assert.equal((await browser.submit(page, "/check-code", { code: "dapay" })).status, status);
   }
 });

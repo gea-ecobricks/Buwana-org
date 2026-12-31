@@ -7,6 +7,7 @@ import type { Mailer } from "./email.ts";
 import { createEmailCodes } from "./email-codes.ts";
 import { interactionRoutes } from "./interactions.ts";
 import { logEvent } from "./log.ts";
+import { keepAppTheme } from "./look.ts";
 import { endLogins } from "./oidc-store.ts";
 import { PAGE_HEADERS, renderPage } from "./pages.ts";
 import { createProvider } from "./provider.ts";
@@ -27,6 +28,11 @@ export function createApp(
   app.get("/", (_req, res) => {
     res.type("text/plain").send("Hello from Buwana 2.0");
   });
+  const secureCookies = config.issuer.startsWith("https:");
+  app.get("/auth", (req, res, next) => {
+    keepAppTheme(req, res, secureCookies);
+    next();
+  });
   app.use(
     "/interaction",
     interactionRoutes({
@@ -36,22 +42,26 @@ export function createApp(
       mailer,
       endLogins: (subject, currentUid) => endLogins(db, subject, currentUid),
       digitsOnly: !config.testCode,
-      secureCookies: config.issuer.startsWith("https:"),
+      secureCookies,
     }),
   );
   app.use(provider.callback());
 
-  app.use(async (error: Error, _req: Request, res: Response, next: NextFunction) => {
+  app.use(async (error: Error, req: Request, res: Response, next: NextFunction) => {
     logEvent("server_error", { error: error.message });
     if (res.headersSent) return next(error);
     res
       .status(500)
       .set(PAGE_HEADERS)
       .send(
-        await renderPage("message", {
-          title: "Something went wrong",
-          message: "Buwana can't log you in right now. Please try again in a few minutes.",
-        }),
+        await renderPage(
+          "message",
+          {
+            title: "Something went wrong",
+            message: "Buwana can't log you in right now. Please try again in a few minutes.",
+          },
+          { cookies: req.headers.cookie },
+        ),
       );
   });
   return app;

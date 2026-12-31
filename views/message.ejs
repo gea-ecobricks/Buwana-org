@@ -2,6 +2,6 @@
 <p><%= message %></p>
 <% if (locals.detail) { %><p class="detail"><%= detail %></p><% } %>
 <% if (locals.back) { %><form method="get" action="/interaction/<%= back %>">
-  <button type="submit" class="quiet">Back to login</button>
+  <button type="submit" class="link alone">Back to login</button>
 </form><% } %>
 <%- include("footer") %>

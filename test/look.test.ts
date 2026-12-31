@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { checkLook, readTheme } from "../src/look.ts";
+import { Browser, CALLBACK, startServer } from "./helpers.ts";
+
+function authUrl(issuer: string, more: Record<string, string> = {}): URL {
+  const url = new URL("/auth", issuer);
+  url.search = new URLSearchParams({
+    client_id: "server-app",
+    redirect_uri: CALLBACK,
+    response_type: "code",
+    scope: "openid buwana:basic",
+    ...more,
+  }).toString();
+  return url;
+}
+
+test("the look of the pages", async (t) => {
+  const { issuer } = await startServer(t, "look_pages");
+
+  await t.test("follows the device until a mode is known", async () => {
+    const page = await new Browser(issuer).open(authUrl(issuer));
+    assert.doesNotMatch(page.html, /data-theme/);
+    assert.match(page.html, /media="\(prefers-color-scheme: dark\)"/);
+  });
+
+  await t.test("matches the mode an app sends, and keeps it for later pages", async () => {
+    const browser = new Browser(issuer);
+    const page = await browser.open(authUrl(issuer, { mode: "dark" }));
+    assert.match(page.html, /<html lang="en" data-theme="dark">/);
+    assert.equal(browser.cookie("color_mode")?.maxAge, 31536000);
+    const next = await browser.submit(page, "/login", { way: "code" });
+    assert.match(next.html, /data-theme="dark"/);
+  });
+
+  await t.test("doesn't keep a mode that only came from the device", async () => {
+    const browser = new Browser(issuer);
+    await browser.open(authUrl(issuer, { mode: "dark", mode_source: "system" }));
+    assert.equal(browser.cookie("color_mode")?.value, "dark");
+    assert.equal(browser.cookie("color_mode")?.maxAge, undefined);
+  });
+
+  await t.test("ignores any other mode", async () => {
+    const browser = new Browser(issuer);
+    const page = await browser.open(authUrl(issuer, { mode: '"><script>' }));
+    assert.equal(browser.cookie("color_mode"), undefined);
+    assert.doesNotMatch(page.html, /data-theme/);
+    assert.equal(readTheme("color_mode=blue"), undefined);
+  });
+
+  await t.test("shows an app's own images, and Buwana's where it has none", async () => {
+    const page = await new Browser(issuer).open(authUrl(issuer));
+    assert.match(page.html, /src="\/assets\/apps\/server-app\/wordmark\.svg" alt="Server App"/);
+    assert.match(page.html, /src="\/assets\/art\/banner-day\.svg"/);
+    assert.match(page.html, /Made up for tests/);
+    assert.match(page.html, /href="https:\/\/app\.example\.org\/terms"/);
+  });
+
+  await t.test("uses only files that exist, and nothing the browser would block", async () => {
+    const { html } = await new Browser(issuer).open(authUrl(issuer));
+    const style = await (await fetch(new URL("/assets/style.css", issuer))).text();
+    const files = [
+      ...[...html.matchAll(/(?:src|srcset|href)="\/assets\/([^"]+)"/g)].map((m) => m[1] ?? ""),
+      ...[...style.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1] ?? ""),
+    ].filter((file) => !file.startsWith("apps/"));
+    assert.ok(files.length > 10);
+    for (const file of files) {
+      assert.ok(existsSync(join(import.meta.dirname, "../public", file)), `${file} is missing`);
+    }
+    assert.doesNotMatch(html, /<style|\sstyle=|\son[a-z]+=|<script(?! src="\/assets\/)/);
+  });
+});
+
+test("refuses a look that the pages can't show", () => {
+  checkLook(undefined);
+  checkLook({ banner: "/assets/apps/a/banner.svg", slogan: "Hello" });
+  assert.throws(() => checkLook({ banner: "https://example.org/banner.svg" }), /in \/assets\//);
+  assert.throws(() => checkLook({ colour: "/assets/a" }), /Unknown part/);
+  assert.throws(() => checkLook("blue"), /must be an object/);
+});

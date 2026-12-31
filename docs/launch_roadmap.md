@@ -128,7 +128,10 @@ Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 - [x] Support both kinds of app: those with a server and a secret, and those without, such as browser and desktop apps, which use PKCE
 - [x] Add a plain permission screen, so that no app receives data without agreement. Phase 5 replaces it
 - [x] Send `idauth` as `none` and `account_type` as `member` from the first day
-- [ ] Carry each person's language and light or dark setting, as 1.0 does. Apps receive both; Buwana's own pages don't use them yet
+- [ ] Carry each person's language and light or dark setting, as 1.0 does. Apps receive both. Buwana's pages match the mode an app sends and remember a change in the browser, but don't save it to the account yet, or use the language
+- [x] Bring over 1.0's look: sky, card, banner, green button, menu, footer, and light and dark modes, on every login page. **Keeping 1.0's look and feel is a top priority**, so new pages start from it
+- [ ] Add the language menu, with 1.0's seven languages on the login pages
+- [ ] Build the landing page at `buwana.org` from 1.0's: its banner, its introduction and its grid of apps
 - [x] Limit wrong passwords for each account, and log security events without personal details
 - [ ] Limit attempts from each network address, and emailed codes overall. **Needed before real accounts use codes:** today, anyone who knows an email can use up its 10 codes a day, and someone guessing across thousands of accounts would sometimes succeed
 - [ ] Run the [OpenID conformance tests](https://openid.net/certification/) as part of the automatic checks
@@ -154,7 +157,7 @@ Design: [Watersheds](architecture.md#watersheds), [Groundwork for 3.0](architect
 - [ ] Store profile items with visibility settings, starting as "only me"
 - [ ] Build download and delete, including telling connected apps about a deletion
 - [ ] Record each consent separately: privacy terms, optional cookies, newsletter
-- [ ] Bring across all seven languages
+- [ ] Bring the sign-up screens across in all seven languages
 - [ ] Test on phones, with a keyboard and with a screen reader, and set a page weight limit
 
 **Done when**
@@ -174,7 +177,9 @@ This stage covers what logins need. The rest comes in Phase 9.
 - [ ] Build the Permissions section. For each permission, the app says **why it needs it**. The connect screen in Phase 5 shows this to people
 - [ ] Build the Team section: owner, developer, designer and viewer
 - [ ] Build the Activity section: who changed what, and recent login errors
+- [ ] List everything 1.0's app manager does, and decide what to keep, before building. It keeps 1.0's look, with one page per app and short sections
 - [ ] Build simple Overview and Identity sections, including the app's name, icon, terms and privacy links
+- [ ] Build the Look and feel section: image uploads, with a live light and dark preview. Bearthen needs it for its login page
 - [ ] Add test and live modes. In test mode, only the app's team can log in. An owner can go live without approval once automatic checks on the app's login settings pass
 - [ ] Let GEA admins turn off a misused app
 - [ ] Add the optional Approved Buwana App review, with its green check mark
@@ -361,7 +366,7 @@ EarthCal is quite different from Bearthen. It runs on PHP and in the browser, ha
 
 **Public pages**
 
-- [ ] Build a home page at `buwana.org` that explains Buwana in plain words
+- [ ] Check that the landing page explains Buwana in plain words, and lists only apps people can use
 - [ ] Publish a guide for developers who want to add Buwana to their app
 - [ ] Add a status page and a way to get help
 - [ ] Update the README, and add a notice to the 1.0 repository
@@ -408,7 +413,7 @@ Design: [Guest sign-up](architecture.md#guest-sign-up), [IDauth](architecture.md
 
 **Goal:** every app uses 2.0.
 
-- [ ] Finish the app manager: Look and feel, People, and the setup guide
+- [ ] Finish the app manager: People, and the setup guide
 - [ ] Move AirBuddy. It finds users by `buwana_id`
 - [ ] Move HopeTurtles and Turtle Wrangler. RSA is fixed in the code, and the Android app needs a release
 - [ ] Move the Learning site, which runs on Moodle and has its own special case in 1.0's connect code
@@ -481,15 +486,16 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 | In 1.0 | In 2.0 |
 | --- | --- |
 | Accounts, passwords and app connections | Kept. Shared first, then moved at the end |
-| Look, logos and icons | Reused |
+| Look, logos and icons | Kept, and rebuilt in lighter code. A top priority. See [Phase 1](#phase-1-core-login) |
 | Wording and translations in seven languages | Reused and checked, page by page |
 | Permission names, such as `buwana:profile` | Kept, so apps change as little as possible |
 | [Light and dark mode rules](https://github.com/gea-ecobricks/Buwana/blob/main/docs/color-mode-policy.md) | Kept |
 | `authorize.php`, `token.php`, `userinfo.php` | Replaced by the library |
 | Sign-up and login pages | Rebuilt with the same steps |
 | App-connect page | Redesigned. See [Phase 5](#phase-5-connecting-apps) |
-| App manager | Rebuilt and redesigned |
+| App manager | Rebuilt with 1.0's look and a simpler layout. See [Phase 3](#phase-3-app-manager-first-stage) |
 | Writing new users straight into an app's database | Dropped. Each app creates its own record at a person's first login |
+| Landing page | Rebuilt from 1.0's, in Phase 1 |
 | Old page versions, such as `login-old.php` | Left behind |
 | Support chat in `cs_system/` | To decide. See [section 9](#9-decisions) |
 
@@ -516,6 +522,7 @@ These are made in the [1.0 repository](https://github.com/gea-ecobricks/Buwana).
 | --- | --- |
 | What launch means | Bearthen and EarthCal on 2.0, with at least three Bearthen users connected to EarthCal |
 | App order | Bearthen, EarthCal, then the others |
+| Look and feel | Buwana 1.0's, on every page. A top priority |
 | Connecting apps | Its own phase, with a redesigned screen and custom permission icons |
 | Permanent address in every token | `https://buwana.org`. Changing it later would mean updating every app |
 | App approval | Not needed to go live. An optional review by a GEA admin earns the Approved Buwana App check |

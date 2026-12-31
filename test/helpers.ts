@@ -29,6 +29,8 @@ const APPS: ClientMetadata[] = [
     post_logout_redirect_uris: ["http://localhost:4000/goodbye"],
     grant_types: ["authorization_code", "refresh_token"],
     id_token_signed_response_alg: "ML-DSA-65",
+    tos_uri: "https://app.example.org/terms",
+    look: { wordmark: "/assets/apps/server-app/wordmark.svg", slogan: "Made up for tests" },
     scope: ALL_SCOPES,
   },
   {

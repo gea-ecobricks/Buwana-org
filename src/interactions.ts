@@ -11,7 +11,7 @@ async function send(res: Response, status: number, view: string, data: PageData)
   res
     .status(status)
     .set(PAGE_HEADERS)
-    .send(await renderPage(view, data));
+    .send(await renderPage(view, data, { cookies: res.req.headers.cookie, app: res.locals.app }));
 }
 
 type Parts = {
@@ -85,6 +85,7 @@ export function interactionRoutes(parts: Parts): Router {
     }
     const app = await provider.Client.find(String(details.params.client_id));
     if (!app) throw new errors.InvalidClient("unknown app");
+    res.locals.app = app.metadata();
     return { details, app, appName: app.clientName ?? app.clientId };
   }
 
@@ -94,6 +95,8 @@ export function interactionRoutes(parts: Parts): Router {
       const hint = details.params.login_hint;
       await send(res, 200, "login", {
         title: `Log in to ${appName}`,
+        heading: "Welcome back!",
+        lead: `Log in to ${appName} with your Buwana account.`,
         uid: details.uid,
         email: typeof hint === "string" ? hint : "",
         failed: false,
@@ -105,14 +108,16 @@ export function interactionRoutes(parts: Parts): Router {
     if (!account) throw new errors.SessionNotFound("no account for this login");
     await send(res, 200, "consent", {
       title: `Connect to ${appName}`,
+      lead: `${appName} will be able to:`,
       uid: details.uid,
-      appName,
       account,
       permissions: describePermissions(String(details.params.scope)),
     });
   });
 
   router.post("/:uid/login", form, async (req, res) => {
+    // The login page's switch chooses between a password and an emailed code.
+    if (req.body?.way === "code") return sendCode("login")(req, res);
     const { details, app, appName } = await load(req, res, "login");
     const { email, password } = req.body ?? {};
     const startedAt = now();
@@ -126,6 +131,8 @@ export function interactionRoutes(parts: Parts): Router {
       logEvent("login_failed", { app: app.clientId });
       await send(res, 401, "login", {
         title: `Log in to ${appName}`,
+        heading: "Welcome back!",
+        lead: `Log in to ${appName} with your Buwana account.`,
         uid: details.uid,
         email: credential,
         failed: true,

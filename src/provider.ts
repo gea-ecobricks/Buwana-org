@@ -4,6 +4,7 @@ import { type Accounts, subjectOf } from "./accounts.ts";
 import { CLAIMS_BY_SCOPE, claimsOf } from "./claims.ts";
 import type { Config } from "./config.ts";
 import { logEvent } from "./log.ts";
+import { checkLook } from "./look.ts";
 import { createStore } from "./oidc-store.ts";
 import { PAGE_HEADERS, type PageData, renderPage } from "./pages.ts";
 
@@ -12,7 +13,8 @@ const DAY = 24 * 60 * MINUTE;
 
 async function sendPage(ctx: KoaContextWithOIDC, view: string, data: PageData) {
   ctx.set(PAGE_HEADERS);
-  ctx.body = await renderPage(view, data);
+  const app = ctx.oidc?.client?.metadata();
+  ctx.body = await renderPage(view, data, { cookies: ctx.get("cookie"), app });
 }
 
 export function createProvider(
@@ -23,6 +25,10 @@ export function createProvider(
   const provider = new Provider(config.issuer, {
     adapter: createStore(db),
     clients: config.apps,
+    extraClientMetadata: {
+      properties: ["look"],
+      validator: (_ctx, _name, look) => checkLook(look),
+    },
     jwks: config.jwks,
     cookies: { keys: config.cookieKeys },
 

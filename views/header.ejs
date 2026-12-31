@@ -1,14 +1,50 @@
 <!doctype html>
-<html lang="en">
+<html lang="en"<% if (theme) { %> data-theme="<%= theme %>"<% } %>>
+<%
+// The browser loads only the image for the theme in use. page.js changes these when it is switched.
+const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefers-color-scheme: dark)";
+%>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="<%= theme || "light dark" %>">
   <title><%= title %> · Buwana</title>
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="icon" href="/assets/buwana-icon.svg">
+  <script src="/assets/page.js" defer></script>
 </head>
 <body>
-  <main>
-    <img src="/assets/buwana-icon.svg" alt="Buwana" width="64" height="64">
-    <h1><%= title %></h1>
+  <div class="sky">
+    <header>
+      <button type="button" class="icon menu-button" popovertarget="menu" aria-label="Menu"></button>
+      <picture class="wordmark">
+        <source data-dark media="<%= dark %>" srcset="<%= app.look.wordmarkDark %>">
+        <img src="<%= app.look.wordmark %>" alt="<%= app.name %>">
+      </picture>
+      <button type="button" class="icon settings-button" popovertarget="settings" aria-label="Settings" hidden></button>
+    </header>
+    <nav id="menu" popover aria-label="Menu">
+      <button type="button" class="close" popovertarget="menu" aria-label="Close the menu">✕</button>
+      <h2><%= app.name %></h2>
+      <% if (app.look.slogan) { %><p><%= app.look.slogan %></p><% } %>
+      <ul>
+        <% if (app.about) { %><li class="about"><a href="<%= app.about %>" target="_blank" rel="noopener">About <%= app.name %></a></li><% } %>
+        <% if (app.terms) { %><li class="terms"><a href="<%= app.terms %>" target="_blank" rel="noopener"><%= app.name %> terms</a></li><% } %>
+        <% if (app.privacy) { %><li class="privacy"><a href="<%= app.privacy %>" target="_blank" rel="noopener"><%= app.name %> privacy</a></li><% } %>
+        <li class="buwana"><details>
+          <summary>About Buwana</summary>
+          <p>Buwana is a regenerative alternative to corporate login systems, created to serve our global community with privacy, security, and principle. It is an open, not-for-profit account system that gives secure access to our apps while respecting your data and ecological values.</p>
+        </details></li>
+      </ul>
+      <p class="by">Authentication by Buwana</p>
+    </nav>
+    <div id="settings" popover role="group" aria-label="Settings">
+      <button type="button" role="switch" class="theme-switch" aria-checked="<%= theme === "dark" %>"><span class="track"></span>Dark mode</button>
+    </div>
+    <main>
+      <picture class="banner">
+        <source data-dark media="<%= dark %>" srcset="<%= app.look.bannerDark %>">
+        <img src="<%= app.look.banner %>" alt="">
+      </picture>
+      <h1><%= locals.heading || title %></h1>
+      <% if (locals.lead) { %><p class="lead"><%= lead %></p><% } %>

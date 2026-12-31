@@ -276,7 +276,7 @@ One page per app, with short sections instead of long forms.
 | Permissions | Each permission in plain words, why the app needs it, and what people will see | First |
 | Team | Owner, developer, designer and viewer roles | First |
 | Activity | Who changed what, and recent login errors | First |
-| Look and feel | Image uploads, with a live light and dark preview | Second |
+| Look and feel | Image uploads, with a live light and dark preview | First |
 | People | User numbers, with personal details limited to what the app may see | Second |
 
 ### Rules to build in

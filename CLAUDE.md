@@ -36,6 +36,7 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 - `TEST_CODE` in `.env` is accepted in place of any emailed code. `readTestCode` in `src/config.ts` stops the server from starting with it unless the accounts API is local. Never weaken that check.
 - `src/oidc-store.ts`: oidc-provider's storage in `oidc_records_tb` (`db/schema.sql`). Token IDs are stored only as hashes.
 - `src/provider.ts`: oidc-provider's settings. `src/interactions.ts`: login and permission pages, from `views/`.
+- `views/`, `public/`, `src/look.ts`: 1.0's look, rebuilt. The theme comes from the `color_mode` cookie, which the app's `mode` parameter sets, so pages never flash. An app's own images go in its `look` setting and must be served by Buwana. Everything must work without `public/page.js`; the pages allow no inline scripts or styles.
 - Apps come from the JSON file in `APPS_FILE` until the app manager exists.
 - `dev/accounts-api.ts`: a stand-in for that API, with made-up people. With `TEST_ACCOUNTS_API_URL` set, `npm test` uses 1.0's real PHP code instead (see `README.md`).
 - `schema/` (not in Git, because this repository is public): the structure of 1.0's whole database.
@@ -78,6 +79,6 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 ## Conventions
 
 - Database tables use the `_tb` suffix, as in 1.0. Planned table names are listed in `docs/architecture.md`.
-- Pages reuse 1.0's look and its translations in seven languages, support light and dark modes, and are kept low-weight because carbon accounting is a design goal.
+- Keeping 1.0's look and feel is a top priority: compare new pages with 1.0's live ones. Pages reuse its translations in seven languages, support light and dark modes, and are kept low-weight because carbon accounting is a design goal.
 - New profile items default to "only me" visibility.
 - Code is GPL v3; documentation and other content are CC BY-SA 4.0. The project names and logos are covered by neither.

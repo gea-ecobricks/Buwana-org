@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for a new version for the test copy every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,43 @@
+[Unit]
+Description=Buwana 2.0, test copy with made-up accounts
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+User=buwana-test
+Group=buwana-test
+WorkingDirectory=/srv/buwana/test/current
+EnvironmentFile=/etc/buwana/test/env
+Environment=NODE_ENV=production
+ExecStart=/opt/node26/bin/node dev/server.ts
+Restart=always
+RestartSec=3
+MemoryMax=512M
+
+# The app can read its own code and settings, use the network, and nothing else.
+UMask=0077
+CapabilityBoundingSet=
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProcSubset=pid
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectProc=invisible
+ProtectSystem=strict
+InaccessiblePaths=-/etc/buwana/live -/srv/buwana/live
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+
+[Install]
+WantedBy=multi-user.target

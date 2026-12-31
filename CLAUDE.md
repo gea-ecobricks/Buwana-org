@@ -39,6 +39,8 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 - Apps come from the JSON file in `APPS_FILE` until the app manager exists.
 - `dev/accounts-api.ts`: a stand-in for that API, with made-up people. With `TEST_ACCOUNTS_API_URL` set, `npm test` uses 1.0's real PHP code instead (see `README.md`).
 - `schema/` (not in Git, because this repository is public): the structure of 1.0's whole database.
+- `deploy/`: the server's nginx, service and release files. See `deploy/README.md`. Merging changes there doesn't change the server until someone runs `deploy/set-up-server.sh`. Never put a secret in it.
+- `db/changes/`: changes for databases that already exist. Any change to `db/schema.sql` needs one too.
 - `src/log.ts`: security events. Never log names, emails, IDs, codes or tokens.
 
 ## Architecture

@@ -1,0 +1,46 @@
+#!/bin/bash
+# Creates or updates the tables of one copy. It never deletes a database.
+# Usage: buwana-database <live|test> <folder with the code>
+# Installed as /usr/local/sbin/buwana-database. buwana-release runs it.
+set -euo pipefail
+
+copy=${1:-}
+code=${2:-}
+case $copy in
+  live) database=buwana ;;
+  test) database=buwana_test ;;
+  *) echo "Usage: buwana-database <live|test> <folder with the code>" >&2; exit 2 ;;
+esac
+[[ -f $code/db/schema.sql ]] || { echo "No db/schema.sql in $code" >&2; exit 2; }
+
+# This account can change the tables of its own copy only. The app's account can't change tables.
+sql() { mysql --defaults-extra-file="/etc/buwana/$copy/schema.cnf" --batch --skip-column-names "$database"; }
+
+shopt -s nullglob
+changes=("$code"/db/changes/[0-9]*.sql)
+for file in "${changes[@]}"; do
+  [[ $(basename "$file") =~ ^[0-9]{3}-[a-z0-9-]+\.sql$ ]] || { echo "Bad name: $file" >&2; exit 1; }
+done
+
+known=$(echo "SHOW TABLES LIKE 'schema\\_changes\\_tb'" | sql)
+if [[ -z $known ]]; then
+  # A new database: the schema already includes every change.
+  [[ -z $(echo "SHOW TABLES" | sql) ]] || { echo "$database has tables, but no record of changes. Stopping" >&2; exit 1; }
+  sql < "$code/db/schema.sql"
+  {
+    echo "CREATE TABLE schema_changes_tb (name VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE = InnoDB;"
+    for file in "${changes[@]}"; do echo "INSERT INTO schema_changes_tb (name) VALUES ('$(basename "$file")');"; done
+  } | sql
+  echo "$database: tables created"
+  exit 0
+fi
+
+applied=$(echo "SELECT name FROM schema_changes_tb" | sql)
+for file in "${changes[@]}"; do
+  name=$(basename "$file")
+  grep -qxF "$name" <<< "$applied" && continue
+  echo "$database: applying $name"
+  sql < "$file"
+  echo "INSERT INTO schema_changes_tb (name) VALUES ('$name')" | sql
+done
+echo "$database: up to date"

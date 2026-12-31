@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run check:types
       - run: npm run check:style
+      - run: shellcheck deploy/set-up-server.sh deploy/bin/*
       - run: docker compose up --detach --wait
       - run: npm test
       - run: npm audit --audit-level=high

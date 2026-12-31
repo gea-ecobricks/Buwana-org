@@ -37,11 +37,11 @@ AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move
 | --- | --- |
 | Repository, README, licence, architecture | Done |
 | Code | Core login with made-up accounts, tests, automatic checks and the link to 1.0's accounts API. Not running on a server yet |
-| Server | Will be its own VPS. Not set up yet |
+| Server | Its own VPS, set up. The test copy runs on it, but can't be reached from outside until `buwana.org` points to it |
 | `buwana.org` | We own the domain. Nothing runs there yet |
 | Link to 1.0's accounts | A private accounts API is reviewed, deployed to 1.0 and checked live. No real account has been read through it yet. It is switched off until 2.0 has a server |
 
-**Next step:** set up the server and `buwana.org`, to continue Phase 0.
+**Next step:** point `buwana.org` at the server, to continue Phase 0. See [the server guide](../deploy/README.md).
 
 ## 3. How we work
 
@@ -86,7 +86,7 @@ flowchart LR
 
 **Server and address**
 
-- [ ] Set up the VPS with Ubuntu LTS, nginx, systemd, Node.js 26 and MySQL 8.4. Choose an Ubuntu version with OpenSSL 3.5 or later
+- [x] Set up the VPS with Ubuntu LTS, nginx, systemd, Node.js 26 and MySQL 8.4. It runs Ubuntu 26.04 with OpenSSL 3.5.5
 - [ ] Set up a test copy with its own database and made-up accounts, at its own address
 - [ ] Point `buwana.org` at the server, with HTTPS
 - [ ] Protect the domain account with two-step login, a registrar lock and automatic renewal

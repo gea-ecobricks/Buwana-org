@@ -4,10 +4,25 @@ import { errors } from "oidc-provider";
 import { type Account, type Accounts, isGoodPassword, subjectOf } from "./accounts.ts";
 import { networkOf } from "./address.ts";
 import type { Mailer } from "./email.ts";
-import { BROWSER_LIFE, CODE_LIFE, type EmailCodes, type Purpose } from "./email-codes.ts";
+import {
+  type Accepted,
+  BROWSER_LIFE,
+  CODE_LIFE,
+  type EmailCodes,
+  type Purpose,
+} from "./email-codes.ts";
 import { fill, type Texts, textsIn } from "./language.ts";
 import { logEvent } from "./log.ts";
 import { describePermissions, PAGE_HEADERS, type PageData, renderPage } from "./pages.ts";
+import {
+  isEcobrick,
+  readEmail,
+  readName,
+  SIGN_UP_LIFE,
+  type SignUp,
+  type SignUps,
+  splitName,
+} from "./sign-ups.ts";
 
 /** `here` is for pages that answer a form: the address that shows the same page, for the language menu. */
 async function send(res: Response, status: number, view: string, data: PageData, here?: string) {
@@ -36,6 +51,7 @@ type Parts = {
   provider: Provider;
   accounts: Accounts;
   codes: EmailCodes;
+  signUps: SignUps;
   mailer: Mailer;
   /** Returns the earliest login time that is accepted from now on. */
   endLogins: (subject: string, currentUid: string) => Promise<number>;
@@ -47,6 +63,9 @@ type Parts = {
 
 /** Remembers what the code page shows. An email doesn't belong in an address or in the database. */
 const CODE_PAGE_COOKIE = "code_page";
+
+/** The key to the answers of a sign-up. See sign-ups.ts. */
+const SIGN_UP_COOKIE = "sign_up";
 
 /** Shows that the last person to log in here did so before. See LIMITS in email-codes.ts. */
 const BROWSER_COOKIE = "known_browser";
@@ -62,10 +81,11 @@ function readCodePage(req: Request): { purpose: Purpose; email: string } | undef
   if (!cookie) return undefined;
   const saved = new URLSearchParams(cookie);
   const email = saved.get("email");
-  return email
-    ? { purpose: saved.get("purpose") === "reset" ? "reset" : "login", email }
-    : undefined;
+  return email ? { purpose: asPurpose(saved.get("purpose")), email } : undefined;
 }
+
+const asPurpose = (value: unknown): Purpose =>
+  value === "reset" || value === "sign_up" ? value : "login";
 
 const now = () => Math.floor(Date.now() / 1000);
 const textOf = (value: unknown) => (typeof value === "string" ? value : "");
@@ -88,21 +108,24 @@ function createTurns() {
 
 /** The pages people see in the middle of a login. The cookie for each login is checked by the library. */
 export function interactionRoutes(parts: Parts): Router {
-  const { provider, accounts, codes, mailer, endLogins, digitsOnly, secureCookies } = parts;
+  const { provider, accounts, codes, signUps, mailer, endLogins, digitsOnly, secureCookies } =
+    parts;
   const router = Router();
   const inTurn = createTurns();
   const form = express.urlencoded({ extended: false, limit: "10kb" });
 
-  const codePageCookie = (uid: string) => ({
+  const stepCookie = (uid: string) => ({
     httpOnly: true,
     path: `/interaction/${uid}`,
     sameSite: "lax" as const,
     secure: secureCookies,
   });
 
-  /** The email must not stay in the browser once the login is over. */
-  function forgetCodePage(res: Response, uid: string) {
-    res.clearCookie(CODE_PAGE_COOKIE, codePageCookie(uid));
+  /** The email must not stay in the browser once the login is over, nor the answers of a sign-up. */
+  async function forgetSteps(req: Request, res: Response, uid: string) {
+    res.clearCookie(CODE_PAGE_COOKIE, stepCookie(uid));
+    res.clearCookie(SIGN_UP_COOKIE, stepCookie(uid));
+    await signUps.remove(uid, readCookie(req, SIGN_UP_COOKIE));
   }
 
   async function load(req: Request, res: Response, expected?: "login" | "consent") {
@@ -179,7 +202,7 @@ export function interactionRoutes(parts: Parts): Router {
       { login: { accountId: subject, ts } },
       { mergeWithLastSubmission: false },
     );
-    forgetCodePage(res, String(req.params.uid));
+    await forgetSteps(req, res, String(req.params.uid));
     res.cookie(BROWSER_COOKIE, codes.recognise(subject), {
       httpOnly: true,
       path: "/interaction",
@@ -194,7 +217,7 @@ export function interactionRoutes(parts: Parts): Router {
     res.redirect(303, await acceptLogin(req, res, subject, ts));
   }
 
-  function sendCode(purpose: Purpose) {
+  function sendCode(purpose: "login" | "reset") {
     return async (req: Request, res: Response) => {
       const { details, app, appName } = await load(req, res, "login");
       const email = textOf(req.body?.email).trim().toLowerCase();
@@ -231,15 +254,20 @@ export function interactionRoutes(parts: Parts): Router {
           (error: Error) => logEvent("email_failed", { app: app.clientId, error: error.message }),
         );
       }
-      // Reloading the page that this leads to doesn't send another code.
-      res.cookie(CODE_PAGE_COOKIE, new URLSearchParams({ purpose, email }).toString(), {
-        ...codePageCookie(details.uid),
-        encode: String,
-        maxAge: CODE_LIFE * 1000,
-      });
-      res.redirect(303, `/interaction/${details.uid}/code`);
+      showCodePage(res, details.uid, purpose, email);
     };
   }
+
+  /** Reloading the page that this leads to doesn't send another code. */
+  function showCodePage(res: Response, uid: string, purpose: Purpose, email: string) {
+    res.cookie(CODE_PAGE_COOKIE, new URLSearchParams({ purpose, email }).toString(), {
+      ...stepCookie(uid),
+      encode: String,
+      maxAge: CODE_LIFE * 1000,
+    });
+    res.redirect(303, `/interaction/${uid}/code`);
+  }
+
   router.get("/:uid/code", async (req, res) => {
     const { details } = await load(req, res, "login");
     const page = readCodePage(req);
@@ -267,7 +295,7 @@ export function interactionRoutes(parts: Parts): Router {
       const page = {
         title: textsFor(res).checkEmail,
         uid: details.uid,
-        purpose: req.body?.purpose === "reset" ? "reset" : "login",
+        purpose: asPurpose(req.body?.purpose),
         email: textOf(req.body?.email),
         digitsOnly,
         failed: true,
@@ -279,9 +307,215 @@ export function interactionRoutes(parts: Parts): Router {
       await sendNewPassword(res, 200, details.uid);
       return;
     }
+    if (accepted.purpose === "sign_up") {
+      // If the form is sent twice, the second waits to see how the first ends.
+      await inTurn(details.uid, () => finishSignUp(req, res, accepted, startedAt));
+      return;
+    }
     logEvent("login_succeeded", { app: app.clientId });
     await finishLogin(req, res, accepted.subject, startedAt);
   });
+
+  // Sign-up, with 1.0's steps. Nothing reaches 1.0 until the email is confirmed.
+
+  const readSignUp = (req: Request, uid: string) =>
+    signUps.read(uid, readCookie(req, SIGN_UP_COOKIE));
+
+  async function saveSignUp(req: Request, res: Response, uid: string, signUp: SignUp) {
+    const key = await signUps.save(uid, readCookie(req, SIGN_UP_COOKIE), signUp);
+    res.cookie(SIGN_UP_COOKIE, key, { ...stepCookie(uid), maxAge: SIGN_UP_LIFE * 1000 });
+  }
+
+  function sendNamePage(
+    res: Response,
+    status: number,
+    step: { uid: string; appName: string; name: string; failed: boolean },
+  ) {
+    const texts = textsFor(res);
+    const page = {
+      title: fill(texts.signUpFor, { app: step.appName }),
+      heading: texts.createAccount,
+      lead: fill(texts.signUpLead, { app: step.appName }),
+      ...step,
+    };
+    return send(res, status, "sign-up-name", page, `/interaction/${step.uid}/sign-up`);
+  }
+
+  router.get("/:uid/sign-up", async (req, res) => {
+    const { details, appName } = await load(req, res, "login");
+    const name = (await readSignUp(req, details.uid))?.name ?? "";
+    await sendNamePage(res, 200, { uid: details.uid, appName, name, failed: false });
+  });
+
+  router.post("/:uid/sign-up", form, async (req, res) => {
+    const { details, appName } = await load(req, res, "login");
+    const { uid } = details;
+    const typed = textOf(req.body?.name);
+    const name = readName(typed);
+    if (!name) {
+      await sendNamePage(res, 400, { uid, appName, name: typed, failed: true });
+      return;
+    }
+    await saveSignUp(req, res, uid, { ...(await readSignUp(req, uid)), name });
+    res.redirect(303, `/interaction/${uid}/sign-up/details`);
+  });
+
+  function sendDetailsPage(
+    res: Response,
+    status: number,
+    step: { uid: string; appName: string; name: string; email: string; problems: string[] },
+  ) {
+    const texts = textsFor(res);
+    const page = {
+      title: fill(texts.signUpFor, { app: step.appName }),
+      heading: texts.registerByEmail,
+      lead: fill(texts.setYouUp, { name: splitName(step.name).firstName, app: step.appName }),
+      ...step,
+    };
+    return send(res, status, "sign-up-details", page, `/interaction/${step.uid}/sign-up/details`);
+  }
+
+  router.get("/:uid/sign-up/details", async (req, res) => {
+    const { details, appName } = await load(req, res, "login");
+    const { uid } = details;
+    const signUp = await readSignUp(req, uid);
+    if (!signUp) {
+      res.redirect(303, `/interaction/${uid}/sign-up`);
+      return;
+    }
+    const { name, email = "" } = signUp;
+    await sendDetailsPage(res, 200, { uid, appName, name, email, problems: [] });
+  });
+
+  router.post("/:uid/sign-up/details", form, async (req, res) => {
+    const { details, appName } = await load(req, res, "login");
+    const { uid } = details;
+    const signUp = await readSignUp(req, uid);
+    if (!signUp) {
+      res.redirect(303, `/interaction/${uid}/sign-up`);
+      return;
+    }
+    const { name } = signUp;
+    const typed = textOf(req.body?.email);
+    const email = readEmail(typed);
+    const password = textOf(req.body?.password);
+    const checks = {
+      email: email !== undefined,
+      password: isGoodPassword(password),
+      confirm: password === textOf(req.body?.confirm),
+      // People don't see the website field, but bots fill it in.
+      human: isEcobrick(textOf(req.body?.human)) && !req.body?.website,
+      terms: req.body?.terms === "yes",
+    };
+    const problems = Object.entries(checks).flatMap(([field, passed]) => (passed ? [] : [field]));
+    if (!email || problems.length) {
+      await sendDetailsPage(res, 400, { uid, appName, name, email: typed, problems });
+      return;
+    }
+    // Whether the email already has an account is only said in an email to it.
+    await saveSignUp(req, res, uid, { name, email, password });
+    res.redirect(303, `/interaction/${uid}/sign-up/email`);
+  });
+
+  router.get("/:uid/sign-up/email", async (req, res) => {
+    const { details } = await load(req, res, "login");
+    const { uid } = details;
+    const signUp = await readSignUp(req, uid);
+    if (!signUp?.email) {
+      res.redirect(303, `/interaction/${uid}/sign-up/details`);
+      return;
+    }
+    const texts = textsFor(res);
+    await send(res, 200, "sign-up-email", {
+      title: fill(texts.confirmYourEmail, { name: splitName(signUp.name).firstName }),
+      lead: texts.confirmEmailLead,
+      uid,
+      email: signUp.email,
+    });
+  });
+
+  router.post("/:uid/sign-up/email", form, async (req, res) => {
+    const { details, app, appName } = await load(req, res, "login");
+    const { uid } = details;
+    const email = (await readSignUp(req, uid))?.email;
+    if (!email) {
+      res.redirect(303, `/interaction/${uid}/sign-up/details`);
+      return;
+    }
+    // Someone who has an account gets a code that logs them in to it instead.
+    const account = await accounts.findByEmail(email);
+    const made = await codes.create({
+      uid,
+      purpose: account ? "login" : "sign_up",
+      email,
+      subject: account && subjectOf(account),
+      network: networkOf(req.ip),
+      browser: readCookie(req, BROWSER_COOKIE),
+    });
+    if ("limit" in made) {
+      logEvent("code_limit_reached", { app: app.clientId, limit: made.limit });
+      const texts = textsFor(res);
+      await send(res, 429, "message", {
+        title: texts.tooManyCodes,
+        message: texts.tooManySignUpCodes,
+        back: uid,
+      });
+      return;
+    }
+    const kind = account ? "has_account" : "sign_up";
+    mailer.sendCode(email, kind, made.code, appName, res.locals.language).then(
+      () => logEvent("code_sent", { app: app.clientId }),
+      (error: Error) => logEvent("email_failed", { app: app.clientId, error: error.message }),
+    );
+    showCodePage(res, uid, "sign_up", email);
+  });
+
+  async function finishSignUp(
+    req: Request,
+    res: Response,
+    accepted: Extract<Accepted, { purpose: "sign_up" }>,
+    startedAt: number,
+  ) {
+    const { details, app } = await load(req, res, "login");
+    const { uid } = details;
+    // The form was sent twice, and the first made the account.
+    if (details.result?.login) {
+      res.redirect(303, details.returnTo);
+      return;
+    }
+    const signUp = await readSignUp(req, uid);
+    // The email may have been changed after its code was sent. Then the new one needs a code too.
+    if (!signUp?.email || !signUp.password || !accepted.provesEmail(signUp.email)) {
+      res.redirect(303, `/interaction/${uid}/sign-up/email`);
+      return;
+    }
+    const { name, email, password } = signUp;
+    const texts = textsFor(res);
+    let account: Account | undefined;
+    try {
+      const { language } = res.locals;
+      account = await accounts.signUp({ ...splitName(name), email, password, language });
+      logEvent(account ? "signed_up" : "sign_up_email_in_use", { app: app.clientId });
+      // The account was made in the meantime, perhaps by a try whose reply was lost. The code
+      // proves that the email is theirs, just as it does for logging in.
+      account ??= await accounts.findByEmail(email);
+    } catch (error) {
+      logEvent("sign_up_failed", { app: app.clientId, error: (error as Error).message });
+      const page = { title: texts.checkEmail, uid, purpose: "sign_up", email, digitsOnly };
+      const here = `/interaction/${uid}/code`;
+      await send(res, 503, "code", { ...page, failed: false, retry: true }, here);
+      return;
+    }
+    if (!account) {
+      await send(res, 409, "message", {
+        title: texts.emailInUse,
+        message: texts.emailInUseText,
+        back: uid,
+      });
+      return;
+    }
+    await finishLogin(req, res, subjectOf(account), startedAt);
+  }
 
   function sendNewPassword(
     res: Response,
@@ -360,7 +594,7 @@ export function interactionRoutes(parts: Parts): Router {
     if (!account) throw new errors.SessionNotFound("no account for this reset");
     logEvent("password_reset", { app: app.clientId });
     if (returnTo === undefined) {
-      forgetCodePage(res, details.uid);
+      await forgetSteps(req, res, details.uid);
       await send(res, 400, "message", {
         title: texts.loginEnded,
         message: texts.loginEndedSaved,
@@ -408,7 +642,7 @@ export function interactionRoutes(parts: Parts): Router {
 
   router.post("/:uid/exit", async (req, res) => {
     const { details } = await load(req, res);
-    forgetCodePage(res, details.uid);
+    await forgetSteps(req, res, details.uid);
     await provider.interactionFinished(
       req,
       res,

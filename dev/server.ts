@@ -14,7 +14,8 @@ const email = readEmailApi(process.env);
 if (new URL(email.url).host === "localhost:3302") {
   const received: ReceivedEmail[] = [];
   await startEmailApi(email.key, 3302, (one) => {
-    received.unshift({ ...one, at: new Date() });
+    // Its page shows these to anyone, so it leaves out what someone sends to a real address.
+    if (one.to.endsWith("@example.org")) received.unshift({ ...one, at: new Date() });
     received.length = Math.min(received.length, 20);
     console.log(`\n--- Email to ${one.to}: ${one.subject}\n\n${one.text}---\n`);
   });

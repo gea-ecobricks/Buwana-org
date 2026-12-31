@@ -37,6 +37,16 @@ export type Accounts = {
   findByEmail(email: string): Promise<Account | undefined>;
   /** Returns nothing for an unknown person. */
   setPassword(subject: string, password: string): Promise<Account | undefined>;
+  /** Makes an account for a confirmed email. Returns nothing if the email is already in use. */
+  signUp(person: NewPerson): Promise<Account | undefined>;
+};
+
+export type NewPerson = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  language: string;
 };
 
 /** 1.0's password hashes ignore everything after 72 bytes. Its accounts API has the same rule. */
@@ -90,6 +100,7 @@ export function createAccounts(api: AccountsApi): Accounts {
     findBySubject: (subject) => askAbout(subject, { action: "find" }),
     logIn: (credential, password) => ask({ action: "log_in", credential, password }),
     findByEmail: (credential) => ask({ action: "find_by_email", credential }),
+    signUp: (person) => ask({ action: "sign_up", ...person }),
     setPassword: (subject, password) => askAbout(subject, { action: "set_password", password }),
   };
 }

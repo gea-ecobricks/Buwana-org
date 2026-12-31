@@ -99,7 +99,7 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
       <h2><%= texts.earthenTitle %></h2>
       <p><%= texts.aboutEarthen %></p>
     </div>
-    <main<% if (locals.landing) { %> class="landing"<% } %>>
+    <main<% if (locals.landing) { %> class="landing"<% } else if (locals.wide) { %> class="wide"<% } %>>
       <% if (locals.landing) { %><img class="landing-banner" src="/assets/art/landing-banner.webp" alt="" width="1000" height="413"><% } else { %><picture class="banner">
         <source data-dark media="<%= dark %>" srcset="<%= app.look.bannerDark %>">
         <img src="<%= app.look.banner %>" alt="">

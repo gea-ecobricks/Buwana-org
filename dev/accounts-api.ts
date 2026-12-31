@@ -57,31 +57,65 @@ const PEOPLE: Account[] = [
   { ...NOBODY_IN_PARTICULAR, buwanaId: 102, firstName: "Budi", email: "budi@example.org" },
 ];
 
-/** Forgotten when the stand-in stops. */
+/** 1.0 replies with a language's English name. */
+const LANGUAGES: Record<string, string> = {
+  id: "Indonesian",
+  es: "Spanish",
+  fr: "French",
+  en: "English",
+  ar: "Arabic",
+  zh: "Chinese",
+  de: "German",
+};
+
+/** Forgotten when the stand-in stops, like the people who sign up. */
 type Passwords = Map<number, string>;
 
 function answer(
   question: Record<string, unknown>,
+  people: Account[],
   passwords: Passwords,
 ): Account | null | undefined {
   if (question.action === "find") {
-    return PEOPLE.find((person) => subjectOf(person) === question.subject) ?? null;
+    return people.find((person) => subjectOf(person) === question.subject) ?? null;
   }
   if (question.action === "log_in") {
-    const person = PEOPLE.find(({ email }) => email === question.credential);
+    const person = people.find(({ email }) => email === question.credential);
     const password = (person && passwords.get(person.buwanaId)) ?? TEST_PASSWORD;
     return (question.password === password && person) || null;
   }
   if (question.action === "find_by_email") {
     const email = String(question.credential).toLowerCase();
-    return PEOPLE.find((person) => person.email === email) ?? null;
+    return people.find((person) => person.email === email) ?? null;
   }
   if (question.action === "set_password") {
     const password = String(question.password);
     if (!isGoodPassword(password)) return undefined;
-    const person = PEOPLE.find((one) => subjectOf(one) === question.subject);
+    const person = people.find((one) => subjectOf(one) === question.subject);
     if (person) passwords.set(person.buwanaId, password);
     return person ?? null;
+  }
+  if (question.action === "sign_up") {
+    const { firstName, lastName, language } = question;
+    const email = String(question.email).toLowerCase();
+    const password = String(question.password);
+    if (!firstName || !question.email || !isGoodPassword(password)) return undefined;
+    if (people.some((person) => person.email === email)) return null;
+    const buwanaId = Math.max(...people.map((person) => person.buwanaId)) + 1;
+    const person: Account = {
+      ...NOBODY_IN_PARTICULAR,
+      buwanaId,
+      openId: `buwana_${buwanaId}`,
+      email,
+      firstName: String(firstName),
+      lastName: String(lastName) || null,
+      role: "ecobricker",
+      createdAt: new Date().toISOString().slice(0, 19).replace("T", " "),
+      language: LANGUAGES[String(language)] ?? "English",
+    };
+    people.push(person);
+    passwords.set(buwanaId, password);
+    return person;
   }
   return undefined;
 }
@@ -95,11 +129,12 @@ export async function startAccountsApi(
   port: number,
 ): Promise<{ server: Server; url: string }> {
   const passwords: Passwords = new Map();
+  const people = [...PEOPLE];
   const server = createServer(async (req, res) => {
     const reply = (status: number, body: object) =>
       res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
     if (req.headers["x-buwana-key"] !== key) return reply(401, { error: "not_allowed" });
-    const account = answer((await json(req)) as Record<string, unknown>, passwords);
+    const account = answer((await json(req)) as Record<string, unknown>, people, passwords);
     if (account === undefined) return reply(400, { error: "invalid_request" });
     reply(200, { account });
   });

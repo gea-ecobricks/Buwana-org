@@ -30,4 +30,4 @@
     <button type="submit" class="go"><span class="for-password"><%= texts.logIn %></span><span class="for-code">📨 <%= texts.sendCode %></span></button>
   </div>
 </form>
-<%- include("footer", { exit: uid }) %>
+<%- include("footer", { exit: uid, other: { question: texts.noAccountYet, label: fill(texts.signUpFor, { app: app.name }), href: `/interaction/${uid}/sign-up` } }) %>

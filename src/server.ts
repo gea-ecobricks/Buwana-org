@@ -6,6 +6,7 @@ import { createMailer } from "./email.ts";
 import { deleteOldCodes } from "./email-codes.ts";
 import { logEvent } from "./log.ts";
 import { deleteExpired } from "./oidc-store.ts";
+import { deleteOldSignUps } from "./sign-ups.ts";
 
 const config = readConfig(process.env);
 const db = createPool(config.ownDb);
@@ -22,7 +23,7 @@ createApp(config, createAccounts(config.accountsApi), createMailer(config.emailA
 
 const HOUR = 60 * 60 * 1000;
 setInterval(() => {
-  Promise.all([deleteExpired(db), deleteOldCodes(db)]).catch((error: Error) =>
+  Promise.all([deleteExpired(db), deleteOldCodes(db), deleteOldSignUps(db)]).catch((error: Error) =>
     logEvent("cleanup_failed", { error: error.message }),
   );
 }, HOUR).unref();

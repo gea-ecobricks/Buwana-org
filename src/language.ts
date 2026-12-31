@@ -96,6 +96,12 @@ export function fillLink(text: string, address: string, label: string): string {
   return fill(escapeHtml(text), { link });
 }
 
+/** Gives safe HTML with a button in place of a hole, which opens a pop-up on the same page. */
+export function fillPopup(text: string, hole: string, popup: string, label: string): string {
+  const button = `<button type="button" class="link" popovertarget="${popup}">${escapeHtml(label)}</button>`;
+  return fill(escapeHtml(text), { [hole]: button });
+}
+
 /** Links to the same page in every language. `here` is a path on this server, with its query. */
 export function languageLinks(here: string) {
   const [path = "/", query = ""] = here.split(/\?(.*)/s);

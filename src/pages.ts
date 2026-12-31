@@ -9,6 +9,7 @@ import {
   fillBold,
   fillHtml,
   fillLink,
+  fillPopup,
   LANGUAGES,
   type Language,
   languageLinks,
@@ -64,6 +65,7 @@ export function renderPage(view: string, data: PageData, visit: Visit): Promise<
     fill,
     fillBold,
     fillLink,
+    fillPopup,
   };
   return ejs.renderFile(join(VIEWS, `${view}.ejs`), page, {
     cache: process.env.NODE_ENV === "production",

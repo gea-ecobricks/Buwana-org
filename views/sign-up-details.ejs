@@ -1,0 +1,49 @@
+<%- include("header", { wide: true }) %>
+<%
+const wrong = (field) => problems.includes(field);
+const describe = (field) => wrong(field) ? ` aria-invalid="true" aria-describedby="${field}-failed ${field}-help"` : ` aria-describedby="${field}-help"`;
+const [beforeTerms, afterTerms] = texts.agreeToTerms.split("{terms}");
+const termsName = fill(texts.termsOfUse, { app: app.name });
+%>
+<%# Page.js shows one step after another, as on 1.0. After a mistake, everything is shown. %>
+<form method="post" action="/interaction/<%= uid %>/sign-up/details"<% if (!problems.length) { %> class="unfolds"<% } %>>
+  <div class="fields">
+    <div class="field float step">
+      <input id="email" name="email" type="email" autocomplete="username" maxlength="100" placeholder=" " required value="<%= email %>"<%- describe("email") %>>
+      <label for="email"><%= texts.emailPlease %></label>
+      <% if (wrong("email")) { %><p id="email-failed" class="error shake" role="alert">👉 <%= texts.emailFailed %></p><% } %>
+      <p id="email-help" class="caption"><%= texts.emailCaption %></p>
+    </div>
+    <div class="field float step">
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder=" " required<%- describe("password") %>>
+      <label for="password"><%= texts.setPassword %></label>
+      <button type="button" class="in-field show-password" aria-label="<%= texts.showPassword %>" aria-pressed="false" hidden>🙈</button>
+      <p id="password-help" class="caption<% if (wrong("password")) { %> error<% } %>"><%= texts.passwordAdvice %></p>
+    </div>
+    <div class="field float step">
+      <input id="confirm" name="confirm" type="password" autocomplete="new-password" placeholder=" " required data-differs="<%= texts.passwordsDiffer %>"<% if (wrong("confirm")) { %> aria-invalid="true" aria-describedby="confirm-failed"<% } %>>
+      <label for="confirm"><%= texts.confirmPassword %></label>
+      <% if (wrong("confirm")) { %><p id="confirm-failed" class="error shake" role="alert"><%= texts.passwordsDiffer %></p><% } %>
+    </div>
+    <div class="field float step">
+      <input id="human" name="human" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder=" " required<%- describe("human") %>>
+      <label for="human"><%= texts.typeEcobrick %></label>
+      <% if (wrong("human")) { %><p id="human-failed" class="error shake" role="alert">👉 <%= texts.humanFailed %></p><% } %>
+      <p id="human-help" class="caption"><%= texts.humanCaption %><br><%- fillPopup(texts.funFact, "ecobrick", "about-ecobrick", texts.ecobrick) %></p>
+    </div>
+    <div class="field step agree">
+      <input id="agreed" name="terms" type="checkbox" value="yes" required aria-labelledby="agree-text"<% if (wrong("terms")) { %> aria-invalid="true" aria-describedby="terms-failed"<% } %>>
+      <span id="agree-text"><label for="agreed"><%= beforeTerms %></label><% if (app.termsText) { %><button type="button" class="link" popovertarget="terms"><%= termsName %></button><% } else if (app.terms) { %><a href="<%= app.terms %>" target="_blank" rel="noopener"><%= termsName %></a><% } else { %><%= termsName %><% } %><label for="agreed"><%= afterTerms %></label></span>
+      <% if (wrong("terms")) { %><p id="terms-failed" class="error shake" role="alert">👉 <%= texts.termsFailed %></p><% } %>
+    </div>
+    <%# A trap for bots. %>
+    <p class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></p>
+  </div>
+  <button type="submit" class="go next step"><%= texts.register %></button>
+</form>
+<div popover class="about-app" id="about-ecobrick" role="dialog" aria-labelledby="ecobrick-title">
+  <button type="button" class="close" popovertarget="about-ecobrick" aria-label="<%= texts.close %>"></button>
+  <h2 id="ecobrick-title"><%= texts.ecobrick %></h2>
+  <p><%= texts.aboutEcobrick %></p>
+</div>
+<%- include("footer", { exit: uid, other: { question: texts.alreadyHaveAccount, label: fill(texts.logInTo, { app: app.name }), href: `/interaction/${uid}` } }) %>

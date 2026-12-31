@@ -1,5 +1,8 @@
-<%- include("header") %>
-<p><%- fillBold(texts.codeSent, { email }) %></p>
+<%- include("header", { wide: purpose === "sign_up" }) %>
+<p><%- fillBold(purpose === "sign_up" ? texts.signUpCodeSent : texts.codeSent, { email }) %></p>
+<% if (locals.retry) { %>
+<p class="error" role="alert"><%= texts.signUpNotSaved %></p>
+<% } %>
 <form method="post" action="/interaction/<%= uid %>/check-code">
   <input type="hidden" name="email" value="<%= email %>">
   <input type="hidden" name="purpose" value="<%= purpose %>">
@@ -12,13 +15,17 @@
       <% } %>
     </div>
   </div>
-  <button type="submit" class="go"><%= texts.continue %></button>
+  <button type="submit" class="go<% if (purpose === "sign_up") { %> next<% } %>"><%= texts.continue %></button>
 </form>
-<form method="post" action="/interaction/<%= uid %>/<%= purpose === "reset" ? "reset" : "code" %>">
+<form method="post" action="/interaction/<%= uid %>/<%= { login: "code", reset: "reset", sign_up: "sign-up/email" }[purpose] %>">
   <input type="hidden" name="email" value="<%= email %>">
   <button type="submit" class="link alone"><%= texts.sendNewCode %></button>
 </form>
+<% if (purpose === "sign_up") { %>
+<p><a class="other" href="/interaction/<%= uid %>/sign-up/details"><%= texts.changeEmail %></a></p>
+<% } else { %>
 <form method="get" action="/interaction/<%= uid %>">
   <button type="submit" class="link alone"><%= texts.backToLogin %></button>
 </form>
+<% } %>
 <%- include("footer") %>

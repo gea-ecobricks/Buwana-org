@@ -31,12 +31,17 @@ export type Limit = keyof typeof LIMITS;
 /** How long a browser is recognised after a login. */
 export const BROWSER_LIFE = 365 * DAY;
 
-export type Purpose = "login" | "reset";
+export type Purpose = "login" | "reset" | "sign_up";
+
+export type Accepted =
+  | { purpose: "login" | "reset"; subject: string }
+  /** Nobody has an account yet, so the code only proves who reads this email. */
+  | { purpose: "sign_up"; provesEmail: (email: string) => boolean };
 
 export type EmailCodes = {
   /**
    * Makes a code for one login in progress, or says which limit was reached. Pass no subject for an
-   * email without an account, so that the limits don't show who has one.
+   * email without an account, so that the limits don't show who has one. A sign-up never has one.
    */
   create(request: {
     uid: string;
@@ -54,7 +59,7 @@ export type EmailCodes = {
    * Accepts the newest code. Returns nothing if it is wrong, old, ended or tried too often. The same
    * code is accepted again in the same login, because pages are reloaded and buttons double-clicked.
    */
-  check(uid: string, typed: string): Promise<{ purpose: Purpose; subject: string } | undefined>;
+  check(uid: string, typed: string): Promise<Accepted | undefined>;
   /** Who may choose a new password in this login: someone whose reset code was just accepted. */
   findReset(uid: string): Promise<string | undefined>;
   /** Ends every code and reset in progress for a person, except those of one login if given. */
@@ -118,7 +123,8 @@ export function createEmailCodes(db: Pool, secret: string, testCode?: string): E
               SUM(same_address) AS address, SUM(same_address AND recent) AS address_hour,
               SUM(sent) AS everyone, SUM(sent AND recent) AS everyone_hour
          FROM (SELECT email_hash = ? AS same_email, COALESCE(address_hash = ?, 0) AS same_address,
-                      created_at > ? AS recent, subject IS NOT NULL AS sent
+                      created_at > ? AS recent, 
+                      (subject IS NOT NULL OR purpose = 'sign_up') AS sent
                  FROM email_codes_tb
                 WHERE created_at > ? AND browser_hash IS NULL AND code_id <> ?) AS codes`,
       [emailHash, addressHash, time - HOUR, time - DAY, codeId],
@@ -183,7 +189,8 @@ export function createEmailCodes(db: Pool, secret: string, testCode?: string): E
             AND expires_at > ?`,
         [row.code_id, MAX_TRIES, now()],
       );
-      if (attempt.affectedRows === 0 || !row.subject) return undefined;
+      if (attempt.affectedRows === 0) return undefined;
+      if (!row.subject && row.purpose !== "sign_up") return undefined;
 
       const code = typed.replace(/\s/g, "").toUpperCase();
       const right = hash("code", `${uid}:${code}`) === row.code_hash;
@@ -203,7 +210,9 @@ export function createEmailCodes(db: Pool, secret: string, testCode?: string): E
         );
         if (open.length === 0) return undefined;
       }
-      return { purpose: row.purpose, subject: row.subject };
+      return row.purpose === "sign_up"
+        ? { purpose: "sign_up", provesEmail: (email) => hash("email", email) === row.email_hash }
+        : { purpose: row.purpose, subject: row.subject };
     },
 
     async findReset(uid) {

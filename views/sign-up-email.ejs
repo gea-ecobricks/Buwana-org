@@ -1,0 +1,7 @@
+<%- include("header", { wide: true }) %>
+<p class="address"><bdi><%= email %></bdi></p>
+<form method="post" action="/interaction/<%= uid %>/sign-up/email">
+  <button type="submit" class="go next">📨 <%= texts.sendCode %></button>
+</form>
+<p><a class="other" href="/interaction/<%= uid %>/sign-up/details"><%= texts.changeEmail %></a></p>
+<%- include("footer", { exit: uid }) %>

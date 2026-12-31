@@ -7,7 +7,7 @@ This repository is the home of **Buwana 2.0**, a complete rebuild of the origina
 
 ## Why we built our own login
 
-The GEA has been building tools for the plastic transition movement since 2016, when the first version of [GoBrik](https://gobrik.com) helped twenty trainers in Yogyakarta, Indonesia, log their ecobricks. GoBrik has since grown into a platform for ecobrickers around the world.
+The Global Ecobrick Alliance has been building tools for the plastic transition movement since 2016, when the first version of [GoBrik](https://gobrik.com) helped twenty trainers in Yogyakarta, Indonesia, log their ecobricks. GoBrik has since grown into a platform for ecobrickers around the world.
 
 As it grew, we had to answer an ordinary question: how do people log in? The easy answer was a corporate login service. We used them with great reluctance. They are quick to add and familiar to everyone, but they put a for-profit company between our community and its own tools. That company sets the terms, can change them at any time, and learns who uses which app.  Booo.
 

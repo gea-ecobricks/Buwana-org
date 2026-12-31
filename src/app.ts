@@ -6,7 +6,8 @@ import type { Config } from "./config.ts";
 import type { Mailer } from "./email.ts";
 import { createEmailCodes } from "./email-codes.ts";
 import { interactionRoutes } from "./interactions.ts";
-import { LISTED_APPS } from "./landing.ts";
+import { listApps } from "./landing.ts";
+import { chooseLanguage, textsIn } from "./language.ts";
 import { logEvent } from "./log.ts";
 import { keepAppTheme } from "./look.ts";
 import { endLogins } from "./oidc-store.ts";
@@ -26,18 +27,24 @@ export function createApp(
   app.disable("x-powered-by");
   app.use("/assets", express.static(join(import.meta.dirname, "../public"), { maxAge: "1h" }));
 
-  app.get("/", async (req, res) => {
-    const heading =
-      "Buwana is an open-source login system for regenerative web applications, developed by the Global Ecobrick Alliance.";
-    const page = {
-      title: "Login for regenerative apps",
-      heading,
-      description: heading,
-      listed: LISTED_APPS,
-    };
-    res.set(PAGE_HEADERS).send(await renderPage("landing", page, { cookies: req.headers.cookie }));
-  });
   const secureCookies = config.issuer.startsWith("https:");
+  app.use((req, res, next) => {
+    res.locals.language = chooseLanguage(req, res, secureCookies);
+    next();
+  });
+
+  app.get("/", async (req, res) => {
+    const { language } = res.locals;
+    const texts = textsIn(language);
+    const page = {
+      title: texts.landingTitle,
+      heading: texts.landingHeading,
+      description: texts.landingHeading,
+      listed: listApps(language, texts),
+    };
+    const visit = { cookies: req.headers.cookie, language, here: req.originalUrl };
+    res.set(PAGE_HEADERS).send(await renderPage("landing", page, visit));
+  });
   app.get("/auth", (req, res, next) => {
     keepAppTheme(req, res, secureCookies);
     next();
@@ -59,6 +66,8 @@ export function createApp(
   app.use(async (error: Error, req: Request, res: Response, next: NextFunction) => {
     logEvent("server_error", { error: error.message });
     if (res.headersSent) return next(error);
+    const { language = "en" } = res.locals;
+    const texts = textsIn(language);
     res
       .status(500)
       .set(PAGE_HEADERS)
@@ -66,10 +75,14 @@ export function createApp(
         await renderPage(
           "message",
           {
-            title: "Something went wrong",
-            message: "Buwana can't log you in right now. Please try again in a few minutes.",
+            title: texts.somethingWrong,
+            message: texts.cannotLogIn,
           },
-          { cookies: req.headers.cookie },
+          {
+            cookies: req.headers.cookie,
+            language,
+            here: req.method === "GET" ? req.originalUrl : undefined,
+          },
         ),
       );
   });

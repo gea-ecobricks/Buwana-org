@@ -1,0 +1,137 @@
+{
+  "menu": "Menü",
+  "close": "Schließen",
+  "settings": "Einstellungen",
+  "switchLanguage": "Sprache wechseln",
+  "darkMode": "Dunkler Modus",
+  "about": "Über",
+  "aboutApp": "Über {app}",
+  "appTerms": "Nutzungsbedingungen von {app}",
+  "appPrivacy": "Datenschutz bei {app}",
+  "aboutBuwana": "Buwana ist eine regenerative Alternative zu kommerziellen Login-Systemen, entwickelt, um unserer globalen Gemeinschaft mit Datenschutz, Sicherheit und Prinzipien zu dienen. Es ist ein offenes, gemeinnütziges Kontosystem, das sicheren Zugang zu unseren Apps gibt und dabei deine Daten und ökologische Werte respektiert.",
+  "authenticationBy": "Authentifizierung durch Buwana",
+
+  "vision": "Wir sehen eine Transformation in unseren Haushalten, Gemeinschaften und Unternehmen hin zu einer immer grüneren Harmonie mit den Kreisläufen der Erde.",
+  "visionImage": "Ein Fluss zwischen einer grauen Stadt und einem grünen Dorf",
+  "regen": "Wir verfolgen und veröffentlichen unsere netto-grüne ökologische Wirkung. Siehe unseren {link}.",
+  "regenLink": "Regenerationsbericht",
+  "noBigTech": "Wir verwenden keine Big-Tech-Plattformen, Datenbanken oder Webdienste. Buwana ist ein Open-Source-Projekt der {link}. Den Quellcode findest du auf GitHub:",
+  "noBigTechLink": "Global Ecobrick Alliance",
+  "copyright": "Die Logos und Embleme von Buwana, GEA, Earthen, AES und GoBrik sind urheberrechtlich geschützt, 2010-2026, durch die Global Ecobrick Alliance.",
+
+  "logIn": "Anmelden",
+  "signUp": "Registrieren",
+  "logInTo": "Bei {app} anmelden",
+  "signUpFor": "Bei {app} registrieren",
+  "welcomeBack": "Willkommen zurück!",
+  "loginLead": "Melde dich mit deinem Buwana-Konto bei {app} an.",
+  "email": "E-Mail",
+  "yourEmail": "Deine E-Mail...",
+  "password": "Passwort",
+  "yourPassword": "Dein Passwort...",
+  "showPassword": "Passwort anzeigen",
+  "loginFailed": "Das hat nicht geklappt. Prüfe deine E-Mail und dein Passwort. Nach 5 falschen Versuchen musst du 10 Minuten warten.",
+  "forgotPassword": "Passwort vergessen?",
+  "resetIt": "Zurücksetzen.",
+  "howToLogIn": "Art der Anmeldung",
+  "usePassword": "Mein Passwort verwenden",
+  "useCode": "Code per E-Mail erhalten",
+  "codeWillBeSent": "Wir schicken dir einen Anmeldecode per E-Mail.",
+  "goBackTo": "Zurück zu {app}",
+  "backToLogin": "Zurück zur Anmeldung",
+
+  "logInWithCode": "Mit einem Code anmelden",
+  "resetPassword": "Setze dein Passwort zurück",
+  "enterEmail": "Gib deine E-Mail ein, und wir schicken dir einen 5-stelligen Code.",
+  "sendCode": "Code senden",
+  "checkEmail": "Prüfe deine E-Mails",
+  "codeSent": "Wenn {email} ein Buwana-Konto hat, haben wir einen 5-stelligen Code dorthin geschickt. Er gilt 10 Minuten.",
+  "code": "Code",
+  "codeFailed": "Dieser Code hat nicht funktioniert. Prüfe ihn oder fordere einen neuen an. Jeder Code erlaubt 5 Versuche.",
+  "continue": "Weiter",
+  "sendNewCode": "Neuen Code senden",
+  "tooManyCodes": "Zu viele Codes",
+  "tooManyCodesText": "An diese E-Mail wurden zu viele Codes geschickt. Bitte versuche es später noch einmal.",
+
+  "chooseNewPassword": "Wähle ein neues Passwort",
+  "passwordRule": "Verwende mindestens 8 und höchstens 72 Zeichen. Das ändert dein Passwort für alle Buwana-Apps.",
+  "passwordNotSaved": "Etwas ist schiefgegangen, bevor wir fertig waren. Bitte gib dein neues Passwort noch einmal ein.",
+  "newPassword": "Neues Passwort",
+  "yourNewPassword": "Dein neues Passwort...",
+  "saveAndLogIn": "Speichern und anmelden",
+  "alreadyChanged": "Dein Passwort wurde bereits geändert",
+  "alreadyChangedText": "Wir haben das neue Passwort gespeichert, das du zuerst gesendet hast, aber nicht das danach. Melde dich mit dem ersten an oder setze dein Passwort noch einmal zurück.",
+
+  "connectTo": "Mit {app} verbinden",
+  "willBeAbleTo": "{app} kann dann:",
+  "loggedInAs": "Du bist angemeldet als {name} ({email}).",
+  "connect": "Verbinden",
+  "noThanks": "Nein danke",
+  "permissions": {
+    "openid": "Dich erkennen, mit deiner Buwana-ID, deiner hellen oder dunklen Einstellung, deiner IDauth-Stufe und deiner Kontoart",
+    "buwana:basic": "Deinen Vornamen, deine E-Mail und dein Earthling-Emoji sehen",
+    "buwana:profile": "Dein erweitertes Profil sehen: Nachname, Geburtsdatum, Sprache, Land, Zeitzone, Bild, Community-Nummer, Rollen, Brikcoin-Guthaben und verbundene Apps",
+    "buwana:community": "Deine Community sehen",
+    "buwana:bioregion": "Dein Wassereinzugsgebiet und deinen ungefähren Ort sehen",
+    "buwana:profile.read": "Dein Buwana-Profil lesen, während du die App benutzt",
+    "buwana:profile.write": "Dein Buwana-Profil ändern",
+    "offline_access": "Dich angemeldet halten, wenn du nicht da bist"
+  },
+
+  "logOutOfBuwana": "Von Buwana abmelden?",
+  "logOut": "Abmelden",
+  "stayLoggedIn": "Angemeldet bleiben",
+  "loggedOut": "Du bist abgemeldet",
+  "loggedOutText": "Du kannst diese Seite schließen.",
+  "loginEnded": "Diese Anmeldung ist beendet",
+  "loginEndedText": "Bitte geh zurück zur App und beginne von vorn.",
+  "loginEndedSaved": "Dein neues Passwort ist gespeichert. Bitte geh zurück zur App und melde dich damit an.",
+  "somethingWrong": "Etwas ist schiefgegangen",
+  "somethingWrongText": "Bitte geh zurück zur App und versuche es noch einmal.",
+  "cannotLogIn": "Buwana kann dich gerade nicht anmelden. Bitte versuche es in ein paar Minuten noch einmal.",
+
+  "landingTitle": "Anmeldung für regenerative Apps",
+  "landingHeading": "Buwana ist ein Open-Source-Anmeldesystem für regenerative Webanwendungen, entwickelt von der Global Ecobrick Alliance.",
+  "landingIntro": "Buwana bietet Apps eine Alternative zu Firmen-Logins, für ein Ökosystem resonanter, grüner Unternehmen für die Erde. Es ist im Juni 2025 gestartet. Diese Apps nutzen es bisher...",
+  "onGitHub": "Der Code und die Dokumentation von Buwana sind auf GitHub.",
+  "viewRepository": "Repository ansehen",
+  "apps": {
+    "AirBuddy": {
+      "slogan": "Kenne deine Luft",
+      "about": "Das Zuhause für airBuddy-Geräte, Daten und Dashboards: dein Portal, um die Luft bei dir zu Hause zu verfolgen und zu verbessern."
+    },
+    "Bearthen": {
+      "slogan": "Lesen auf die Earthen-Art.",
+      "about": "Lies Bücher auf die Earthen-Art."
+    },
+    "Buwana": {
+      "slogan": "Einfache, großartige und grüne Authentifizierung für deine regenerative App.",
+      "about": "Erstelle mit dem Buwana App Manager ein großartiges Registrierungs- und Anmeldesystem für deine regenerative App. Richte die Registrierung ein, passe die Grafiken an und verwalte deine Nutzer."
+    },
+    "EarthCal": {
+      "slogan": "Bring deine Momente in Einklang mit den Kreisläufen der Erde",
+      "about": "EarthCal ist ein kreisförmiger Kalender, der sich mit den Kreisläufen der Erde verbindet. Verwalte mit unserer App deine Termine im Einklang mit den Zyklen des Mondes, der Planeten und der Erde."
+    },
+    "GoBrik": {
+      "slogan": "Verfolge dein Plastik und baue mit Sinn.",
+      "about": "GoBrik ist eine ökologische Plattform, mit der du dein Plastik erfassen, deine Plastikwende verfolgen und mit Ecobricks bauen kannst."
+    },
+    "HopeTurtles": {
+      "slogan": "Menschen mit Menschen verbinden, eine Schildkröte nach der anderen.",
+      "about": "HopeTurtles ist eine regenerative Initiative für humanitäre Technologie auf der letzten Meile. Sie hilft gemeinsamem Handeln, Menschen in Not über Meere und Grenzen hinweg zu erreichen, mit Open-Source-Hardware und Earthen-Gestaltungsprinzipien."
+    },
+    "Learning": {
+      "slogan": "Eine Plattform für regeneratives Lernen.",
+      "about": "Die regenerative Kursplattform der Global Ecobrick Alliance. Unser weltweites Trainernetzwerk veröffentlicht, teilt und verwaltet damit Lernerfahrungen."
+    },
+    "Wrangler": {
+      "slogan": "Hoffnung, von Mensch zu Mensch gebracht.",
+      "about": "Verwalte deine Hope Turtles und ihre Gruppen. Melde dich in der Android-App an."
+    }
+  },
+
+  "loginEmailSubject": "Dein Buwana-Anmeldecode",
+  "loginEmail": "Hallo,\n\ndein Code, um dich mit Buwana bei {app} anzumelden, lautet:\n\n{code}\n\nEr funktioniert einmal, 10 Minuten lang, auf der Seite, auf der du ihn angefordert hast.\n\nGib diesen Code niemals weiter. Wenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\nDas Buwana-Team\n",
+  "resetEmailSubject": "Setze dein Buwana-Passwort zurück",
+  "resetEmail": "Hallo,\n\ndein Code, um dein Buwana-Passwort zurückzusetzen, lautet:\n\n{code}\n\nEr funktioniert einmal, 10 Minuten lang, auf der Seite, auf der du ihn angefordert hast.\n\nGib diesen Code niemals weiter. Wenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\nDas Buwana-Team\n"
+}

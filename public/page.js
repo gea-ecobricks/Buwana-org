@@ -20,6 +20,7 @@ themeSwitch.addEventListener("click", () => {
 });
 systemDark.addEventListener("change", showTheme);
 showTheme();
+themeSwitch.hidden = false;
 document.querySelector(".settings-button").hidden = false;
 
 for (const button of document.querySelectorAll(".show-password")) {

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -179,4 +180,19 @@ export class Browser {
     if (!match?.[1]) throw new Error(`No ${action} form on this page: ${page.html}`);
     return match[1];
   }
+}
+
+export async function waitForEmail(emails: Email[], count: number): Promise<Email> {
+  for (let i = 0; i < 100 && emails.length < count; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  const email = emails[count - 1];
+  assert.ok(email, "no email arrived");
+  return email;
+}
+
+export function codeIn(email: Email): string {
+  const code = /^\d{5}$/m.exec(email.text)?.[0];
+  assert.ok(code, "no 5-digit code in the email");
+  return code;
 }

@@ -3,11 +3,11 @@
   <% for (const permission of permissions) { %><li><%= permission %></li>
   <% } %>
 </ul>
-<p><%= account.emoji || "🌏" %> You're logged in as <strong><%= account.firstName %></strong> (<%= account.email %>).</p>
+<p><%= account.emoji || "🌏" %> <%- fillBold(texts.loggedInAs, { name: account.firstName, email: account.email }) %></p>
 <form method="post" action="/interaction/<%= uid %>/connect">
-  <button type="submit" class="go">Connect</button>
+  <button type="submit" class="go"><%= texts.connect %></button>
 </form>
 <form method="post" action="/interaction/<%= uid %>/exit">
-  <button type="submit" class="link alone">No thanks</button>
+  <button type="submit" class="link alone"><%= texts.noThanks %></button>
 </form>
 <%- include("footer") %>

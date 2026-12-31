@@ -10,7 +10,15 @@ import type { Email } from "../dev/email-api.ts";
 import { createAccounts } from "../src/accounts.ts";
 import { readTestCode } from "../src/config.ts";
 import { createMailer } from "../src/email.ts";
-import { accountsApi, Browser, CALLBACK, COOKIE_KEY, startServer } from "./helpers.ts";
+import {
+  accountsApi,
+  Browser,
+  CALLBACK,
+  COOKIE_KEY,
+  codeIn,
+  startServer,
+  waitForEmail,
+} from "./helpers.ts";
 
 const MAYA = "maya@example.org";
 const BUDI = "budi@example.org";
@@ -27,21 +35,6 @@ function authUrl(issuer: string, more: Record<string, string> = {}): URL {
     ...more,
   }).toString();
   return url;
-}
-
-async function waitForEmail(emails: Email[], count: number): Promise<Email> {
-  for (let i = 0; i < 100 && emails.length < count; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  const email = emails[count - 1];
-  assert.ok(email, "no email arrived");
-  return email;
-}
-
-function codeIn(email: Email): string {
-  const code = /^\d{5}$/m.exec(email.text)?.[0];
-  assert.ok(code, "no 5-digit code in the email");
-  return code;
 }
 
 const wrongCode = (code: string) => (code === "00000" ? "00001" : "00000");
@@ -88,7 +81,7 @@ describe("email codes", () => {
     const { browser, page, code } = await askAndRead("/code", " Maya@Example.org ");
     assert.equal(emails[0]?.to, MAYA);
     const consent = await enter(browser, page, ` ${code.slice(0, 2)} ${code.slice(2)}`);
-    assert.match(consent.html, /logged in as <strong>Maya/);
+    assert.match(consent.html, /logged in as <strong dir="auto">Maya/);
   });
 
   test("asks for the email first if it was left empty", async () => {
@@ -203,7 +196,7 @@ describe("email codes", () => {
   test("a login code sent twice still logs in", async () => {
     const { browser, page, code } = await askAndRead("/code", MAYA);
     await browser.submitAndIgnore(page, "/check-code", { code });
-    assert.match((await enter(browser, page, code)).html, /logged in as <strong>Maya/);
+    assert.match((await enter(browser, page, code)).html, /logged in as <strong dir="auto">Maya/);
     // That login is over, so its code is too.
     assert.equal((await enter(browser, page, code)).status, 400);
   });
@@ -227,7 +220,7 @@ describe("email codes", () => {
     for (let i = 0; i < 4; i++) await ask("/code", MAYA);
     try {
       restart(["another-key-".repeat(4), COOKIE_KEY]);
-      assert.match((await enter(browser, page, code)).html, /logged in as <strong>Maya/);
+      assert.match((await enter(browser, page, code)).html, /logged in as <strong dir="auto">Maya/);
       assert.equal((await ask("/code", MAYA)).page.status, 429);
     } finally {
       restart([COOKIE_KEY]);
@@ -265,7 +258,7 @@ describe("email codes", () => {
     const short = await browser.submit(choose, "/new-password", { password: "short" });
     assert.equal(short.status, 400);
     const done = await browser.submit(short, "/new-password", { password: "a new password" });
-    assert.match(done.html, /logged in as <strong>Budi/);
+    assert.match(done.html, /logged in as <strong dir="auto">Budi/);
 
     try {
       assert.match((await elsewhere.browser.open(authUrl(issuer))).html, /Log in to Server App/);
@@ -369,13 +362,13 @@ describe("resets that meet other requests or faults", () => {
   test("a new password sent twice at the same time is saved once, and logs in", async (t) => {
     // A second change could fail, and so end the login that the first one accepted.
     const { done, calls } = await sendTwice(t, "twoatonce", 2);
-    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.match(done.html, /logged in as <strong dir="auto">Maya/);
     assert.equal(calls, 1);
   });
 
   test("a new password sent twice still logs in if the first one fails", async (t) => {
     const { done, calls, callsMeanwhile } = await sendTwice(t, "firstfails", 1);
-    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.match(done.html, /logged in as <strong dir="auto">Maya/);
     assert.equal(callsMeanwhile, 1);
     assert.equal(calls, 2);
   });
@@ -397,7 +390,7 @@ describe("resets that meet other requests or faults", () => {
       assert.match((await browser.open(address)).html, /Log in to Server App/);
     }
     const done = await browser.submit(choose, "/new-password", { password: TEST_PASSWORD });
-    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.match(done.html, /logged in as <strong dir="auto">Maya/);
     assert.equal(calls, 1);
   });
 
@@ -445,7 +438,7 @@ describe("resets that meet other requests or faults", () => {
     await db.query("DROP TRIGGER faulty");
     assert.equal((await intruder.submit(theirs, "/new-password", form)).status, 400);
     const done = await browser.submit(failed, "/new-password", form);
-    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.match(done.html, /logged in as <strong dir="auto">Maya/);
   });
 
   async function logIn(browser: Browser, issuer: string) {
@@ -502,7 +495,7 @@ describe("resets that meet other requests or faults", () => {
     const browser = new Browser(issuer);
     await browser.submit(await logIn(browser, issuer), "/connect");
     const done = await reset(browser, authUrl(issuer, { prompt: "login" }));
-    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.match(done.html, /logged in as <strong dir="auto">Maya/);
     const { url } = await browser.submit(done, "/connect");
     assert.ok(url.searchParams.get("code"));
   });
@@ -524,7 +517,7 @@ describe("resets that meet other requests or faults", () => {
     await db.query("DROP TABLE login_resets_tb");
     await db.query("RENAME TABLE away_tb TO login_resets_tb");
     const done = await browser.submit(failed, "/new-password", { password: TEST_PASSWORD });
-    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.match(done.html, /logged in as <strong dir="auto">Maya/);
     assert.match((await intruder.open(authUrl(issuer))).html, /Log in to Server App/);
   });
 
@@ -542,7 +535,7 @@ describe("resets that meet other requests or faults", () => {
 
     lose = false;
     const done = await browser.submit(failed, "/new-password", { password: TEST_PASSWORD });
-    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.match(done.html, /logged in as <strong dir="auto">Maya/);
   });
 });
 
@@ -573,11 +566,14 @@ test("a server that could reach real accounts won't start with the test code", (
 
 test("an email that can't be sent is an error that doesn't quote it", async () => {
   const mailer = createMailer({ url: "http://127.0.0.1:1/", key: "unused", from: "x" });
-  await assert.rejects(mailer.sendCode(MAYA, "login", "12345", "Test App"), (error: Error) => {
-    assert.match(error.message, /Can't reach the email service/);
-    assert.doesNotMatch(String(error.stack), /maya|12345/);
-    return true;
-  });
+  await assert.rejects(
+    mailer.sendCode(MAYA, "login", "12345", "Test App", "en"),
+    (error: Error) => {
+      assert.match(error.message, /Can't reach the email service/);
+      assert.doesNotMatch(String(error.stack), /maya|12345/);
+      return true;
+    },
+  );
 });
 
 test("finds by email and sets passwords only for the exact person", async (t) => {

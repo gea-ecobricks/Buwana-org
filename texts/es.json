@@ -1,0 +1,137 @@
+{
+  "menu": "Menú",
+  "close": "Cerrar",
+  "settings": "Ajustes",
+  "switchLanguage": "Cambiar idioma",
+  "darkMode": "Modo oscuro",
+  "about": "Acerca de",
+  "aboutApp": "Acerca de {app}",
+  "appTerms": "Términos de {app}",
+  "appPrivacy": "Privacidad de {app}",
+  "aboutBuwana": "Buwana es una alternativa regenerativa a los sistemas de inicio de sesión corporativos, creada para servir a nuestra comunidad global con privacidad, seguridad y principios. Es un sistema de cuentas abierto y sin fines de lucro que da acceso seguro a nuestras aplicaciones, respetando tus datos y los valores ecológicos.",
+  "authenticationBy": "Autenticación por Buwana",
+
+  "vision": "Visualizamos una transición en nuestros hogares, comunidades y empresas hacia una armonía cada vez más verde con los ciclos de la Tierra.",
+  "visionImage": "Un río entre una ciudad gris y una aldea verde",
+  "regen": "Medimos y divulgamos nuestro impacto ecológico neto-verde. Consulta nuestro {link}.",
+  "regenLink": "Informe de Regeneración",
+  "noBigTech": "No utilizamos plataformas, bases de datos ni servicios web de las grandes tecnológicas. Buwana es un proyecto de código abierto de la {link}. Consulta su código en GitHub:",
+  "noBigTechLink": "Alianza Global de Ecoladrillos",
+  "copyright": "Los logotipos y emblemas de Buwana, GEA, Earthen, AES y GoBrik tienen derechos de autor 2010-2026 de la Alianza Global de Ecoladrillos.",
+
+  "logIn": "Iniciar sesión",
+  "signUp": "Registrarse",
+  "logInTo": "Iniciar sesión en {app}",
+  "signUpFor": "Registrarse en {app}",
+  "welcomeBack": "¡Hola de nuevo!",
+  "loginLead": "Inicia sesión en {app} con tu cuenta de Buwana.",
+  "email": "Correo electrónico",
+  "yourEmail": "Tu correo electrónico...",
+  "password": "Contraseña",
+  "yourPassword": "Tu contraseña...",
+  "showPassword": "Mostrar la contraseña",
+  "loginFailed": "No ha funcionado. Revisa tu correo y tu contraseña. Después de 5 intentos fallidos, tienes que esperar 10 minutos.",
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "resetIt": "Restablécela.",
+  "howToLogIn": "Cómo iniciar sesión",
+  "usePassword": "Usar mi contraseña",
+  "useCode": "Enviarme un código por correo",
+  "codeWillBeSent": "Te enviaremos por correo un código para iniciar sesión.",
+  "goBackTo": "Volver a {app}",
+  "backToLogin": "Volver al inicio de sesión",
+
+  "logInWithCode": "Iniciar sesión con un código",
+  "resetPassword": "Restablece tu contraseña",
+  "enterEmail": "Escribe tu correo electrónico y te enviaremos un código de 5 dígitos.",
+  "sendCode": "Enviar código",
+  "checkEmail": "Revisa tu correo",
+  "codeSent": "Si {email} tiene una cuenta de Buwana, le hemos enviado un código de 5 dígitos. Es válido durante 10 minutos.",
+  "code": "Código",
+  "codeFailed": "Ese código no ha funcionado. Revísalo o pide uno nuevo. Cada código permite 5 intentos.",
+  "continue": "Continuar",
+  "sendNewCode": "Enviar un código nuevo",
+  "tooManyCodes": "Demasiados códigos",
+  "tooManyCodesText": "Se han enviado demasiados códigos a este correo. Inténtalo de nuevo más tarde.",
+
+  "chooseNewPassword": "Elige una contraseña nueva",
+  "passwordRule": "Usa al menos 8 caracteres y no más de 72. Esto cambia tu contraseña en todas las aplicaciones de Buwana.",
+  "passwordNotSaved": "Algo ha fallado antes de terminar. Escribe tu contraseña nueva otra vez.",
+  "newPassword": "Contraseña nueva",
+  "yourNewPassword": "Tu contraseña nueva...",
+  "saveAndLogIn": "Guardar e iniciar sesión",
+  "alreadyChanged": "Tu contraseña ya se había cambiado",
+  "alreadyChangedText": "Guardamos la contraseña nueva que enviaste primero, pero no la que enviaste después. Inicia sesión con la primera o restablece tu contraseña otra vez.",
+
+  "connectTo": "Conectar a {app}",
+  "willBeAbleTo": "{app} podrá:",
+  "loggedInAs": "Has iniciado sesión como {name} ({email}).",
+  "connect": "Conectar",
+  "noThanks": "No, gracias",
+  "permissions": {
+    "openid": "Saber que eres tú, con tu ID de Buwana, tu ajuste claro u oscuro, tu nivel de IDauth y tu tipo de cuenta",
+    "buwana:basic": "Ver tu nombre, tu correo y tu emoji Earthling",
+    "buwana:profile": "Ver tu perfil más completo: apellido, fecha de nacimiento, idioma, país, zona horaria, foto, número de comunidad, roles, saldo de Brikcoin y aplicaciones conectadas",
+    "buwana:community": "Ver tu comunidad",
+    "buwana:bioregion": "Ver tu cuenca hidrográfica y tu ubicación general",
+    "buwana:profile.read": "Leer tu perfil de Buwana mientras usas la aplicación",
+    "buwana:profile.write": "Cambiar tu perfil de Buwana",
+    "offline_access": "Mantener tu sesión iniciada cuando no estés"
+  },
+
+  "logOutOfBuwana": "¿Cerrar la sesión de Buwana?",
+  "logOut": "Cerrar sesión",
+  "stayLoggedIn": "Seguir con la sesión iniciada",
+  "loggedOut": "Has cerrado la sesión",
+  "loggedOutText": "Puedes cerrar esta página.",
+  "loginEnded": "Este inicio de sesión ha terminado",
+  "loginEndedText": "Vuelve a la aplicación y empieza de nuevo.",
+  "loginEndedSaved": "Tu contraseña nueva está guardada. Vuelve a la aplicación e inicia sesión con ella.",
+  "somethingWrong": "Algo ha fallado",
+  "somethingWrongText": "Vuelve a la aplicación e inténtalo de nuevo.",
+  "cannotLogIn": "Buwana no puede iniciar tu sesión en este momento. Inténtalo de nuevo en unos minutos.",
+
+  "landingTitle": "Inicio de sesión para aplicaciones regenerativas",
+  "landingHeading": "Buwana es un sistema de inicio de sesión de código abierto para aplicaciones web regenerativas, desarrollado por la Alianza Global de Ecoladrillos.",
+  "landingIntro": "Buwana ofrece a las aplicaciones una alternativa a los inicios de sesión corporativos, para un ecosistema de empresas resonantes y verdes para la Tierra. Se lanzó en junio de 2025. Estas son las aplicaciones que lo usan hasta ahora...",
+  "onGitHub": "El código y la documentación de Buwana están en GitHub.",
+  "viewRepository": "Ver el repositorio",
+  "apps": {
+    "AirBuddy": {
+      "slogan": "Conoce tu aire",
+      "about": "El hogar de los dispositivos, datos y paneles de airBuddy: tu portal para gestionar y seguir el aire de tu casa."
+    },
+    "Bearthen": {
+      "slogan": "Lee a la manera Earthen.",
+      "about": "Lee libros a la manera Earthen."
+    },
+    "Buwana": {
+      "slogan": "Autenticación fácil, genial y verde para tu aplicación regenerativa.",
+      "about": "Crea un sistema genial de registro e inicio de sesión para tu aplicación regenerativa con el Buwana App Manager. Configura el registro, personaliza los gráficos, y sigue y gestiona a tus usuarios."
+    },
+    "EarthCal": {
+      "slogan": "Sincroniza tus momentos con los ciclos de la Tierra",
+      "about": "EarthCal es un calendario circular que conecta con los ciclos de la Tierra. Usa nuestra aplicación para gestionar y sincronizar tus eventos con los ciclos de la luna, los planetas y la Tierra."
+    },
+    "GoBrik": {
+      "slogan": "Sigue tu plástico y construye con propósito.",
+      "about": "GoBrik es una plataforma ecológica que te permite registrar tu plástico, seguir tu transición del plástico y construir con ecoladrillos."
+    },
+    "HopeTurtles": {
+      "slogan": "Conectando humanos con humanos, una tortuga a la vez.",
+      "about": "HopeTurtles es una iniciativa regenerativa de tecnología humanitaria para el último tramo. Ayuda a que la acción colectiva llegue a personas necesitadas a través de océanos y fronteras, con hardware de código abierto y principios de diseño Earthen."
+    },
+    "Learning": {
+      "slogan": "Una plataforma para el aprendizaje regenerativo.",
+      "about": "La plataforma de cursos regenerativos de la Alianza Global de Ecoladrillos, que nuestra red global de formadores usa para publicar, compartir y gestionar experiencias de aprendizaje."
+    },
+    "Wrangler": {
+      "slogan": "Entrega de esperanza de humano a humano.",
+      "about": "Gestiona tus hope turtles y sus grupos. Inicia sesión desde la aplicación de Android."
+    }
+  },
+
+  "loginEmailSubject": "Tu código de inicio de sesión de Buwana",
+  "loginEmail": "Hola:\n\nTu código para iniciar sesión en {app} con Buwana es:\n\n{code}\n\nSirve una sola vez, durante 10 minutos, en la página donde lo pediste.\n\nNunca compartas este código con nadie. Si no lo pediste, puedes ignorar este correo.\n\nEl equipo de Buwana\n",
+  "resetEmailSubject": "Restablece tu contraseña de Buwana",
+  "resetEmail": "Hola:\n\nTu código para restablecer tu contraseña de Buwana es:\n\n{code}\n\nSirve una sola vez, durante 10 minutos, en la página donde lo pediste.\n\nNunca compartas este código con nadie. Si no lo pediste, puedes ignorar este correo.\n\nEl equipo de Buwana\n"
+}

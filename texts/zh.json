@@ -1,0 +1,137 @@
+{
+  "menu": "菜单",
+  "close": "关闭",
+  "settings": "设置",
+  "switchLanguage": "切换语言",
+  "darkMode": "深色模式",
+  "about": "关于",
+  "aboutApp": "关于 {app}",
+  "appTerms": "{app} 使用条款",
+  "appPrivacy": "{app} 隐私政策",
+  "aboutBuwana": "Buwana 是企业登录系统的再生型替代方案，致力于以隐私、安全和原则服务我们的全球社区。它是一个开放的、非营利性的账户系统，让你安全访问我们的应用，同时尊重你的数据和生态价值。",
+  "authenticationBy": "身份验证由 Buwana 提供",
+
+  "vision": "我们设想在家庭、社区和企业中实现向与地球循环更加和谐的绿色转变。",
+  "visionImage": "灰色城市与绿色村庄之间的一条河",
+  "regen": "我们追踪并公开我们的净绿色生态影响。查看我们的{link}。",
+  "regenLink": "再生报告",
+  "noBigTech": "我们不使用任何大型科技公司的平台、数据库或网络服务。Buwana 是{link}的开源项目。在 GitHub 上查看它的源代码：",
+  "noBigTechLink": "全球生态砖联盟",
+  "copyright": "Buwana、GEA、Earthen、AES 和 GoBrik 的标志和徽章由全球生态砖联盟享有版权，2010-2026。",
+
+  "logIn": "登录",
+  "signUp": "注册",
+  "logInTo": "登录 {app}",
+  "signUpFor": "注册 {app}",
+  "welcomeBack": "欢迎回来！",
+  "loginLead": "使用你的 Buwana 账户登录 {app}。",
+  "email": "电子邮箱",
+  "yourEmail": "你的电子邮箱...",
+  "password": "密码",
+  "yourPassword": "你的密码...",
+  "showPassword": "显示密码",
+  "loginFailed": "登录失败。请检查你的邮箱和密码。输错 5 次后，需要等待 10 分钟。",
+  "forgotPassword": "忘记密码？",
+  "resetIt": "重置密码。",
+  "howToLogIn": "登录方式",
+  "usePassword": "使用密码",
+  "useCode": "通过邮件获取验证码",
+  "codeWillBeSent": "我们会将登录验证码发送到你的邮箱。",
+  "goBackTo": "返回 {app}",
+  "backToLogin": "返回登录",
+
+  "logInWithCode": "使用验证码登录",
+  "resetPassword": "重置你的密码",
+  "enterEmail": "输入你的邮箱，我们会发送一个 5 位数验证码。",
+  "sendCode": "发送验证码",
+  "checkEmail": "请查看你的邮箱",
+  "codeSent": "如果 {email} 有 Buwana 账户，我们已向它发送了一个 5 位数验证码。验证码 10 分钟内有效。",
+  "code": "验证码",
+  "codeFailed": "验证码无效。请检查，或获取新的验证码。每个验证码可尝试 5 次。",
+  "continue": "继续",
+  "sendNewCode": "发送新的验证码",
+  "tooManyCodes": "验证码过多",
+  "tooManyCodesText": "已向此邮箱发送过多验证码。请稍后再试。",
+
+  "chooseNewPassword": "设置新密码",
+  "passwordRule": "请使用 8 到 72 个字符。这会更改你在所有 Buwana 应用中的密码。",
+  "passwordNotSaved": "操作完成前出现了问题。请再次输入你的新密码。",
+  "newPassword": "新密码",
+  "yourNewPassword": "你的新密码...",
+  "saveAndLogIn": "保存并登录",
+  "alreadyChanged": "你的密码已经更改过了",
+  "alreadyChangedText": "我们保存了你第一次提交的新密码，没有保存之后提交的密码。请使用第一个密码登录，或再次重置密码。",
+
+  "connectTo": "连接到 {app}",
+  "willBeAbleTo": "{app} 将能够：",
+  "loggedInAs": "你当前的登录账户是 {name}（{email}）。",
+  "connect": "连接",
+  "noThanks": "不，谢谢",
+  "permissions": {
+    "openid": "确认是你本人，包括你的 Buwana ID、浅色或深色设置、IDauth 级别和账户类型",
+    "buwana:basic": "查看你的名字、邮箱和 Earthling 表情符号",
+    "buwana:profile": "查看你更完整的个人资料：姓氏、出生日期、语言、国家、时区、头像、社区编号、角色、Brikcoin 余额和已连接的应用",
+    "buwana:community": "查看你的社区",
+    "buwana:bioregion": "查看你所在的流域和大致位置",
+    "buwana:profile.read": "在你使用应用时读取你的 Buwana 个人资料",
+    "buwana:profile.write": "更改你的 Buwana 个人资料",
+    "offline_access": "在你离开时保持登录状态"
+  },
+
+  "logOutOfBuwana": "要退出 Buwana 吗？",
+  "logOut": "退出登录",
+  "stayLoggedIn": "保持登录",
+  "loggedOut": "你已退出登录",
+  "loggedOutText": "你可以关闭此页面。",
+  "loginEnded": "本次登录已结束",
+  "loginEndedText": "请返回应用重新开始。",
+  "loginEndedSaved": "你的新密码已保存。请返回应用并使用新密码登录。",
+  "somethingWrong": "出现了问题",
+  "somethingWrongText": "请返回应用重试。",
+  "cannotLogIn": "Buwana 目前无法为你登录。请几分钟后再试。",
+
+  "landingTitle": "面向再生类应用的登录系统",
+  "landingHeading": "Buwana 是一个由全球生态砖联盟开发的开源登录系统，适用于再生类的网络应用。",
+  "landingIntro": "Buwana 为应用提供企业登录之外的另一种选择，致力于构建一个与地球共振的绿色企业生态系统。它于 2025 年 6 月推出。以下是目前正在使用它的应用……",
+  "onGitHub": "Buwana 的代码和文档在 GitHub 上。",
+  "viewRepository": "查看仓库",
+  "apps": {
+    "AirBuddy": {
+      "slogan": "了解你的空气",
+      "about": "airBuddy 设备、数据和仪表板之家：管理和追踪你家中空气的门户。"
+    },
+    "Bearthen": {
+      "slogan": "以 Earthen 的方式阅读。",
+      "about": "以 Earthen 的方式阅读书籍。"
+    },
+    "Buwana": {
+      "slogan": "为你的再生类应用提供简单、出色、绿色的身份验证。",
+      "about": "使用 Buwana App Manager，为你的再生类应用创建出色的注册和登录系统。设置注册流程，自定义图形，并追踪和管理你的用户。"
+    },
+    "EarthCal": {
+      "slogan": "让你的时刻与地球循环同步",
+      "about": "EarthCal 是一个与地球循环相连的圆形日历。使用我们的应用管理你的日程，并与月亮、行星和地球的周期同步。"
+    },
+    "GoBrik": {
+      "slogan": "追踪你的塑料，有目标地建造。",
+      "about": "GoBrik 是一个生态平台，让你记录塑料、追踪你的塑料转型，并用生态砖进行建造。"
+    },
+    "HopeTurtles": {
+      "slogan": "一次一只海龟，连接人与人。",
+      "about": "HopeTurtles 是一项面向最后一公里的再生型人道主义科技计划。它以开源硬件和 Earthen 设计原则，帮助集体行动跨越海洋和国界，送达有需要的人。"
+    },
+    "Learning": {
+      "slogan": "再生学习平台。",
+      "about": "全球生态砖联盟的再生课程平台，供我们的全球培训师网络发布、分享和管理学习体验。"
+    },
+    "Wrangler": {
+      "slogan": "人与人之间的希望传递。",
+      "about": "管理你的希望海龟和龟群。请从 Android 应用登录。"
+    }
+  },
+
+  "loginEmailSubject": "你的 Buwana 登录验证码",
+  "loginEmail": "你好，\n\n你使用 Buwana 登录 {app} 的验证码是：\n\n{code}\n\n它只能使用一次，10 分钟内有效，并且只能在你请求它的页面上使用。\n\n切勿与任何人分享此验证码。如果不是你请求的，可以忽略此邮件。\n\nBuwana 团队\n",
+  "resetEmailSubject": "重置你的 Buwana 密码",
+  "resetEmail": "你好，\n\n你重置 Buwana 密码的验证码是：\n\n{code}\n\n它只能使用一次，10 分钟内有效，并且只能在你请求它的页面上使用。\n\n切勿与任何人分享此验证码。如果不是你请求的，可以忽略此邮件。\n\nBuwana 团队\n"
+}

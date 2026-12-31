@@ -1,18 +1,18 @@
     </main>
     <% if (locals.exit) { %><form method="post" action="/interaction/<%= exit %>/exit" class="below">
-      <button type="submit" class="link alone">Go back to <%= app.name %></button>
+      <button type="submit" class="link alone"><%= fill(texts.goBackTo, { app: app.name }) %></button>
     </form><% } %>
   </div>
   <footer>
     <picture>
       <source data-dark media="<%= theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefers-color-scheme: dark)" %>" srcset="/assets/art/vision-night.webp">
-      <img src="/assets/art/vision-day.webp" alt="A river between a grey city and a green village" width="1280" height="532" loading="lazy">
+      <img src="/assets/art/vision-day.webp" alt="<%= texts.visionImage %>" width="1280" height="532" loading="lazy">
     </picture>
-    <p class="vision">We envision a Transition in our Households, Communities and Enterprises to an ever Greener Harmony with Earth's Cycles.</p>
-    <p>We track and disclose our net-green ecological impact. See our <a href="https://ecobricks.org/en/regenreports.php" target="_blank" rel="noopener">Regen Reporting</a>.</p>
-    <p>We use no Big-Tech platforms, databases, or web services. Buwana is an open source project by the <a href="https://ecobricks.org/about.php" target="_blank" rel="noopener">Global Ecobrick Alliance Earthen Enterprise</a>. See its code on GitHub:</p>
+    <p class="vision"><%= texts.vision %></p>
+    <p><%- fillLink(texts.regen, "https://ecobricks.org/en/regenreports.php", texts.regenLink) %></p>
+    <p><%- fillLink(texts.noBigTech, "https://ecobricks.org/about.php", texts.noBigTechLink) %></p>
     <p>↳ <a href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">github.com/gea-ecobricks/Buwana-org</a></p>
-    <p>The Buwana, GEA, Earthen, AES and GoBrik logos and emblems are copyright 2010-2026 by the Global Ecobrick Alliance.</p>
+    <p><%= texts.copyright %></p>
     <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener"><img src="/assets/art/cc-by-sa.svg" alt="Creative Commons BY-SA 4.0" width="200" height="45" loading="lazy"></a>
   </footer>
 </body>

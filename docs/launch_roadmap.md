@@ -128,9 +128,10 @@ Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 - [x] Support both kinds of app: those with a server and a secret, and those without, such as browser and desktop apps, which use PKCE
 - [x] Add a plain permission screen, so that no app receives data without agreement. Phase 5 replaces it
 - [x] Send `idauth` as `none` and `account_type` as `member` from the first day
-- [ ] Carry each person's language and light or dark setting, as 1.0 does. Apps receive both. Buwana's pages match the mode an app sends and remember a change in the browser, but don't save it to the account yet, or use the language
+- [ ] Carry each person's language and light or dark setting, as 1.0 does. Apps receive both. Buwana's pages match the mode and language an app sends and remember a change in the browser, but don't save either to the account yet, or read the account's language
 - [x] Bring over 1.0's look: sky, card, banner, green button, menu, footer, and light and dark modes, on every login page. **Keeping 1.0's look and feel is a top priority**, so new pages start from it
-- [ ] Add the language menu, with 1.0's seven languages on the login pages
+- [x] Add the language menu, with 1.0's seven languages on the login pages, the landing page and the emailed codes
+- [ ] Have someone who speaks each language check its texts in `texts/`. Most of the wording is new, and was drafted by AI
 - [x] Build the landing page at `buwana.org` from 1.0's: its banner, its introduction and its grid of apps. The apps' links still lead to 1.0, and change as each one moves
 - [x] Limit wrong passwords for each account, and log security events without personal details
 - [ ] Limit attempts from each network address, and emailed codes overall. **Needed before real accounts use codes:** today, anyone who knows an email can use up its 10 codes a day, and someone guessing across thousands of accounts would sometimes succeed

@@ -1,24 +1,24 @@
 <%- include("header") %>
-<p>If <strong><%= email %></strong> has a Buwana account, we've sent it a 5-digit code. It works for 10 minutes.</p>
+<p><%- fillBold(texts.codeSent, { email }) %></p>
 <form method="post" action="/interaction/<%= uid %>/check-code">
   <input type="hidden" name="email" value="<%= email %>">
   <input type="hidden" name="purpose" value="<%= purpose %>">
   <div class="fields">
     <div class="field code-field">
-      <label for="code" class="hidden">Code</label>
+      <label for="code" class="hidden"><%= texts.code %></label>
       <input id="code" name="code" class="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required autofocus<% if (failed) { %> aria-describedby="failed"<% } %><% if (digitsOnly) { %> inputmode="numeric"<% } %>>
       <% if (failed) { %>
-      <p id="failed" class="error shake" role="alert">👉 That code didn't work. Check it, or ask for a new one. Each code allows 5 tries.</p>
+      <p id="failed" class="error shake" role="alert">👉 <%= texts.codeFailed %></p>
       <% } %>
     </div>
   </div>
-  <button type="submit" class="go">Continue</button>
+  <button type="submit" class="go"><%= texts.continue %></button>
 </form>
 <form method="post" action="/interaction/<%= uid %>/<%= purpose === "reset" ? "reset" : "code" %>">
   <input type="hidden" name="email" value="<%= email %>">
-  <button type="submit" class="link alone">Send a new code</button>
+  <button type="submit" class="link alone"><%= texts.sendNewCode %></button>
 </form>
 <form method="get" action="/interaction/<%= uid %>">
-  <button type="submit" class="link alone">Back to login</button>
+  <button type="submit" class="link alone"><%= texts.backToLogin %></button>
 </form>
 <%- include("footer") %>

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (the server is set up, but HTTPS, backups and the link to 1.0 aren't finished; 1.0's accounts API is deployed but switched off) and Phase 1 has begun: core login, email codes and password reset work against made-up accounts. Sign-up doesn't exist yet.
+This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (both copies run on the server, but backups and the link to 1.0 aren't finished; 1.0's accounts API is deployed but switched off) and Phase 1 has begun: core login, email codes and password reset work against made-up accounts. Sign-up doesn't exist yet.
 
 - `README.md`: purpose, history and a summary of the planned design.
 - `docs/architecture.md`: the full design, including tables, tokens, guests, watersheds, IDauth, the app manager and 3.0 groundwork.

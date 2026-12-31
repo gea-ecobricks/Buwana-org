@@ -3,7 +3,7 @@ import type Provider from "oidc-provider";
 import { errors } from "oidc-provider";
 import { type Account, type Accounts, isGoodPassword, subjectOf } from "./accounts.ts";
 import type { Mailer } from "./email.ts";
-import type { EmailCodes, Purpose } from "./email-codes.ts";
+import { CODE_LIFE, type EmailCodes, type Purpose } from "./email-codes.ts";
 import { logEvent } from "./log.ts";
 import { describePermissions, PAGE_HEADERS, type PageData, renderPage } from "./pages.ts";
 
@@ -43,11 +43,40 @@ function readCodePage(req: Request): { purpose: Purpose; email: string } | undef
 const now = () => Math.floor(Date.now() / 1000);
 const textOf = (value: unknown) => (typeof value === "string" ? value : "");
 
+/** Runs work with the same key one after another. Enough for one server process, which 2.0 is. */
+function createTurns() {
+  const last = new Map<string, Promise<void>>();
+  return async (key: string, work: () => Promise<void>): Promise<void> => {
+    const mine = (last.get(key) ?? Promise.resolve()).then(work);
+    // The next one runs even if this one fails.
+    const settled = mine.catch(() => {});
+    last.set(key, settled);
+    try {
+      await mine;
+    } finally {
+      if (last.get(key) === settled) last.delete(key);
+    }
+  };
+}
+
 /** The pages people see in the middle of a login. The cookie for each login is checked by the library. */
 export function interactionRoutes(parts: Parts): Router {
   const { provider, accounts, codes, mailer, endLogins, digitsOnly, secureCookies } = parts;
   const router = Router();
+  const inTurn = createTurns();
   const form = express.urlencoded({ extended: false, limit: "10kb" });
+
+  const codePageCookie = (uid: string) => ({
+    httpOnly: true,
+    path: `/interaction/${uid}`,
+    sameSite: "lax" as const,
+    secure: secureCookies,
+  });
+
+  /** The email must not stay in the browser once the login is over. */
+  function forgetCodePage(res: Response, uid: string) {
+    res.clearCookie(CODE_PAGE_COOKIE, codePageCookie(uid));
+  }
 
   async function load(req: Request, res: Response, expected?: "login" | "consent") {
     const details = await provider.interactionDetails(req, res);
@@ -111,13 +140,15 @@ export function interactionRoutes(parts: Parts): Router {
    * `ts` is when the person began to prove who they are, not when that was accepted. If their
    * password is reset in between, the login is then refused.
    */
-  function acceptLogin(req: Request, res: Response, subject: string, ts: number) {
-    return provider.interactionResult(
+  async function acceptLogin(req: Request, res: Response, subject: string, ts: number) {
+    const returnTo = await provider.interactionResult(
       req,
       res,
       { login: { accountId: subject, ts } },
       { mergeWithLastSubmission: false },
     );
+    forgetCodePage(res, String(req.params.uid));
+    return returnTo;
   }
 
   async function finishLogin(req: Request, res: Response, subject: string, ts: number) {
@@ -154,15 +185,12 @@ export function interactionRoutes(parts: Parts): Router {
         );
       }
       // Reloading the page that this leads to doesn't send another code.
-      const address = `/interaction/${details.uid}`;
       res.cookie(CODE_PAGE_COOKIE, new URLSearchParams({ purpose, email }).toString(), {
+        ...codePageCookie(details.uid),
         encode: String,
-        httpOnly: true,
-        path: address,
-        sameSite: "lax",
-        secure: secureCookies,
+        maxAge: CODE_LIFE * 1000,
       });
-      res.redirect(303, `${address}/code`);
+      res.redirect(303, `/interaction/${details.uid}/code`);
     };
   }
   router.get("/:uid/code", async (req, res) => {
@@ -212,18 +240,32 @@ export function interactionRoutes(parts: Parts): Router {
   });
 
   router.post("/:uid/new-password", form, async (req, res) => {
+    const { details } = await load(req, res, "login");
+    // If the form is sent twice, the second waits to see how the first ends.
+    await inTurn(details.uid, () => setNewPassword(req, res));
+  });
+
+  async function setNewPassword(req: Request, res: Response) {
     const { details, app } = await load(req, res, "login");
+    const password = textOf(req.body?.password);
     const subject = await codes.findReset(details.uid);
     if (!subject) {
-      // If the form was sent twice, the first may have just finished. Go on from there.
-      const { details: latest } = await load(req, res, "login");
-      if (!latest.result?.login) {
-        throw new errors.SessionNotFound("no accepted code for this login");
+      const accepted = details.result?.login?.accountId;
+      if (!accepted) throw new errors.SessionNotFound("no accepted code for this login");
+      // The form was sent twice, and the first was saved. Go on, unless this password is another.
+      if (await isPasswordOf(accepted, password)) {
+        res.redirect(303, details.returnTo);
+        return;
       }
-      res.redirect(303, latest.returnTo);
+      await send(res, 409, "message", {
+        title: "Your password was already changed",
+        message:
+          "We saved the new password you sent first, but not the one you sent after it. " +
+          "Log in with the first one, or reset your password again.",
+        back: details.uid,
+      });
       return;
     }
-    const password = textOf(req.body?.password);
     const page = { title: "Choose a new password", uid: details.uid };
     if (!isGoodPassword(password)) {
       await send(res, 400, "new-password", { ...page, failed: true });
@@ -237,17 +279,18 @@ export function interactionRoutes(parts: Parts): Router {
       await details.save(details.exp - now());
     }
     let account: Account | undefined;
-    let returnTo = "";
+    let returnTo: string | undefined;
     try {
       let loginTime: number;
       try {
         account = await accounts.setPassword(subject, password);
       } finally {
-        // Whoever knew the old password must not stay logged in. If 1.0's reply was lost, the
-        // password may have changed all the same.
+        // Whoever knew the old password must not stay logged in, or finish a reset of their own. If
+        // 1.0's reply was lost, the password may have changed all the same.
         loginTime = await endLogins(subject, details.uid);
+        await codes.cancelAll(subject, details.uid);
       }
-      if (account) returnTo = await acceptLogin(req, res, subject, loginTime);
+      if (account) returnTo = await acceptUnlessOver(req, res, subject, loginTime);
       // Last, so that the person can send the form again if anything above fails.
       await codes.cancelAll(subject);
     } catch (error) {
@@ -257,8 +300,33 @@ export function interactionRoutes(parts: Parts): Router {
     }
     if (!account) throw new errors.SessionNotFound("no account for this reset");
     logEvent("password_reset", { app: app.clientId });
+    if (returnTo === undefined) {
+      forgetCodePage(res, details.uid);
+      await send(res, 400, "message", {
+        title: "This login has ended",
+        message: "Your new password is saved. Please go back to the app and log in with it.",
+      });
+      return;
+    }
     res.redirect(303, returnTo);
-  });
+  }
+
+  /** Returns nothing if the login ran out in the meantime. Trying again can't help then. */
+  async function acceptUnlessOver(req: Request, res: Response, subject: string, ts: number) {
+    try {
+      return await acceptLogin(req, res, subject, ts);
+    } catch (error) {
+      if (error instanceof errors.SessionNotFound) return undefined;
+      throw error;
+    }
+  }
+
+  async function isPasswordOf(subject: string, password: string): Promise<boolean> {
+    if (!isGoodPassword(password)) return false;
+    const email = (await accounts.findBySubject(subject))?.email;
+    const account = email ? await accounts.logIn(email, password) : undefined;
+    return account !== undefined && subjectOf(account) === subject;
+  }
 
   // All or nothing: a person agrees to everything the app asks for, or doesn't connect.
   router.post("/:uid/connect", async (req, res) => {
@@ -280,7 +348,8 @@ export function interactionRoutes(parts: Parts): Router {
   });
 
   router.post("/:uid/exit", async (req, res) => {
-    await load(req, res);
+    const { details } = await load(req, res);
+    forgetCodePage(res, details.uid);
     await provider.interactionFinished(
       req,
       res,

@@ -113,7 +113,7 @@ export async function startServer(
 
 /** Just enough of a browser: it keeps cookies by path, and follows redirects within Buwana. */
 export class Browser {
-  #cookies = new Map<string, { value: string; path: string }>();
+  #cookies = new Map<string, { value: string; path: string; maxAge?: number }>();
   #issuer: string;
 
   constructor(issuer: string) {
@@ -135,10 +135,16 @@ export class Browser {
       const name = pair.slice(0, pair.indexOf("="));
       const value = pair.slice(name.length + 1);
       const path = attributes.find((a) => a.toLowerCase().startsWith("path="))?.slice(5) ?? "/";
-      if (value) this.#cookies.set(name, { value, path });
-      else this.#cookies.delete(name);
+      const maxAge = attributes.find((a) => a.toLowerCase().startsWith("max-age="))?.slice(8);
+      if (value) {
+        this.#cookies.set(name, { value, path, ...(maxAge && { maxAge: Number(maxAge) }) });
+      } else this.#cookies.delete(name);
     }
     return response;
+  }
+
+  cookie(name: string) {
+    return this.#cookies.get(name);
   }
 
   /** Stops at a page, or at the address that leads back to the app. */

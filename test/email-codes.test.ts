@@ -142,11 +142,35 @@ describe("email codes", () => {
   });
 
   test("sends no more than 10 codes in a day", async () => {
-    for (let i = 0; i < 10; i++) {
-      assert.equal((await ask("/code", MAYA)).page.status, 200);
-      await db.query("UPDATE email_codes_tb SET created_at = created_at - 3601");
+    const from = (address: string) => ask("/code", MAYA, new Browser(issuer, address));
+    // One stranger can use up only half of them.
+    for (const address of ["192.0.2.1", "192.0.2.2"]) {
+      for (let i = 0; i < 5; i++) assert.equal((await from(address)).page.status, 200);
+      assert.equal((await from(address)).page.status, 429);
     }
-    assert.equal((await ask("/code", MAYA)).page.status, 429);
+    assert.equal((await from("192.0.2.3")).page.status, 429);
+    await db.query("UPDATE email_codes_tb SET created_at = created_at - 86400");
+    assert.equal((await from("192.0.2.3")).page.status, 200);
+  });
+
+  test("strangers can't use up the codes of someone who has logged in here before", async () => {
+    const mine = new Browser(issuer);
+    const { page, code } = await askAndRead("/code", MAYA, mine);
+    await enter(mine, page, code);
+    assert.equal(mine.cookie("known_browser")?.maxAge, 31536000);
+    for (let i = 1; i <= 11; i++) await ask("/code", MAYA, new Browser(issuer, `192.0.2.${i}`));
+    assert.equal((await ask("/reset", MAYA)).page.status, 429);
+
+    const again = async () => {
+      const login = await mine.open(authUrl(issuer, { prompt: "login" }));
+      return { page: await mine.submit(login, "/login", { email: MAYA, way: "code" }) };
+    };
+    for (let i = 0; i < 5; i++) assert.equal((await again()).page.status, 200);
+    assert.equal((await again()).page.status, 429);
+    await db.query("UPDATE email_codes_tb SET created_at = created_at - 3601");
+    for (let i = 0; i < 5; i++) assert.equal((await again()).page.status, 200);
+    await db.query("UPDATE email_codes_tb SET created_at = created_at - 3601");
+    assert.equal((await again()).page.status, 429);
   });
 
   test("reloading the code page doesn't send another code", async () => {

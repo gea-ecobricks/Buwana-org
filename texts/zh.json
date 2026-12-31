@@ -51,7 +51,7 @@
   "continue": "继续",
   "sendNewCode": "发送新的验证码",
   "tooManyCodes": "验证码过多",
-  "tooManyCodesText": "已向此邮箱发送过多验证码。请稍后再试。",
+  "tooManyCodesText": "请求的验证码过多。请稍后再试，或使用密码登录。",
 
   "chooseNewPassword": "设置新密码",
   "passwordRule": "请使用 8 到 72 个字符。这会更改你在所有 Buwana 应用中的密码。",

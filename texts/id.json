@@ -51,7 +51,7 @@
   "continue": "Lanjutkan",
   "sendNewCode": "Kirim kode baru",
   "tooManyCodes": "Terlalu banyak kode",
-  "tooManyCodesText": "Terlalu banyak kode telah dikirim ke email ini. Silakan coba lagi nanti.",
+  "tooManyCodesText": "Terlalu banyak kode telah diminta. Silakan coba lagi nanti, atau masuk dengan kata sandi Anda.",
 
   "chooseNewPassword": "Pilih kata sandi baru",
   "passwordRule": "Gunakan minimal 8 karakter, dan tidak lebih dari 72. Ini mengubah kata sandi Anda untuk semua aplikasi Buwana.",

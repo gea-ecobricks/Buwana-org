@@ -27,12 +27,15 @@ CREATE TABLE IF NOT EXISTS login_resets_tb (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- Codes sent by email, for logging in and for choosing a new password. Rows are kept for a day,
--- to limit how many codes an email can be sent. A row without a subject is for an unknown email.
+-- to limit how many are sent. A row without a subject is for an unknown email, so nothing was sent.
+-- browser_hash is only set for a browser where the person has logged in before.
 CREATE TABLE IF NOT EXISTS email_codes_tb (
   code_id     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   uid_hash    CHAR(64)     CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   purpose     ENUM('login', 'reset') NOT NULL,
   email_hash  CHAR(64)     CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  address_hash CHAR(64)   CHARACTER SET ascii COLLATE ascii_bin NULL,
+  browser_hash CHAR(64)   CHARACTER SET ascii COLLATE ascii_bin NULL,
   subject     VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
   code_hash   CHAR(64)     CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   tries       TINYINT UNSIGNED NOT NULL DEFAULT 0,

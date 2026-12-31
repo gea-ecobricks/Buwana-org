@@ -2,8 +2,9 @@ import express, { type NextFunction, type Request, type Response, Router } from 
 import type Provider from "oidc-provider";
 import { errors } from "oidc-provider";
 import { type Account, type Accounts, isGoodPassword, subjectOf } from "./accounts.ts";
+import { networkOf } from "./address.ts";
 import type { Mailer } from "./email.ts";
-import { CODE_LIFE, type EmailCodes, type Purpose } from "./email-codes.ts";
+import { BROWSER_LIFE, CODE_LIFE, type EmailCodes, type Purpose } from "./email-codes.ts";
 import { fill, type Texts, textsIn } from "./language.ts";
 import { logEvent } from "./log.ts";
 import { describePermissions, PAGE_HEADERS, type PageData, renderPage } from "./pages.ts";
@@ -47,10 +48,19 @@ type Parts = {
 /** Remembers what the code page shows. An email doesn't belong in an address or in the database. */
 const CODE_PAGE_COOKIE = "code_page";
 
+/** Shows that the last person to log in here did so before. See LIMITS in email-codes.ts. */
+const BROWSER_COOKIE = "known_browser";
+
+const readCookie = (req: Request, name: string) =>
+  req.headers.cookie
+    ?.split("; ")
+    .find((pair) => pair.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
+
 function readCodePage(req: Request): { purpose: Purpose; email: string } | undefined {
-  const pair = req.headers.cookie?.split("; ").find((c) => c.startsWith(`${CODE_PAGE_COOKIE}=`));
-  if (!pair) return undefined;
-  const saved = new URLSearchParams(pair.slice(CODE_PAGE_COOKIE.length + 1));
+  const cookie = readCookie(req, CODE_PAGE_COOKIE);
+  if (!cookie) return undefined;
+  const saved = new URLSearchParams(cookie);
   const email = saved.get("email");
   return email
     ? { purpose: saved.get("purpose") === "reset" ? "reset" : "login", email }
@@ -170,6 +180,13 @@ export function interactionRoutes(parts: Parts): Router {
       { mergeWithLastSubmission: false },
     );
     forgetCodePage(res, String(req.params.uid));
+    res.cookie(BROWSER_COOKIE, codes.recognise(subject), {
+      httpOnly: true,
+      path: "/interaction",
+      sameSite: "lax",
+      secure: secureCookies,
+      maxAge: BROWSER_LIFE * 1000,
+    });
     return returnTo;
   }
 
@@ -190,9 +207,16 @@ export function interactionRoutes(parts: Parts): Router {
 
       const account = await accounts.findByEmail(email);
       const subject = account && subjectOf(account);
-      const code = await codes.create(details.uid, purpose, email, subject);
-      if (!code) {
-        logEvent("code_limit_reached", { app: app.clientId });
+      const made = await codes.create({
+        uid: details.uid,
+        purpose,
+        email,
+        subject,
+        network: networkOf(req.ip),
+        browser: readCookie(req, BROWSER_COOKIE),
+      });
+      if ("limit" in made) {
+        logEvent("code_limit_reached", { app: app.clientId, limit: made.limit });
         await send(res, 429, "message", {
           title: texts.tooManyCodes,
           message: texts.tooManyCodesText,
@@ -202,7 +226,7 @@ export function interactionRoutes(parts: Parts): Router {
       }
       if (account) {
         // Don't wait for it: a slower reply, or an error, would show that the account exists.
-        mailer.sendCode(email, purpose, code, appName, res.locals.language).then(
+        mailer.sendCode(email, purpose, made.code, appName, res.locals.language).then(
           () => logEvent("code_sent", { app: app.clientId }),
           (error: Error) => logEvent("email_failed", { app: app.clientId, error: error.message }),
         );

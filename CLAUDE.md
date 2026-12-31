@@ -32,7 +32,8 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 
 - `src/accounts.ts`: the only code that reaches 1.0's accounts. It asks 1.0's private accounts API, `api/buwana2_accounts.php` in the 1.0 repository. A change to either side needs the same change in the other, and in `dev/accounts-api.ts`.
 - `src/claims.ts`: which details each scope gives an app, matching 1.0's `token.php`.
-- `src/email-codes.ts`: 5-digit codes for logging in and for password reset, with their limits (`email_codes_tb`). `src/email.ts` sends them through Mailgun; `dev/email-api.ts` stands in for it and shows emails in the terminal.
+- `src/address.ts`: what counts as one network address for the limits.
+- `src/email-codes.ts`: 5-digit codes for logging in and for password reset, with their limits (`LIMITS`, `email_codes_tb`). A limit must give the same answer whether or not the email has an account. `src/email.ts` sends them through Mailgun; `dev/email-api.ts` stands in for it and shows emails in the terminal.
 - `TEST_CODE` in `.env` is accepted in place of any emailed code. `readTestCode` in `src/config.ts` stops the server from starting with it unless the accounts API is local. Never weaken that check.
 - `src/oidc-store.ts`: oidc-provider's storage in `oidc_records_tb` (`db/schema.sql`). Token IDs are stored only as hashes.
 - `src/provider.ts`: oidc-provider's settings. `src/interactions.ts`: login and permission pages, from `views/`.

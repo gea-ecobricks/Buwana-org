@@ -25,6 +25,8 @@ export function createApp(
 
   const app = express();
   app.disable("x-powered-by");
+  // nginx runs on this computer, and always replaces the header that says who is calling.
+  app.set("trust proxy", "loopback");
   app.use("/assets", express.static(join(import.meta.dirname, "../public"), { maxAge: "1h" }));
 
   const secureCookies = config.issuer.startsWith("https:");

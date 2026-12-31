@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import ejs from "ejs";
 import type { ClientMetadata } from "oidc-provider";
+import { listApps } from "./landing.ts";
 import {
   directionOf,
   fill,
@@ -45,6 +46,7 @@ export function renderPage(view: string, data: PageData, visit: Visit): Promise<
     direction: directionOf(visit.language),
     languages: visit.here === undefined ? [] : languageLinks(visit.here),
     texts: textsIn(visit.language),
+    buwanaApps: listApps(visit.language, textsIn(visit.language)),
     fill,
     fillBold,
     fillLink,

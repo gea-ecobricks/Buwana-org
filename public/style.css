@@ -48,6 +48,10 @@
   --panel: light-dark(#e1e1e1, #181a26);
   --panel-line: light-dark(#0000001f, #ffffff1f);
   --settings: light-dark(#d5d5d5, #171928);
+  --settings-line: light-dark(#dcdcde, #181a26);
+  --glow: light-dark(#38baff80, #016191b3);
+  --app: light-dark(#0000000d, #ffffff0f);
+  --app-over: light-dark(#0000001f, #ffffff24);
   --footer: light-dark(#252b4d, #111735);
   --footer-text: light-dark(#a2cbe3, #7ea9c2);
   --error: light-dark(#a3221b, #ffb1aa);
@@ -55,6 +59,8 @@
   --sky: url("art/sky-day.svg");
   --menu-icon: url("art/main-menu.svg");
   --settings-icon: url("art/settings-icon.svg");
+  --settings-icon-over: url("art/settings-icon-over.svg");
+  --login-icon-over: url("art/login-icon-over.svg");
 }
 
 :root[data-theme="light"] {
@@ -66,6 +72,8 @@
   --sky: url("art/sky-night.svg");
   --menu-icon: url("art/main-menu-dark.svg");
   --settings-icon: url("art/settings-icon-dark.svg");
+  --settings-icon-over: url("art/settings-icon-over-dark.svg");
+  --login-icon-over: url("art/login-icon-over-white.svg");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -73,6 +81,8 @@
     --sky: url("art/sky-night.svg");
     --menu-icon: url("art/main-menu-dark.svg");
     --settings-icon: url("art/settings-icon-dark.svg");
+    --settings-icon-over: url("art/settings-icon-over-dark.svg");
+    --login-icon-over: url("art/login-icon-over-white.svg");
   }
 }
 
@@ -91,9 +101,13 @@
   white-space: nowrap;
 }
 
+/* Shows when someone pulls the page past its end, so it matches the top of the sky. */
+html {
+  background: var(--page-top);
+}
+
 body {
   margin: 0;
-  background: var(--footer);
   color: var(--text);
   font:
     1rem / 1.4 Mulish,
@@ -147,17 +161,23 @@ footer a {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  /* The settings wait beyond the edge, which must not make the page wider. */
+  overflow-x: clip;
   background:
     var(--sky) repeat-x bottom / contain,
     linear-gradient(var(--page-top), var(--page) 500px);
 }
 
 header {
+  position: relative;
+  z-index: 45;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 68px;
   margin-bottom: 40px;
+  /* Leaves room for the settings, and keeps the wordmark in the middle. */
+  padding-inline-end: 58px;
 }
 
 .icon {
@@ -174,14 +194,6 @@ header {
   background-size: 40px;
 }
 
-.settings-button {
-  border-start-start-radius: 12px;
-  border-end-start-radius: 12px;
-  background-color: var(--settings);
-  background-image: var(--settings-icon);
-  background-size: 30px;
-}
-
 .wordmark {
   flex: 1;
   min-width: 0;
@@ -192,11 +204,6 @@ header {
   height: 40px;
   max-width: 100%;
   margin-top: 14px;
-}
-
-/* Keeps the wordmark in the middle when there is no settings button. */
-header:has(.settings-button[hidden]) {
-  padding-inline-end: 58px;
 }
 
 main {
@@ -611,7 +618,273 @@ form:not(:has(#way-code:checked)) .for-code {
   }
 }
 
-/* The menu and the settings */
+/*
+ * The settings, with the sizes, colours and timing of 1.0. Page.js adds .open, which slides the bar
+ * out, and .grown, which opens one of its grids. The wrapper reaches the edge of the window, so that
+ * the bar doesn't slide away from under the mouse.
+ */
+.settings {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: -255px;
+  padding-inline-end: 10px;
+  transition: inset-inline-end 0.4s ease;
+}
+
+.settings.open {
+  inset-inline-end: 0;
+}
+
+.panel {
+  width: 300px;
+  border-radius: 12px;
+  background: var(--settings);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease;
+}
+
+.grown .panel {
+  box-shadow:
+    0 0 0 2px var(--settings-line),
+    0 10px 36px var(--glow);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 54px;
+  padding: 0 12px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.grown .controls {
+  border-color: var(--card-line);
+}
+
+.controls button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+/* Out of sight, so the keyboard skips them until the bar is out. */
+.controls button:not(.sprocket) {
+  visibility: hidden;
+  transition: visibility 0.4s;
+}
+
+.open .controls button {
+  visibility: visible;
+}
+
+.controls :is(.sprocket, .apps-button) {
+  width: 30px;
+  height: 30px;
+  background: center / contain no-repeat;
+}
+
+.controls .sprocket {
+  background-image: var(--settings-icon);
+}
+
+.controls .sprocket:hover {
+  background-image: var(--settings-icon-over);
+}
+
+.controls .apps-button {
+  background-image: url("art/login-icon.svg");
+}
+
+.controls .apps-button:hover {
+  background-image: var(--login-icon-over);
+}
+
+.controls .language-button {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: light-dark(#00000012, #0000001a);
+  font:
+    1.1rem Mulish,
+    Arial,
+    sans-serif;
+  transition: background 0.18s ease;
+}
+
+.controls .language-button:hover {
+  background: var(--app-over);
+}
+
+.controls .theme-switch {
+  position: relative;
+  width: 72px;
+  height: 32px;
+  border-radius: 16px;
+  background: #b7bbbd;
+  direction: ltr;
+}
+
+.theme-switch::before,
+.theme-switch::after {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff url("art/sun.svg") center / 16px no-repeat;
+  box-shadow:
+    0 2px 5px #00000026,
+    0 3px 8px #0000004d;
+  content: "";
+  transition: left 0.4s;
+}
+
+.theme-switch::after {
+  left: 44px;
+  background: url("art/moon.svg") center / 16px no-repeat;
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+.controls .theme-switch[aria-checked="true"] {
+  background: #4e5255;
+}
+
+.theme-switch[aria-checked="true"]::before {
+  left: 44px;
+  background-color: #cccccc;
+  background-image: url("art/moon.svg");
+  filter: invert(1);
+}
+
+.theme-switch[aria-checked="true"]::after {
+  left: 4px;
+  background-image: url("art/sun.svg");
+  filter: invert(1);
+}
+
+.drawer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.grown .drawer {
+  max-height: 800px;
+}
+
+.tiles {
+  display: none;
+  padding: 12px;
+}
+
+.tiles.shown {
+  display: block;
+  animation: fade-down 0.26s ease forwards;
+}
+
+.tiles.leaving {
+  display: block;
+  animation: fade-up 0.16s ease forwards;
+}
+
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fade-up {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.tiles h2 {
+  margin: 0;
+  padding: 0 4px 8px;
+  color: var(--soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+/* Spaces between letters break Arabic words apart. */
+.tiles h2:lang(ar) {
+  letter-spacing: 0;
+}
+
+.tiles ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 7px;
+  border-radius: 12px;
+  background: var(--app);
+  color: inherit;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.18s ease;
+}
+
+.tiles :is(a:hover, [aria-current]) {
+  background: var(--app-over);
+}
+
+.tiles img {
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.flag {
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+
+/* Without page.js, the mouse or the keyboard opens everything at once. */
+:root:not(.js) .theme-switch {
+  display: none;
+}
+
+:root:not(.js) .settings:is(:hover, :focus-within) {
+  inset-inline-end: 0;
+}
+
+:root:not(.js) .settings:is(:hover, :focus-within) .controls button {
+  visibility: visible;
+}
+
+:root:not(.js) .settings:is(:hover, :focus-within) .drawer {
+  max-height: 800px;
+}
+
+:root:not(.js) .tiles {
+  display: block;
+}
+
+/* The menu */
 
 [popover] {
   margin: 0;
@@ -715,127 +988,6 @@ form:not(:has(#way-code:checked)) .for-code {
   cursor: pointer;
 }
 
-#settings {
-  inset: 10px auto auto;
-  inset-inline-end: 0;
-  width: 300px;
-  max-width: calc(100vw - 20px);
-  padding: 12px;
-  border-start-start-radius: 12px;
-  border-end-start-radius: 12px;
-  background: var(--settings);
-  box-shadow: 0 0 24px #00a1f266;
-}
-
-/* As on 1.0: three tiles in a row, each with a flag. */
-#settings nav {
-  padding-top: 4px;
-}
-
-#settings h2 {
-  margin: 8px 4px;
-  font-size: 1rem;
-  font-weight: 500;
-}
-
-.languages {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-#settings .languages a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 4px 7px;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  background: light-dark(#0000000d, #ffffff0f);
-  color: inherit;
-  font-size: 0.85rem;
-  text-decoration: none;
-}
-
-#settings .languages a:hover {
-  background: light-dark(#0000001f, #ffffff24);
-}
-
-#settings .languages [aria-current] {
-  border-color: var(--input-line);
-}
-
-.flag {
-  font-size: 1.55rem;
-  line-height: 1.15;
-}
-
-.theme-switch[hidden] {
-  display: none;
-}
-
-.theme-switch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.track {
-  position: relative;
-  width: 72px;
-  height: 32px;
-  border-radius: 16px;
-  background: #b7bbbd;
-}
-
-.track::before,
-.track::after {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  font-size: 14px;
-  line-height: 24px;
-  content: "☀️";
-}
-
-.track::before {
-  background: #ffffff;
-  transition: left 0.4s;
-}
-
-.track::after {
-  left: 44px;
-  content: "🌙";
-}
-
-[aria-checked="true"] .track {
-  background: #4e5255;
-}
-
-[aria-checked="true"] .track::before {
-  left: 44px;
-  background: #cccccc;
-  content: "🌙";
-}
-
-[aria-checked="true"] .track::after {
-  left: 4px;
-  content: "☀️";
-}
-
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -909,7 +1061,14 @@ form:not(:has(#way-code:checked)) .for-code {
   .actions,
   .apps li,
   .ways .go,
-  .track::before {
+  .settings,
+  .panel,
+  .drawer,
+  .theme-switch::before {
     transition: none;
+  }
+
+  .tiles {
+    animation: none;
   }
 }

@@ -1,5 +1,6 @@
 // Small extras for Buwana's pages. Everything needed to log in works without this file.
 const root = document.documentElement;
+root.classList.add("js");
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches);
 
@@ -20,8 +21,63 @@ themeSwitch.addEventListener("click", () => {
 });
 systemDark.addEventListener("change", showTheme);
 showTheme();
-themeSwitch.hidden = false;
-document.querySelector(".settings-button").hidden = false;
+
+// The settings, as on 1.0. A mouse slides the bar out, and it slides back when the mouse leaves. A
+// click keeps it out until the next click on the sprocket or anywhere else.
+const settings = document.querySelector(".settings");
+const sprocket = settings.querySelector(".sprocket");
+const gridButtons = settings.querySelectorAll(".controls [aria-controls]");
+let kept = false;
+let leaving;
+
+function showGrid(button) {
+  for (const other of gridButtons) {
+    const grid = document.getElementById(other.getAttribute("aria-controls"));
+    const wasShown = grid.classList.contains("shown");
+    grid.classList.toggle("shown", other === button);
+    // Fades out, and keeps its place until the bar has shrunk. Another grid replaces it at once.
+    grid.classList.toggle("leaving", wasShown && !button);
+    if (wasShown) setTimeout(() => grid.classList.remove("leaving"), 420);
+    other.setAttribute("aria-expanded", String(other === button));
+  }
+  settings.classList.toggle("grown", Boolean(button));
+}
+
+function slide(open) {
+  clearTimeout(leaving);
+  settings.classList.toggle("open", open);
+  sprocket.setAttribute("aria-expanded", String(open));
+  if (open) return;
+  kept = false;
+  showGrid();
+}
+
+settings.addEventListener("pointerenter", (event) => {
+  if (event.pointerType === "mouse") slide(true);
+});
+settings.addEventListener("pointerleave", (event) => {
+  if (event.pointerType !== "mouse" || kept) return;
+  leaving = setTimeout(slide, 300, false);
+});
+sprocket.addEventListener("click", () => {
+  const close = kept;
+  slide(!close);
+  kept = !close;
+});
+for (const button of gridButtons) {
+  button.addEventListener("click", () => {
+    kept = true;
+    showGrid(button.getAttribute("aria-expanded") === "true" ? undefined : button);
+  });
+}
+document.addEventListener("click", ({ target }) => {
+  if (!settings.contains(target)) slide(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !settings.classList.contains("open")) return;
+  if (settings.contains(document.activeElement)) sprocket.focus();
+  slide(false);
+});
 
 for (const button of document.querySelectorAll(".show-password")) {
   const input = button.parentElement.querySelector("input");

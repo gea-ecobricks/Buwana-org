@@ -22,7 +22,33 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
         <source data-dark media="<%= dark %>" srcset="<%= app.look.wordmarkDark %>">
         <img src="<%= app.look.wordmark %>" alt="<%= app.name %>">
       </picture>
-      <button type="button" class="icon settings-button" popovertarget="settings" aria-label="<%= texts.settings %>"<% if (!languages.length) { %> hidden<% } %>></button>
+      <%# Moves as on 1.0: the bar slides out from the edge, then grows down to show one of its grids. %>
+      <div class="settings" role="group" aria-label="<%= texts.settings %>">
+        <div class="panel">
+          <div class="controls">
+            <button type="button" class="sprocket" aria-label="<%= texts.settings %>" aria-expanded="false"></button>
+            <% if (languages.length) { %><button type="button" class="language-button" aria-label="<%= texts.switchLanguage %>" aria-expanded="false" aria-controls="languages">🌐 <span lang="en"><%= language.toUpperCase() %></span></button><% } %>
+            <button type="button" class="apps-button" aria-label="<%= texts.buwanaApps %>" aria-expanded="false" aria-controls="buwana-apps"></button>
+            <button type="button" role="switch" class="theme-switch" aria-label="<%= texts.darkMode %>" aria-checked="<%= theme === "dark" %>"></button>
+          </div>
+          <div class="drawer">
+            <% if (languages.length) { %><nav id="languages" class="tiles" aria-labelledby="languages-title">
+              <h2 id="languages-title"><%= texts.switchLanguage %></h2>
+              <ul>
+                <% for (const { code, name, flag, href } of languages) { %><li><a href="<%= href %>" lang="<%= code %>" hreflang="<%= code %>"<% if (code === language) { %> aria-current="true"<% } %>><span class="flag" aria-hidden="true"><%= flag %></span><%= name %></a></li>
+                <% } %>
+              </ul>
+            </nav><% } %>
+            <nav id="buwana-apps" class="tiles" aria-labelledby="apps-title">
+              <h2 id="apps-title"><%= texts.buwanaApps %></h2>
+              <ul>
+                <% for (const { name, icon, slogan, login } of buwanaApps) { if (login) { %><li><a href="<%= login %>" target="_blank" rel="noopener" title="<%= slogan %>"><img src="/assets/art/apps/<%= icon %>" alt="" width="52" height="52" loading="lazy"><%= name %></a></li>
+                <% } } %>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
     </header>
     <nav id="menu" popover aria-label="<%= texts.menu %>">
       <button type="button" class="close" popovertarget="menu" aria-label="<%= texts.close %>">✕</button>
@@ -39,16 +65,6 @@ const dark = theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefer
       </ul>
       <p class="by"><%= texts.authenticationBy %></p>
     </nav>
-    <div id="settings" popover role="group" aria-label="<%= texts.settings %>">
-      <button type="button" role="switch" class="theme-switch" aria-checked="<%= theme === "dark" %>" hidden><span class="track"></span><%= texts.darkMode %></button>
-      <% if (languages.length) { %><nav aria-labelledby="languages">
-        <h2 id="languages"><%= texts.switchLanguage %></h2>
-        <ul class="languages">
-          <% for (const { code, name, flag, href } of languages) { %><li><a href="<%= href %>" lang="<%= code %>" hreflang="<%= code %>"<% if (code === language) { %> aria-current="true"<% } %>><span class="flag" aria-hidden="true"><%= flag %></span><%= name %></a></li>
-          <% } %>
-        </ul>
-      </nav><% } %>
-    </div>
     <main<% if (locals.landing) { %> class="landing"<% } %>>
       <% if (locals.landing) { %><img class="landing-banner" src="/assets/art/landing-banner.webp" alt="" width="1000" height="413"><% } else { %><picture class="banner">
         <source data-dark media="<%= dark %>" srcset="<%= app.look.bannerDark %>">

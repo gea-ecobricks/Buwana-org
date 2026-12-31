@@ -5,6 +5,16 @@ import { type Adapter, type AdapterPayload, errors } from "oidc-provider";
 const now = () => Math.floor(Date.now() / 1000);
 const hash = (id: string) => createHash("sha256").update(id).digest("hex");
 
+/** Whether a record belongs to a login that a password reset has ended. */
+function isEnded(payload: AdapterPayload, resetAt: number | null): boolean {
+  if (resetAt === null) return false;
+  // When the login began. Saving a session or token again doesn't change it.
+  const loginTime = payload.loginTs ?? payload.authTime;
+  if (loginTime !== undefined) return loginTime <= resetAt;
+  // Grants and access tokens only know when they were made, which can be the second of the reset.
+  return (payload.iat ?? 0) < resetAt;
+}
+
 /**
  * Keeps oidc-provider's sessions, codes, tokens and grants in 2.0's database.
  * A token's ID is the token itself, so only its hash is stored: someone who reads the
@@ -13,11 +23,13 @@ const hash = (id: string) => createHash("sha256").update(id).digest("hex");
 export function createStore(db: Pool): (model: string) => Adapter {
   async function findOne(where: string, values: string[]): Promise<AdapterPayload | undefined> {
     const [rows] = await db.execute<RowDataPacket[]>(
-      `SELECT payload, consumed_at FROM oidc_records_tb WHERE ${where} AND expires_at > ? LIMIT 1`,
+      `SELECT payload, consumed_at, reset_at
+         FROM oidc_records_tb LEFT JOIN login_resets_tb ON subject = account_id
+        WHERE ${where} AND expires_at > ? LIMIT 1`,
       [...values, now()],
     );
     const row = rows[0];
-    if (!row) return undefined;
+    if (!row || isEnded(row.payload, row.reset_at)) return undefined;
     return { ...row.payload, ...(row.consumed_at !== null && { consumed: row.consumed_at }) };
   }
 
@@ -80,14 +92,23 @@ export function createStore(db: Pool): (model: string) => Adapter {
 /**
  * Logs a person out everywhere, and cancels their tokens and grants.
  * A login that has been accepted but not finished would open a new session, so it goes too.
+ * Returns the earliest login time that is accepted from now on.
  */
-export async function endLogins(db: Pool, subject: string): Promise<void> {
+export async function endLogins(db: Pool, subject: string): Promise<number> {
+  const time = now();
+  // First, so that nothing saved during the deletion counts.
+  await db.execute(
+    `INSERT INTO login_resets_tb (subject, reset_at) VALUES (?, ?) AS new
+     ON DUPLICATE KEY UPDATE reset_at = GREATEST(login_resets_tb.reset_at, new.reset_at)`,
+    [subject, time],
+  );
   await db.execute("DELETE FROM oidc_records_tb WHERE account_id = ?", [subject]);
   await db.execute(
     `DELETE FROM oidc_records_tb
       WHERE model = 'Interaction' AND payload->>'$.result.login.accountId' = ?`,
     [subject],
   );
+  return time + 1;
 }
 
 export async function deleteExpired(db: Pool): Promise<void> {

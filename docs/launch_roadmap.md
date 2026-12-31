@@ -130,7 +130,7 @@ Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 - [x] Send `idauth` as `none` and `account_type` as `member` from the first day
 - [ ] Carry each person's language and light or dark setting, as 1.0 does. Apps receive both; Buwana's own pages don't use them yet
 - [x] Limit wrong passwords for each account, and log security events without personal details
-- [ ] Limit attempts from each network address
+- [ ] Limit attempts from each network address, and emailed codes overall. **Needed before real accounts use codes:** today, anyone who knows an email can use up its 10 codes a day, and someone guessing across thousands of accounts would sometimes succeed
 - [ ] Run the [OpenID conformance tests](https://openid.net/certification/) as part of the automatic checks
 
 **Done when**

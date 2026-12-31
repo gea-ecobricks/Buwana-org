@@ -18,6 +18,14 @@ CREATE TABLE IF NOT EXISTS oidc_records_tb (
   KEY idx_expires (expires_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
+-- When each person's logins were last ended. A request that was already running then can still save
+-- an older session or token, so those are refused when they are read.
+CREATE TABLE IF NOT EXISTS login_resets_tb (
+  subject  VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  reset_at BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (subject)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
 -- Codes sent by email, for logging in and for choosing a new password. Rows are kept for a day,
 -- to limit how many codes an email can be sent. A row without a subject is for an unknown email.
 CREATE TABLE IF NOT EXISTS email_codes_tb (

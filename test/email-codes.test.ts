@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, describe, test } from "node:test";
-import type { Pool, RowDataPacket } from "mysql2/promise";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { text } from "node:stream/consumers";
+import { after, before, beforeEach, describe, type TestContext, test } from "node:test";
+import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { TEST_PASSWORD } from "../dev/accounts-api.ts";
 import type { Email } from "../dev/email-api.ts";
 import { createAccounts } from "../src/accounts.ts";
@@ -13,13 +17,14 @@ const BUDI = "budi@example.org";
 
 type Page = Awaited<ReturnType<Browser["open"]>>;
 
-function authUrl(issuer: string): URL {
+function authUrl(issuer: string, more: Record<string, string> = {}): URL {
   const url = new URL("/auth", issuer);
   url.search = new URLSearchParams({
     client_id: "server-app",
     redirect_uri: CALLBACK,
     response_type: "code",
     scope: "openid buwana:basic",
+    ...more,
   }).toString();
   return url;
 }
@@ -203,6 +208,142 @@ describe("email codes", () => {
       await accountsApi({ after: (fn: unknown) => cleanups.push(fn as () => unknown) } as never),
     );
     assert.ok(await accounts.logIn(MAYA, TEST_PASSWORD));
+  });
+});
+
+describe("resets that meet other requests or faults", () => {
+  /** Passes questions on to the accounts API. `meddle` runs once the API has answered. */
+  async function startWithMeddler(
+    t: TestContext,
+    label: string,
+    meddle: (action: string) => Promise<"lose the reply" | undefined>,
+  ) {
+    const real = await accountsApi(t);
+    const proxy = createServer(async (req, res) => {
+      const body = await text(req);
+      const reply = await fetch(real.url, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-buwana-key": real.key },
+        body,
+      });
+      const answer = await reply.text();
+      if ((await meddle(JSON.parse(body).action)) === "lose the reply") res.destroy();
+      else res.writeHead(reply.status).end(answer);
+    });
+    proxy.listen(0, "127.0.0.1");
+    await once(proxy, "listening");
+    t.after(() => {
+      proxy.closeAllConnections();
+      proxy.close();
+    });
+    const url = `http://127.0.0.1:${(proxy.address() as AddressInfo).port}/`;
+    return startServer(t, label, { api: { url, key: real.key }, testCode: "DAPAY" });
+  }
+
+  const nothing = async () => undefined;
+
+  // The password stays the same, because 1.0's real test accounts keep a change.
+  async function reset(browser: Browser, start: URL) {
+    const page = await browser.submit(await browser.open(start), "/reset", { email: MAYA });
+    const choose = await browser.submit(page, "/check-code", { code: "DAPAY" });
+    return browser.submit(choose, "/new-password", { password: TEST_PASSWORD });
+  }
+
+  async function logIn(browser: Browser, issuer: string) {
+    const page = await browser.open(authUrl(issuer));
+    return browser.submit(page, "/login", { email: MAYA, password: TEST_PASSWORD });
+  }
+
+  test("a session saved again by a slow request stays ended", async (t) => {
+    const { issuer, db } = await startWithMeddler(t, "slowsession", nothing);
+    const intruder = new Browser(issuer);
+    await intruder.submit(await logIn(intruder, issuer), "/connect");
+    assert.equal((await intruder.open(authUrl(issuer))).html, "");
+    await db.query("CREATE TABLE copy_tb AS SELECT * FROM oidc_records_tb");
+
+    assert.match((await reset(new Browser(issuer), authUrl(issuer))).html, /logged in as/);
+    const columns = "model, id_hash, payload, grant_id, uid, consumed_at, expires_at";
+    const [saved] = await db.query<ResultSetHeader>(
+      `INSERT INTO oidc_records_tb (${columns}) SELECT ${columns} FROM copy_tb
+        WHERE model IN ('Session', 'Grant')`,
+    );
+    assert.ok(saved.affectedRows >= 2);
+    assert.match((await intruder.open(authUrl(issuer))).html, /Log in to Server App/);
+  });
+
+  test("an old password checked just before a reset doesn't log in after it", async (t) => {
+    let checked = () => {};
+    let release = () => {};
+    const passwordChecked = new Promise<void>((resolve) => {
+      checked = resolve;
+    });
+    const resetDone = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { issuer } = await startWithMeddler(t, "slowlogin", async (action) => {
+      if (action === "log_in") {
+        checked();
+        await resetDone;
+      }
+      return undefined;
+    });
+    const intruder = new Browser(issuer);
+    const login = logIn(intruder, issuer);
+    await passwordChecked;
+    await reset(new Browser(issuer), authUrl(issuer));
+    // Login times count in whole seconds, and the login must not be saved by a coincidence.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    release();
+    assert.doesNotMatch((await login).html, /logged in as/);
+    assert.match((await intruder.open(authUrl(issuer))).html, /Log in to Server App/);
+  });
+
+  test("works in a browser that is logged in, when the app asks for a fresh login", async (t) => {
+    const { issuer } = await startWithMeddler(t, "freshlogin", nothing);
+    const browser = new Browser(issuer);
+    await browser.submit(await logIn(browser, issuer), "/connect");
+    const done = await reset(browser, authUrl(issuer, { prompt: "login" }));
+    assert.match(done.html, /logged in as <strong>Maya/);
+    const { url } = await browser.submit(done, "/connect");
+    assert.ok(url.searchParams.get("code"));
+  });
+
+  test("can be sent again when the logins couldn't be ended", async (t) => {
+    const { issuer, db } = await startWithMeddler(t, "faultyend", nothing);
+    const intruder = new Browser(issuer);
+    await intruder.submit(await logIn(intruder, issuer), "/connect");
+
+    await db.query("RENAME TABLE login_resets_tb TO away_tb");
+    await db.query(
+      "CREATE TABLE login_resets_tb (subject VARCHAR(255), reset_at BIGINT, CHECK (reset_at < 0))",
+    );
+    const browser = new Browser(issuer);
+    const failed = await reset(browser, authUrl(issuer));
+    assert.equal(failed.status, 503);
+    assert.match(failed.html, /enter your new password again/);
+
+    await db.query("DROP TABLE login_resets_tb");
+    await db.query("RENAME TABLE away_tb TO login_resets_tb");
+    const done = await browser.submit(failed, "/new-password", { password: TEST_PASSWORD });
+    assert.match(done.html, /logged in as <strong>Maya/);
+    assert.match((await intruder.open(authUrl(issuer))).html, /Log in to Server App/);
+  });
+
+  test("ends the logins even if 1.0's reply is lost", async (t) => {
+    let lose = true;
+    const { issuer } = await startWithMeddler(t, "lostreply", async (action) =>
+      action === "set_password" && lose ? "lose the reply" : undefined,
+    );
+    const intruder = new Browser(issuer);
+    await intruder.submit(await logIn(intruder, issuer), "/connect");
+    const browser = new Browser(issuer);
+    const failed = await reset(browser, authUrl(issuer));
+    assert.equal(failed.status, 503);
+    assert.match((await intruder.open(authUrl(issuer))).html, /Log in to Server App/);
+
+    lose = false;
+    const done = await browser.submit(failed, "/new-password", { password: TEST_PASSWORD });
+    assert.match(done.html, /logged in as <strong>Maya/);
   });
 });
 

@@ -1,7 +1,7 @@
 import express, { type NextFunction, type Request, type Response, Router } from "express";
 import type Provider from "oidc-provider";
 import { errors } from "oidc-provider";
-import { type Accounts, isGoodPassword, subjectOf } from "./accounts.ts";
+import { type Account, type Accounts, isGoodPassword, subjectOf } from "./accounts.ts";
 import type { Mailer } from "./email.ts";
 import type { EmailCodes, Purpose } from "./email-codes.ts";
 import { logEvent } from "./log.ts";
@@ -19,11 +19,13 @@ type Parts = {
   accounts: Accounts;
   codes: EmailCodes;
   mailer: Mailer;
-  endLogins: (subject: string) => Promise<void>;
+  /** Returns the earliest login time that is accepted from now on. */
+  endLogins: (subject: string) => Promise<number>;
   /** Shows phones a number pad for codes. */
   digitsOnly: boolean;
 };
 
+const now = () => Math.floor(Date.now() / 1000);
 const textOf = (value: unknown) => (typeof value === "string" ? value : "");
 
 /** The pages people see in the middle of a login. The cookie for each login is checked by the library. */
@@ -69,6 +71,7 @@ export function interactionRoutes(parts: Parts): Router {
   router.post("/:uid/login", form, async (req, res) => {
     const { details, app, appName } = await load(req, res, "login");
     const { email, password } = req.body ?? {};
+    const startedAt = now();
     const credential = typeof email === "string" ? email.trim() : "";
     const account =
       credential && typeof password === "string" && password
@@ -86,14 +89,18 @@ export function interactionRoutes(parts: Parts): Router {
       return;
     }
     logEvent("login_succeeded", { app: app.clientId });
-    await finishLogin(req, res, subjectOf(account));
+    await finishLogin(req, res, subjectOf(account), startedAt);
   });
 
-  function finishLogin(req: Request, res: Response, subject: string) {
+  /**
+   * `ts` is when the person began to prove who they are, not when that was accepted. If their
+   * password is reset in between, the login is then refused.
+   */
+  function finishLogin(req: Request, res: Response, subject: string, ts: number) {
     return provider.interactionFinished(
       req,
       res,
-      { login: { accountId: subject } },
+      { login: { accountId: subject, ts } },
       { mergeWithLastSubmission: false },
     );
   }
@@ -141,6 +148,7 @@ export function interactionRoutes(parts: Parts): Router {
 
   router.post("/:uid/check-code", form, async (req, res) => {
     const { details, app } = await load(req, res, "login");
+    const startedAt = now();
     const accepted = await codes.check(details.uid, textOf(req.body?.code));
     if (!accepted) {
       logEvent("code_refused", { app: app.clientId });
@@ -163,7 +171,7 @@ export function interactionRoutes(parts: Parts): Router {
       return;
     }
     logEvent("login_succeeded", { app: app.clientId });
-    await finishLogin(req, res, accepted.subject);
+    await finishLogin(req, res, accepted.subject, startedAt);
   });
 
   router.post("/:uid/new-password", form, async (req, res) => {
@@ -171,22 +179,38 @@ export function interactionRoutes(parts: Parts): Router {
     const subject = await codes.findReset(details.uid);
     if (!subject) throw new errors.SessionNotFound("no accepted code for this login");
     const password = textOf(req.body?.password);
+    const page = { title: "Choose a new password", uid: details.uid };
     if (!isGoodPassword(password)) {
-      await send(res, 400, "new-password", {
-        title: "Choose a new password",
-        uid: details.uid,
-        failed: true,
-      });
+      await send(res, 400, "new-password", { ...page, failed: true });
       return;
     }
-    if (!(await accounts.setPassword(subject, password))) {
-      throw new errors.SessionNotFound("no account for this reset");
+
+    // This login may belong to a session that is about to end. It must outlive it.
+    if (details.session?.uid) {
+      const { uid, ...session } = details.session;
+      details.session = session as typeof details.session;
+      await details.save(details.exp - now());
     }
-    // Whoever knew the old password must not stay logged in.
-    await codes.cancelAll(subject);
-    await endLogins(subject);
+    let account: Account | undefined;
+    let loginTime: number;
+    try {
+      try {
+        account = await accounts.setPassword(subject, password);
+      } finally {
+        // Whoever knew the old password must not stay logged in. If 1.0's reply was lost, the
+        // password may have changed all the same.
+        loginTime = await endLogins(subject);
+      }
+      // Last, so that the person can send the form again if anything above fails.
+      await codes.cancelAll(subject);
+    } catch (error) {
+      logEvent("password_reset_failed", { app: app.clientId, error: (error as Error).message });
+      await send(res, 503, "new-password", { ...page, failed: false, retry: true });
+      return;
+    }
+    if (!account) throw new errors.SessionNotFound("no account for this reset");
     logEvent("password_reset", { app: app.clientId });
-    await finishLogin(req, res, subject);
+    await finishLogin(req, res, subject, loginTime);
   });
 
   // All or nothing: a person agrees to everything the app asks for, or doesn't connect.

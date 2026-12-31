@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (server, domain; 1.0's accounts API is deployed but switched off until the server exists) and Phase 1 has begun: core login, email codes and password reset work against made-up accounts. Sign-up doesn't exist yet.
+This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (the server is set up, but HTTPS, backups and the link to 1.0 aren't finished; 1.0's accounts API is deployed but switched off) and Phase 1 has begun: core login, email codes and password reset work against made-up accounts. Sign-up doesn't exist yet.
 
 - `README.md`: purpose, history and a summary of the planned design.
 - `docs/architecture.md`: the full design, including tables, tokens, guests, watersheds, IDauth, the app manager and 3.0 groundwork.
@@ -39,6 +39,8 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 - Apps come from the JSON file in `APPS_FILE` until the app manager exists.
 - `dev/accounts-api.ts`: a stand-in for that API, with made-up people. With `TEST_ACCOUNTS_API_URL` set, `npm test` uses 1.0's real PHP code instead (see `README.md`).
 - `schema/` (not in Git, because this repository is public): the structure of 1.0's whole database.
+- `deploy/`: the server's nginx, service and release files. See `deploy/README.md`. Merging changes there doesn't change the server until someone runs `deploy/set-up-server.sh`. Never put a secret in it.
+- `db/changes/`: changes for databases that already exist. Any change to `db/schema.sql` needs one too.
 - `src/log.ts`: security events. Never log names, emails, IDs, codes or tokens.
 
 ## Architecture

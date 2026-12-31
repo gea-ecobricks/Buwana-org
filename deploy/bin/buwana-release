@@ -1,0 +1,111 @@
+#!/bin/bash
+# Puts a version of Buwana 2.0 on one copy. Only versions that are on main, and whose checks have
+# passed on GitHub, are accepted. If the new version doesn't answer, the previous one comes back.
+# Usage: buwana-release <live|test> [commit]     the newest version on main, unless you name one
+#        buwana-release <live|test> --if-new     does nothing if that version is already there
+#        buwana-release <live|test> --status     shows which version is there
+# Installed as /usr/local/sbin/buwana-release.
+set -euo pipefail
+PATH=/opt/node26/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+cd /
+
+REPOSITORY=gea-ecobricks/Buwana-org
+REPO=/srv/buwana/repo.git
+KEEP=5
+
+copy=${1:-}
+wanted=${2:-main}
+case $copy in
+  live) port=3300 ;;
+  test) port=3310 ;;
+  *) echo "Usage: buwana-release <live|test> [commit | --if-new | --status]" >&2; exit 2 ;;
+esac
+[[ $# -le 2 && $wanted =~ ^(main|--if-new|--status|[0-9a-f]{7,40})$ ]] || { echo "That isn't a commit" >&2; exit 2; }
+[[ $EUID -eq 0 ]] || { echo "Run this with sudo" >&2; exit 1; }
+
+home=/srv/buwana/$copy
+current=$(basename "$(readlink "$home/current" || true)")
+if [[ $wanted == --status ]]; then
+  echo "$copy: ${current:-nothing yet}, $(systemctl is-active "buwana-$copy" || true)"
+  exit 0
+fi
+
+exec 9> /run/buwana-release.lock
+flock -w 300 9 || { echo "Another release is still running" >&2; exit 1; }
+
+# Fetching and npm run as an account with no access to settings or databases.
+build() { runuser -u buwana-build -- env -i PATH="$PATH" HOME=/var/cache/buwana-build "$@"; }
+
+[[ -e $REPO/HEAD ]] || build git clone --quiet --bare "https://github.com/$REPOSITORY.git" "$REPO"
+build git -C "$REPO" fetch --quiet --prune origin "+refs/heads/main:refs/heads/main"
+[[ $wanted == --if-new ]] && revision=main || revision=$wanted
+commit=$(build git -C "$REPO" rev-parse --verify --quiet "$revision^{commit}") || { echo "No such commit" >&2; exit 1; }
+build git -C "$REPO" merge-base --is-ancestor "$commit" main || { echo "$commit isn't on main" >&2; exit 1; }
+
+if [[ $wanted == --if-new ]]; then
+  [[ $commit == "$current" ]] && exit 0
+  # A version that failed isn't tried again and again. Name its commit to retry it.
+  [[ -e $home/failed-$commit ]] && exit 0
+fi
+
+# Every check on GitHub must have finished and passed.
+checks=$(curl --fail --silent --show-error --max-time 20 \
+  "https://api.github.com/repos/$REPOSITORY/commits/$commit/check-runs?app_id=15368&per_page=100" |
+  node -e '
+    const { check_runs: runs } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    const required = runs.some((run) => run.name === "checks");
+    if (!required || runs.some((run) => run.status !== "completed")) console.log("waiting");
+    else console.log(runs.every((run) => ["success", "skipped", "neutral"].includes(run.conclusion)) ? "passed" : "failed");
+  ')
+if [[ $checks != passed ]]; then
+  echo "$commit: checks on GitHub are $checks"
+  [[ $wanted == --if-new && $checks == waiting ]] && exit 0
+  exit 1
+fi
+
+release=$home/releases/$commit
+if [[ ! -e $release/.ready ]]; then
+  # Left over from a release that was interrupted. $commit is always 40 letters and numbers here.
+  [[ -d $release ]] && rm -rf -- "${home:?}/releases/${commit:?}"
+  build mkdir "$release"
+  build git -C "$REPO" archive "$commit" | build tar -x -C "$release"
+  # Packages may not run their own install scripts.
+  build npm --prefix "$release" ci --omit=dev --ignore-scripts --no-audit --no-fund --no-update-notifier --loglevel=error
+  build chmod -R u=rwX,g=rX,o= "$release"
+  build touch "$release/.ready"
+fi
+
+/usr/local/sbin/buwana-database "$copy" "$release"
+
+switch() {
+  ln -sfn "releases/$1" "$home/current.new"
+  mv -T "$home/current.new" "$home/current"
+  systemctl restart "buwana-$copy"
+}
+answers() {
+  for _ in {1..20}; do
+    sleep 1
+    curl --fail --silent --max-time 3 --output /dev/null "http://127.0.0.1:$port/.well-known/openid-configuration" \
+      && systemctl is-active --quiet "buwana-$copy" && return 0
+  done
+  return 1
+}
+
+switch "$commit"
+if ! answers; then
+  touch "$home/failed-$commit"
+  echo "$copy: $commit doesn't answer. See: journalctl -u buwana-$copy" >&2
+  if [[ -n $current && $current != "$commit" ]]; then
+    switch "$current"
+    answers && echo "$copy: went back to $current" >&2 || echo "$copy: $current doesn't answer either" >&2
+  fi
+  exit 1
+fi
+rm -f -- "$home/failed-$commit"
+echo "$copy: now on $commit"
+
+# Keep the last few versions, and always the one before this.
+mapfile -t old < <(find "$home/releases" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' | sort -rn |
+  cut -d' ' -f2 | grep -xE '[0-9a-f]{40}' | grep -vxF -e "$commit" -e "${current:-none}" | tail -n +$((KEEP - 1)))
+for name in "${old[@]}"; do rm -rf -- "${home:?}/releases/${name:?}"; done

@@ -1,0 +1,8 @@
+[Unit]
+Description=Put the newest checked version of Buwana 2.0 on the test copy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/buwana-release test --if-new

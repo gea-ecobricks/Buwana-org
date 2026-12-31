@@ -51,7 +51,7 @@
   "continue": "Weiter",
   "sendNewCode": "Neuen Code senden",
   "tooManyCodes": "Zu viele Codes",
-  "tooManyCodesText": "An diese E-Mail wurden zu viele Codes geschickt. Bitte versuche es später noch einmal.",
+  "tooManyCodesText": "Es wurden zu viele Codes angefordert. Bitte versuche es später noch einmal oder melde dich mit deinem Passwort an.",
 
   "chooseNewPassword": "Wähle ein neues Passwort",
   "passwordRule": "Verwende mindestens 8 und höchstens 72 Zeichen. Das ändert dein Passwort für alle Buwana-Apps.",

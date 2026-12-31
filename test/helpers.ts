@@ -118,9 +118,12 @@ export async function startServer(
 export class Browser {
   #cookies = new Map<string, { value: string; path: string; maxAge?: number }>();
   #issuer: string;
+  #address: string;
 
-  constructor(issuer: string) {
+  /** The app believes the address, as it does when nginx sends it. */
+  constructor(issuer: string, address = "192.0.2.1") {
     this.#issuer = issuer;
+    this.#address = address;
   }
 
   async #request(url: URL, form?: Record<string, string>): Promise<Response> {
@@ -130,7 +133,7 @@ export class Browser {
       .join("; ");
     const response = await fetch(url, {
       redirect: "manual",
-      headers: { cookie },
+      headers: { cookie, "x-forwarded-for": this.#address },
       ...(form && { method: "POST", body: new URLSearchParams(form) }),
     });
     for (const line of response.headers.getSetCookie()) {

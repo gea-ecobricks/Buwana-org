@@ -41,7 +41,7 @@ AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move
 | `buwana.org` | Shows the landing page over HTTPS. The test copy is at `test.buwana.org` |
 | Link to 1.0's accounts | A private accounts API is reviewed, deployed to 1.0 and checked live. No real account has been read through it yet. It is switched off until 2.0 has a server |
 
-**Next step:** limit emailed codes overall, and review the new actions in 1.0's accounts API. Backups, Mike O'Flanagan's access and the link to 1.0 are still open in Phase 0.
+**Next step:** run the OpenID conformance tests, and review the new actions in 1.0's accounts API. Backups, Mike O'Flanagan's access and the link to 1.0 are still open in Phase 0.
 
 ## 3. How we work
 
@@ -134,7 +134,9 @@ Design: [Accounts](architecture.md#accounts), [Tokens](architecture.md#tokens)
 - [ ] Have someone who speaks each language check its texts in `texts/`. Most of the wording is new, and was drafted by AI
 - [x] Build the landing page at `buwana.org` from 1.0's: its banner, its introduction and its grid of apps. The apps' links still lead to 1.0, and change as each one moves
 - [x] Limit wrong passwords for each account, and log security events without personal details
-- [ ] Limit attempts from each network address, and emailed codes overall. **Needed before real accounts use codes:** today, anyone who knows an email can use up its 10 codes a day, and someone guessing across thousands of accounts would sometimes succeed
+- [x] Limit emailed codes for each network address and overall, and give browsers where a person has logged in before a limit of their own, so that strangers can't use up their codes
+- [ ] Raise the overall limit on codes as apps move, above all before GoBrik, and watch the log for `code_limit_reached`
+- [ ] Limit wrong passwords from each network address across accounts. nginx allows 30 sent forms a minute, which slows guessing but doesn't stop it
 - [ ] Run the [OpenID conformance tests](https://openid.net/certification/) as part of the automatic checks
 
 **Done when**

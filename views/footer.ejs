@@ -12,12 +12,32 @@
       <img src="/assets/art/vision-day.webp" alt="<%= texts.visionImage %>" width="1280" height="532" loading="lazy">
     </picture>
     <p class="vision"><%= texts.vision %></p>
-    <p><%- fillLink(texts.regen, "https://ecobricks.org/en/regenreports.php", texts.regenLink) %></p>
-    <p><%- fillLinks(texts.noBigTech, { link: ["https://ecobricks.org/about.php", texts.noBigTechLink], host: ["https://dewaweb.com/", texts.hostLink] }) %></p>
-    <p>↳ <a href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">github.com/gea-ecobricks/Buwana-org</a></p>
-    <p><%= texts.copyright %></p>
-    <p><%= texts.attribution %></p>
-    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener"><img src="/assets/art/cc-by-sa.svg" alt="Creative Commons BY-SA 4.0" width="200" height="45" loading="lazy"></a>
+    <div class="columns">
+      <div>
+        <p><%- fillLink(texts.regen, "https://ecobricks.org/en/regenreports.php", texts.regenLink) %></p>
+        <%# Page.js measures the page and fills this in. %>
+        <p class="carbon" hidden>
+          <a href="https://sustainablewebdesign.org/estimating-digital-emissions/" target="_blank" rel="noopener"><span class="grams" data-fill="<%= fill(texts.carbonPerView, { grams: "#" }) %>"></span><span class="grams rating" data-fill="<%= fill(texts.carbonRating, { rating: "#" }) %>"></span></a>
+          <span data-fill="<%= fill(texts.carbonCompared, { percent: "#" }) %>"></span>
+        </p>
+      </div>
+      <div>
+        <p><%- fillLinks(texts.noBigTech, { link: ["https://ecobricks.org/about.php", texts.noBigTechLink], host: ["https://dewaweb.com/", texts.hostLink] }) %></p>
+        <p>↳ <a href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">github.com/gea-ecobricks/Buwana-org</a></p>
+      </div>
+      <div>
+        <p><%= texts.copyright %></p>
+        <p><%= texts.attribution %></p>
+      </div>
+    </div>
+    <%
+    const virtues = { openSource: "open-source", creativeCommons: "creative-commons", accessibility: "accessibility", accounting: "accounting", ethics: "ethics", forEarth: "for-earth", carbon: "carbon", biodiversity: "biodiversity", spiral: "spiral" };
+    %>
+    <ul class="virtues">
+      <% for (const [virtue, file] of Object.entries(virtues)) { const { name, text } = texts.virtues[virtue]; %><li class="virtue<% if (virtue === "ethics") { %> center<% } %>">
+        <% if (virtue === "creativeCommons") { %><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener"><% } %><img src="/assets/art/virtues/<%= file %>.svg" alt="<%= name %>" title="<%= text %>" width="44" height="44" loading="lazy"><% if (virtue === "creativeCommons") { %></a><% } %>
+      </li><% } %>
+    </ul>
   </footer>
 </body>
 </html>

@@ -21,11 +21,49 @@
   "visionImage": "灰色城市与绿色村庄之间的一条河",
   "regen": "我们追踪并公开我们的净绿色生态影响。查看我们的{link}。",
   "regenLink": "再生报告",
+  "carbonPerView": "每次浏览 {grams} 克 CO₂",
+  "carbonRating": "评级 {rating}",
+  "carbonCompared": "比 {percent}% 的网页更轻",
   "noBigTech": "我们不使用任何大型科技公司的平台、数据库或网络服务。Buwana.org 托管在 {host} 位于印度尼西亚的 VPS 服务器上。Buwana 是{link}的开源项目。在 GitHub 上查看它的源代码：",
   "noBigTechLink": "全球生态砖联盟",
   "hostLink": "DewaWeb",
   "copyright": "Buwana、GEA、Earthen、AES 和 GoBrik 的标志、徽章和文字标识由全球生态砖联盟享有版权，2010-2026。文字教育内容采用知识共享 署名-相同方式共享 4.0 国际许可协议。",
   "attribution": "使用时请注明出处“The Global Ecobrick Alliance, ecobricks.org”，并采用相同的许可协议。Buwana 的 TypeScript 代码依据开源的 GNU 通用公共许可证 v3.0 开发。",
+  "virtues": {
+    "openSource": {
+      "name": "开源",
+      "text": "Buwana 的代码是开源的，任何人都可以学习、改进和复制。"
+    },
+    "creativeCommons": {
+      "name": "知识共享",
+      "text": "我们的文字内容以知识共享许可协议分享，供他人使用和再创作。"
+    },
+    "accessibility": {
+      "name": "无障碍",
+      "text": "我们努力向所有人开放，无论年龄、性别、能力或所在地。"
+    },
+    "accounting": { "name": "生态核算", "text": "我们核算自身的灰色与绿色生态影响，并予以公开。" },
+    "ethics": {
+      "name": "Earthen 伦理曼陀罗",
+      "text": "Buwana 以 Earthen 伦理的再生原则为根基和指引。"
+    },
+    "forEarth": {
+      "name": "为地球的事业",
+      "text": "全球生态砖联盟是一家非营利机构，将所有盈余用于生态公益。"
+    },
+    "carbon": {
+      "name": "碳封存",
+      "text": "地球不断把游离的碳汇集起来长期储存。我们努力以它为榜样。"
+    },
+    "biodiversity": {
+      "name": "激发生物多样性",
+      "text": "地球激发了促进多样化的进程，我们也可以做到。"
+    },
+    "spiral": {
+      "name": "螺旋设计",
+      "text": "我们遵循地球的原则，设计在社会和生态上都能带来滋养的循环。"
+    }
+  },
 
   "logIn": "登录",
   "signUp": "注册",

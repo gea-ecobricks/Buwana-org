@@ -21,11 +21,52 @@
   "visionImage": "Une rivière entre une ville grise et un village vert",
   "regen": "Nous suivons et divulguons notre impact écologique net-vert. Consultez notre {link}.",
   "regenLink": "rapport de régénération",
+  "carbonPerView": "{grams} g de CO₂/vue",
+  "carbonRating": "Note {rating}",
+  "carbonCompared": "Plus légère que {percent} % des pages web",
   "noBigTech": "Nous n'utilisons aucune plateforme, base de données ou service web des géants technologiques. Buwana.org est hébergé sur les serveurs VPS de {host} en Indonésie. Buwana est un projet open source de l'{link}. Consultez son code sur GitHub :",
   "noBigTechLink": "Alliance Globale d'Écobriques",
   "hostLink": "DewaWeb",
   "copyright": "Les logos, emblèmes et logotypes textuels de Buwana, GEA, Earthen, AES et GoBrik sont protégés par le droit d'auteur 2010-2026 de l'Alliance Globale d'Écobriques. Les contenus éducatifs écrits sont sous licence Creative Commons Attribution - Partage dans les Mêmes Conditions 4.0 International.",
   "attribution": "Veuillez attribuer toute utilisation à « The Global Ecobrick Alliance, ecobricks.org » en utilisant la même licence. Le code TypeScript de Buwana est développé sous la licence open source GNU General Public License v3.0.",
+  "virtues": {
+    "openSource": {
+      "name": "Open source",
+      "text": "Le code de Buwana est open source, pour que chacun puisse s'en inspirer, l'améliorer et le reproduire."
+    },
+    "creativeCommons": {
+      "name": "Creative Commons",
+      "text": "Nos contenus écrits sont partagés sous licence Creative Commons, pour que d'autres puissent les utiliser et les enrichir."
+    },
+    "accessibility": {
+      "name": "Accessibilité",
+      "text": "Nous nous efforçons d'être ouverts et accessibles à tous, quels que soient l'âge, le genre, les capacités ou le lieu."
+    },
+    "accounting": {
+      "name": "Comptabilité écologique",
+      "text": "Nous comptabilisons nos impacts écologiques gris et verts, et nous les divulguons."
+    },
+    "ethics": {
+      "name": "Mandala de l'éthique Earthen",
+      "text": "Buwana est ancré dans les principes régénératifs de l'éthique Earthen, qui le guident."
+    },
+    "forEarth": {
+      "name": "Entreprise pour la Terre",
+      "text": "L'Alliance Globale d'Écobriques est une entreprise à but non lucratif qui consacre tout excédent au bien écologique."
+    },
+    "carbon": {
+      "name": "Séquestration du carbone",
+      "text": "La Terre rassemble peu à peu le carbone libre pour le stocker à long terme. Nous nous efforçons de suivre son exemple."
+    },
+    "biodiversity": {
+      "name": "Vitaliser la biodiversité",
+      "text": "Tout comme la Terre a vitalisé des processus qui diversifient, nous le pouvons aussi."
+    },
+    "spiral": {
+      "name": "Conception en spirale",
+      "text": "Nous suivons le principe de la Terre : créer des cycles qui enrichissent, socialement et écologiquement."
+    }
+  },
 
   "logIn": "Se connecter",
   "signUp": "S'inscrire",

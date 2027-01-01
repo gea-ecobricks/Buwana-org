@@ -21,11 +21,52 @@
   "visionImage": "Un río entre una ciudad gris y una aldea verde",
   "regen": "Medimos y divulgamos nuestro impacto ecológico neto-verde. Consulta nuestro {link}.",
   "regenLink": "Informe de Regeneración",
+  "carbonPerView": "{grams} g de CO₂/visita",
+  "carbonRating": "Nota {rating}",
+  "carbonCompared": "Más ligera que el {percent} % de las páginas web",
   "noBigTech": "No utilizamos plataformas, bases de datos ni servicios web de las grandes tecnológicas. Buwana.org está alojado en servidores VPS de {host} en Indonesia. Buwana es un proyecto de código abierto de la {link}. Consulta su código en GitHub:",
   "noBigTechLink": "Alianza Global de Ecoladrillos",
   "hostLink": "DewaWeb",
   "copyright": "Los logotipos, emblemas y marcas denominativas de Buwana, GEA, Earthen, AES y GoBrik tienen derechos de autor 2010-2026 de la Alianza Global de Ecoladrillos. El contenido educativo escrito está bajo una Licencia Creative Commons Atribución-CompartirIgual 4.0 Internacional.",
   "attribution": "Atribuye todo uso a «The Global Ecobrick Alliance, ecobricks.org» con la misma licencia. El código TypeScript de Buwana se desarrolla bajo la licencia de código abierto GNU General Public License v3.0.",
+  "virtues": {
+    "openSource": {
+      "name": "Código abierto",
+      "text": "El código de Buwana es abierto, para que cualquiera pueda aprender de él, mejorarlo y replicarlo."
+    },
+    "creativeCommons": {
+      "name": "Creative Commons",
+      "text": "Nuestro contenido escrito se comparte con una licencia Creative Commons, para que otras personas lo usen y amplíen."
+    },
+    "accessibility": {
+      "name": "Accesibilidad",
+      "text": "Nos esforzamos por ser abiertos y accesibles para todas las personas, sea cual sea su edad, género, capacidad o lugar."
+    },
+    "accounting": {
+      "name": "Contabilidad ecológica",
+      "text": "Contabilizamos nuestros impactos ecológicos grises y verdes, y los divulgamos."
+    },
+    "ethics": {
+      "name": "Mandala de la ética Earthen",
+      "text": "Buwana se fundamenta y se guía por los principios regenerativos de la ética Earthen."
+    },
+    "forEarth": {
+      "name": "Empresa para la Tierra",
+      "text": "La Alianza Global de Ecoladrillos es una empresa sin ánimo de lucro que destina todo excedente al beneficio ecológico."
+    },
+    "carbon": {
+      "name": "Secuestro de carbono",
+      "text": "La Tierra reúne sin cesar el carbono suelto en depósitos a largo plazo. Nos esforzamos por seguir su ejemplo."
+    },
+    "biodiversity": {
+      "name": "Vitalizar la biodiversidad",
+      "text": "Así como la Tierra ha vitalizado procesos que diversifican, también podemos hacerlo nosotros."
+    },
+    "spiral": {
+      "name": "Diseño en espiral",
+      "text": "Seguimos el principio de la Tierra de crear ciclos que enriquecen, tanto social como ecológicamente."
+    }
+  },
 
   "logIn": "Iniciar sesión",
   "signUp": "Registrarse",

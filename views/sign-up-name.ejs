@@ -3,7 +3,7 @@
   <div class="fields">
     <div class="field float">
       <input id="name" name="name" autocomplete="name" maxlength="100" placeholder=" " required value="<%= name %>"<% if (failed) { %> aria-invalid="true" aria-describedby="failed"<% } %>>
-      <label for="name"><%= texts.whatsYourName %></label>
+      <label class="notice" for="name"><%= texts.whatsYourName %></label>
       <% if (failed) { %><p id="failed" class="error shake" role="alert">👉 <%= texts.nameFailed %></p><% } %>
     </div>
   </div>

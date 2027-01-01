@@ -189,7 +189,11 @@ describe("sign-up", { skip }, () => {
       const wrong = await enter(browser, page, "wrong");
       pages.push(
         [page, wrong].map(({ status, html }) =>
-          `${status} ${html}`.replaceAll(address, "").replace(/interaction\/[\w-]+/g, ""),
+          `${status} ${html}`
+            .replaceAll(address, "")
+            .replace(/interaction\/[\w-]+/g, "")
+            // The clock may move on by a second between the two.
+            .replace(/data-wait="\d+"/, ""),
         ),
       );
     }

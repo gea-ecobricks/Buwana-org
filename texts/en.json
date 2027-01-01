@@ -21,11 +21,52 @@
   "visionImage": "A river between a grey city and a green village",
   "regen": "We track and disclose our net-green ecological impact. See our {link}.",
   "regenLink": "Regen Reporting",
+  "carbonPerView": "{grams} g of CO₂/view",
+  "carbonRating": "Rated {rating}",
+  "carbonCompared": "Lighter than {percent}% of web pages",
   "noBigTech": "We use no Big-Tech platforms, databases, or web services. Buwana.org is hosted on {host} VPS servers in Indonesia. Buwana is an open source project by the {link}. See its code on GitHub:",
   "noBigTechLink": "Global Ecobrick Alliance Earthen Enterprise",
   "hostLink": "DewaWeb's",
   "copyright": "The Buwana, GEA, Earthen, AES and GoBrik logos, emblems and wordmarks are copyright 2010-2026 by the Global Ecobrick Alliance. Written educational content is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License.",
   "attribution": "Please attribute all usage to “The Global Ecobrick Alliance, ecobricks.org” using the same license. The Buwana TypeScript codebase is developed under the open source GNU General Public License v3.0.",
+  "virtues": {
+    "openSource": {
+      "name": "Open source",
+      "text": "Buwana's code is open source, so that anyone can learn from it, improve it and replicate it."
+    },
+    "creativeCommons": {
+      "name": "Creative Commons",
+      "text": "Our written content is shared under a Creative Commons license, for others to use and build on."
+    },
+    "accessibility": {
+      "name": "Accessibility",
+      "text": "We strive to be open and accessible to everyone, whatever their age, gender, ability or place."
+    },
+    "accounting": {
+      "name": "Ecological accounting",
+      "text": "We account for our grey and green ecological impacts, and disclose them."
+    },
+    "ethics": {
+      "name": "Earthen ethics mandala",
+      "text": "Buwana is grounded and guided by the regenerative principles of Earthen ethics."
+    },
+    "forEarth": {
+      "name": "For-Earth enterprise",
+      "text": "The Global Ecobrick Alliance is a not-for-profit enterprise that puts any surplus to ecological benefit."
+    },
+    "carbon": {
+      "name": "Carbon sequestration",
+      "text": "Earth steadily gathers loose carbon into long-term storage. We strive to follow its example."
+    },
+    "biodiversity": {
+      "name": "Vitalizing biodiversity",
+      "text": "Just as Earth has vitalized processes that diversify, so too can we."
+    },
+    "spiral": {
+      "name": "Spiral design",
+      "text": "We follow the Earthen principle of crafting cycles that enrich, both socially and ecologically."
+    }
+  },
 
   "logIn": "Log in",
   "signUp": "Sign up",

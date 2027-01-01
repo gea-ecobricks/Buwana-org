@@ -43,7 +43,12 @@ const termsName = fill(texts.termsOfUse, { app: app.name });
 </form>
 <div popover class="about-app" id="about-ecobrick" role="dialog" aria-labelledby="ecobrick-title">
   <button type="button" class="close" popovertarget="about-ecobrick" aria-label="<%= texts.close %>"></button>
+  <picture>
+    <source data-dark media="<%= theme === "dark" ? "all" : theme === "light" ? "not all" : "(prefers-color-scheme: dark)" %>" srcset="/assets/art/log-ecobrick-night.svg">
+    <img class="picture" src="/assets/art/log-ecobrick-day.svg" alt="" width="340" height="132" loading="lazy">
+  </picture>
   <h2 id="ecobrick-title"><%= texts.ecobrick %></h2>
   <p><%= texts.aboutEcobrick %></p>
+  <p><%- fillLink(texts.moreEcobrick, texts.ecobrickArticle, texts.wikipedia) %></p>
 </div>
 <%- include("footer", { exit: uid, other: { question: texts.alreadyHaveAccount, label: fill(texts.logInTo, { app: app.name }), href: `/interaction/${uid}` } }) %>

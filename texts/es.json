@@ -19,12 +19,12 @@
 
   "vision": "Visualizamos una transición en nuestros hogares, comunidades y empresas hacia una armonía cada vez más verde con los ciclos de la Tierra.",
   "visionImage": "Un río entre una ciudad gris y una aldea verde",
-  "regen": "Medimos y divulgamos nuestro impacto ecológico neto-verde. Consulta nuestro {link}.",
+  "regen": "Medimos y divulgamos nuestros impactos ecológicos. Consulta nuestro {link}. Buwana incorpora un control del impacto de carbono en cada una de sus páginas.",
   "regenLink": "Informe de Regeneración",
   "carbonPerView": "{grams} g de CO₂/visita",
   "carbonRating": "Nota {rating}",
   "carbonCompared": "Más ligera que el {percent} % de las páginas web",
-  "noBigTech": "No utilizamos plataformas, bases de datos ni servicios web de las grandes tecnológicas. Buwana.org está alojado en servidores VPS de {host} en Indonesia. Buwana es un proyecto de código abierto de la {link}. Consulta su código en GitHub:",
+  "noBigTech": "No utilizamos plataformas, bases de datos ni servicios web de las grandes tecnológicas. Buwana.org está alojado en servidores VPS de {host} en Yakarta, Indonesia. Buwana es un proyecto de código abierto de la {link}. Consulta su código en GitHub:",
   "noBigTechLink": "Alianza Global de Ecoladrillos",
   "hostLink": "DewaWeb",
   "copyright": "Los logotipos, emblemas y marcas denominativas de Buwana, GEA, Earthen, AES y GoBrik tienen derechos de autor 2010-2026 de la Alianza Global de Ecoladrillos. El contenido educativo escrito está bajo una Licencia Creative Commons Atribución-CompartirIgual 4.0 Internacional.",
@@ -40,7 +40,7 @@
     },
     "accessibility": {
       "name": "Accesibilidad",
-      "text": "Nos esforzamos por ser abiertos y accesibles para todas las personas, sea cual sea su edad, género, capacidad o lugar."
+      "text": "Creamos nuestro sitio, servicios e interfaces para que sean lo más humanos y fáciles de usar posible."
     },
     "accounting": {
       "name": "Contabilidad ecológica",
@@ -52,15 +52,15 @@
     },
     "forEarth": {
       "name": "Empresa para la Tierra",
-      "text": "La Alianza Global de Ecoladrillos es una empresa sin ánimo de lucro que destina todo excedente al beneficio ecológico."
+      "text": "La GEA, Earthen.io y Buwana.org son Empresas de la Tierra sin ánimo de lucro."
     },
     "carbon": {
       "name": "Secuestro de carbono",
-      "text": "La Tierra reúne sin cesar el carbono suelto en depósitos a largo plazo. Nos esforzamos por seguir su ejemplo."
+      "text": "Medimos el impacto de CO₂ de nuestra plataforma y nos esforzamos por que nuestro impacto neto de carbono sea sustractivo."
     },
     "biodiversity": {
       "name": "Vitalizar la biodiversidad",
-      "text": "Así como la Tierra ha vitalizado procesos que diversifican, también podemos hacerlo nosotros."
+      "text": "Medimos el espacio que usamos y nos esforzamos por aumentar de forma constante la biodiversidad neta que albergamos."
     },
     "spiral": {
       "name": "Diseño en espiral",
@@ -146,6 +146,9 @@
   "emailInUseText": "No podemos crear una cuenta con este correo, porque ya se usa en Buwana. Elige otro.",
   "tooManySignUpCodes": "Se han pedido demasiados códigos. Inténtalo de nuevo más tarde.",
   "aboutEcobrick": "Un ecoladrillo es una botella PET rellena y compactada con plástico usado según los estándares de secuestro de plástico para crear un bloque de construcción reutilizable. Evita que el plástico se degrade en toxinas y microplásticos, y lo convierte en un material de construcción útil y duradero. En 2016, los líderes de la transición del plástico en todo el mundo acordaron usar el término 'ecoladrillo' sin guion y en minúsculas como término de referencia consistente y estandarizado en la guía y sus materiales.",
+  "moreEcobrick": "Lee más sobre los ecoladrillos en {link}.",
+  "wikipedia": "Wikipedia",
+  "ecobrickArticle": "https://es.wikipedia.org/wiki/Ecoladrillo",
 
   "newslettersTitle": "Seleccionar Suscripciones Terrestres",
   "newslettersShare": "📬 Compartimos noticias por correo electrónico.",

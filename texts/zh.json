@@ -19,12 +19,12 @@
 
   "vision": "我们设想在家庭、社区和企业中实现向与地球循环更加和谐的绿色转变。",
   "visionImage": "灰色城市与绿色村庄之间的一条河",
-  "regen": "我们追踪并公开我们的净绿色生态影响。查看我们的{link}。",
+  "regen": "我们追踪并公开我们的生态影响。查看我们的{link}。Buwana 的每个页面都内置了碳影响监测。",
   "regenLink": "再生报告",
   "carbonPerView": "每次浏览 {grams} 克 CO₂",
   "carbonRating": "评级 {rating}",
   "carbonCompared": "比 {percent}% 的网页更轻",
-  "noBigTech": "我们不使用任何大型科技公司的平台、数据库或网络服务。Buwana.org 托管在 {host} 位于印度尼西亚的 VPS 服务器上。Buwana 是{link}的开源项目。在 GitHub 上查看它的源代码：",
+  "noBigTech": "我们不使用任何大型科技公司的平台、数据库或网络服务。Buwana.org 托管在 {host} 位于印度尼西亚雅加达的 VPS 服务器上。Buwana 是{link}的开源项目。在 GitHub 上查看它的源代码：",
   "noBigTechLink": "全球生态砖联盟",
   "hostLink": "DewaWeb",
   "copyright": "Buwana、GEA、Earthen、AES 和 GoBrik 的标志、徽章和文字标识由全球生态砖联盟享有版权，2010-2026。文字教育内容采用知识共享 署名-相同方式共享 4.0 国际许可协议。",
@@ -40,7 +40,7 @@
     },
     "accessibility": {
       "name": "无障碍",
-      "text": "我们努力向所有人开放，无论年龄、性别、能力或所在地。"
+      "text": "我们精心打造网站、服务和界面，使其尽可能人性化。"
     },
     "accounting": { "name": "生态核算", "text": "我们核算自身的灰色与绿色生态影响，并予以公开。" },
     "ethics": {
@@ -49,15 +49,15 @@
     },
     "forEarth": {
       "name": "为地球的事业",
-      "text": "全球生态砖联盟是一家非营利机构，将所有盈余用于生态公益。"
+      "text": "GEA、Earthen.io 和 Buwana.org 是非营利的地球事业。"
     },
     "carbon": {
       "name": "碳封存",
-      "text": "地球不断把游离的碳汇集起来长期储存。我们努力以它为榜样。"
+      "text": "我们追踪平台的 CO₂ 影响，并努力使我们的净碳影响为减碳。"
     },
     "biodiversity": {
       "name": "激发生物多样性",
-      "text": "地球激发了促进多样化的进程，我们也可以做到。"
+      "text": "我们追踪所使用的空间，并努力稳步提升其中的净生物多样性。"
     },
     "spiral": {
       "name": "螺旋设计",
@@ -143,6 +143,9 @@
   "emailInUseText": "我们无法用此邮箱创建账户，因为它已在 Buwana 中使用。请选择另一个。",
   "tooManySignUpCodes": "请求的验证码过多。请稍后再试。",
   "aboutEcobrick": "Ecobrick 是一个被填满使用过塑料的 PET 瓶，符合塑料封存标准，可重复使用作为建筑块。它防止塑料降解为毒素和微塑料，并将其转化为有用且耐用的建材。2016 年，全球塑料转型领导者一致决定在指南和材料中使用不带连字符、不大写的术语“ecobrick”作为统一、标准的参考术语。",
+  "moreEcobrick": "在{link}（英文）上了解更多关于 ecobrick 的信息。",
+  "wikipedia": "维基百科",
+  "ecobrickArticle": "https://en.wikipedia.org/wiki/Ecobricks",
 
   "newslettersTitle": "选择 Earthen 订阅",
   "newslettersShare": "📬 我们通过电子邮件分享新闻。",

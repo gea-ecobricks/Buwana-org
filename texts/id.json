@@ -19,12 +19,12 @@
 
   "vision": "Kami membayangkan Transisi di Rumah Tangga, Komunitas, dan Usaha kita menuju Harmoni yang semakin Hijau dengan Siklus Bumi.",
   "visionImage": "Sungai di antara kota kelabu dan desa hijau",
-  "regen": "Kami melacak dan mengungkap dampak ekologi net-hijau kami. Lihat {link} kami.",
+  "regen": "Kami melacak dan mengungkap dampak ekologis kami. Lihat {link} kami. Buwana memiliki pemantauan dampak karbon bawaan untuk setiap halamannya.",
   "regenLink": "Laporan Regen",
   "carbonPerView": "{grams} g CO₂/tampilan",
   "carbonRating": "Nilai {rating}",
   "carbonCompared": "Lebih ringan dari {percent}% halaman web",
-  "noBigTech": "Kami tidak menggunakan platform, basis data, atau layanan web dari Big-Tech. Buwana.org dihosting di server VPS {host} di Indonesia. Buwana adalah proyek sumber terbuka oleh {link}. Lihat kodenya di GitHub:",
+  "noBigTech": "Kami tidak menggunakan platform, basis data, atau layanan web dari Big-Tech. Buwana.org dihosting di server VPS {host} di Jakarta, Indonesia. Buwana adalah proyek sumber terbuka oleh {link}. Lihat kodenya di GitHub:",
   "noBigTechLink": "Global Ecobrick Alliance Earthen Enterprise",
   "hostLink": "DewaWeb",
   "copyright": "Logo, lambang, dan wordmark Buwana, GEA, Earthen, AES, dan GoBrik adalah hak cipta 2010-2026 Global Ecobrick Alliance. Konten edukasi tertulis dilisensikan di bawah Lisensi Internasional Creative Commons Atribusi-BerbagiSerupa 4.0.",
@@ -40,7 +40,7 @@
     },
     "accessibility": {
       "name": "Aksesibilitas",
-      "text": "Kami berupaya terbuka dan mudah diakses oleh semua orang, apa pun usia, gender, kemampuan, atau tempatnya."
+      "text": "Kami merancang situs, layanan, dan antarmuka kami agar seramah mungkin bagi manusia."
     },
     "accounting": {
       "name": "Akuntansi ekologis",
@@ -52,15 +52,15 @@
     },
     "forEarth": {
       "name": "Usaha untuk Bumi",
-      "text": "Global Ecobrick Alliance adalah usaha nirlaba yang menyalurkan setiap surplus untuk manfaat ekologis."
+      "text": "GEA, Earthen.io, dan Buwana.org adalah Usaha Bumi nirlaba."
     },
     "carbon": {
       "name": "Penyimpanan karbon",
-      "text": "Bumi terus mengumpulkan karbon lepas ke dalam penyimpanan jangka panjang. Kami berupaya mengikuti teladannya."
+      "text": "Kami melacak dampak CO₂ platform kami dan berupaya agar dampak karbon bersih kami bersifat mengurangi."
     },
     "biodiversity": {
       "name": "Menghidupkan keanekaragaman hayati",
-      "text": "Seperti Bumi menghidupkan proses yang menambah keanekaragaman, kita pun bisa."
+      "text": "Kami melacak ruang yang kami gunakan dan berupaya terus meningkatkan keanekaragaman hayati bersih di dalamnya."
     },
     "spiral": {
       "name": "Desain spiral",
@@ -146,6 +146,9 @@
   "emailInUseText": "Kami tidak dapat membuat akun dengan email ini, karena sudah digunakan di Buwana. Silakan pilih yang lain.",
   "tooManySignUpCodes": "Terlalu banyak kode telah diminta. Silakan coba lagi nanti.",
   "aboutEcobrick": "Ecobrick adalah botol PET yang dipadatkan dengan plastik bekas sesuai standar penyerapan plastik untuk membuat balok bangunan yang dapat digunakan kembali. Ini mencegah plastik terurai menjadi racun dan mikroplastik, dan mengubahnya menjadi bahan bangunan yang tahan lama dan berguna. Pada tahun 2016, para pemimpin transisi plastik di seluruh dunia sepakat untuk menggunakan istilah 'ecobrick' tanpa tanda hubung dan huruf kapital sebagai istilah referensi yang konsisten dan standar dalam buku panduan dan materi mereka.",
+  "moreEcobrick": "Baca lebih lanjut tentang ecobrick di {link}.",
+  "wikipedia": "Wikipedia",
+  "ecobrickArticle": "https://id.wikipedia.org/wiki/Ecobrick",
 
   "newslettersTitle": "Pilih Langganan Terestrial",
   "newslettersShare": "📬 Kami berbagi kabar melalui email.",

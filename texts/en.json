@@ -19,12 +19,12 @@
 
   "vision": "We envision a Transition in our Households, Communities and Enterprises to an ever Greener Harmony with Earth's Cycles.",
   "visionImage": "A river between a grey city and a green village",
-  "regen": "We track and disclose our net-green ecological impact. See our {link}.",
+  "regen": "We track and disclose our ecological impacts. See our {link}. Buwana contains built-in carbon impact monitoring for each of its pages.",
   "regenLink": "Regen Reporting",
   "carbonPerView": "{grams} g of CO₂/view",
   "carbonRating": "Rated {rating}",
   "carbonCompared": "Lighter than {percent}% of web pages",
-  "noBigTech": "We use no Big-Tech platforms, databases, or web services. Buwana.org is hosted on {host} VPS servers in Indonesia. Buwana is an open source project by the {link}. See its code on GitHub:",
+  "noBigTech": "We use no Big-Tech platforms, databases, or web services. Buwana.org is hosted on {host} VPS servers in Jakarta, Indonesia. Buwana is an open source project by the {link}. See its code on GitHub:",
   "noBigTechLink": "Global Ecobrick Alliance Earthen Enterprise",
   "hostLink": "DewaWeb's",
   "copyright": "The Buwana, GEA, Earthen, AES and GoBrik logos, emblems and wordmarks are copyright 2010-2026 by the Global Ecobrick Alliance. Written educational content is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License.",
@@ -40,7 +40,7 @@
     },
     "accessibility": {
       "name": "Accessibility",
-      "text": "We strive to be open and accessible to everyone, whatever their age, gender, ability or place."
+      "text": "We craft our site, services and interfaces to be as human-friendly as possible."
     },
     "accounting": {
       "name": "Ecological accounting",
@@ -52,15 +52,15 @@
     },
     "forEarth": {
       "name": "For-Earth enterprise",
-      "text": "The Global Ecobrick Alliance is a not-for-profit enterprise that puts any surplus to ecological benefit."
+      "text": "The GEA, Earthen.io and Buwana.org are not-for-profit Earth Enterprises."
     },
     "carbon": {
       "name": "Carbon sequestration",
-      "text": "Earth steadily gathers loose carbon into long-term storage. We strive to follow its example."
+      "text": "We track the CO₂ impact of our platform and strive to ensure that our net carbon impact is subtractive."
     },
     "biodiversity": {
       "name": "Vitalizing biodiversity",
-      "text": "Just as Earth has vitalized processes that diversify, so too can we."
+      "text": "We track the space we use and strive to steadily increase the net biodiversity that we host."
     },
     "spiral": {
       "name": "Spiral design",
@@ -146,6 +146,9 @@
   "emailInUseText": "We can't make an account with this email, because Buwana already uses it. Please choose another.",
   "tooManySignUpCodes": "Too many codes have been asked for. Please try again later.",
   "aboutEcobrick": "An ecobrick is a PET bottle packed solid with used plastic to the standards of plastic sequestration in order to make a reusable building block. It prevents plastic from degrading into toxins and microplastics, and turns it into a useful, durable building material. In 2016, plastic transition leaders around the world agreed to use the non-hyphenated, non-capitalized term 'ecobrick' as the consistent, standardized term of reference in the guidebook and their materials.",
+  "moreEcobrick": "Read more about ecobricks on {link}.",
+  "wikipedia": "Wikipedia",
+  "ecobrickArticle": "https://en.wikipedia.org/wiki/Ecobricks",
 
   "newslettersTitle": "Select Earthen Subscriptions",
   "newslettersShare": "📬 We share news by email.",

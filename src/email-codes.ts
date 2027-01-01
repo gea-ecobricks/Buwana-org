@@ -5,9 +5,11 @@ const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-export const CODE_LENGTH = 5;
+export const CODE_LENGTH = 6;
 export const CODE_LIFE = 10 * MINUTE;
-/** Five digits can be guessed in 100,000 tries, so this and the limits below all matter. */
+/** How long the page counts down before offering a new code, as on 1.0. */
+export const NEW_CODE_WAIT = MINUTE;
+/** Six digits can be guessed in 1,000,000 tries, so this and the limits below all matter. */
 const MAX_TRIES = 5;
 
 /**
@@ -69,7 +71,7 @@ export type EmailCodes = {
 const now = () => Math.floor(Date.now() / 1000);
 
 export function createEmailCodes(db: Pool, secret: string, testCode?: string): EmailCodes {
-  // A plain hash of five digits, or of an email, is easy to reverse by trying them all.
+  // A plain hash of six digits, or of an email, is easy to reverse by trying them all.
   const hash = (kind: string, value: string) =>
     createHmac("sha256", secret).update(`${kind}:${value}`).digest("hex");
 

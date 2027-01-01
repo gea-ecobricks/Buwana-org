@@ -1,0 +1,5 @@
+<%- include("header", { wide: true }) %>
+<p class="big-emoji" aria-hidden="true"><%= emoji %></p>
+<p class="good"><%= texts.accountCreated %></p>
+<p><a class="go next" href="<%= next %>"><%= fill(texts.continueTo, { app: app.name }) %></a></p>
+<%- include("footer") %>

@@ -9,10 +9,21 @@ import {
   BROWSER_LIFE,
   CODE_LIFE,
   type EmailCodes,
+  NEW_CODE_WAIT,
   type Purpose,
 } from "./email-codes.ts";
 import { fill, type Texts, textsIn } from "./language.ts";
+import {
+  EARTHLINGS,
+  isCountry,
+  isEarthling,
+  isSpoken,
+  listCountries,
+  listLanguages,
+  nativeName,
+} from "./lists.ts";
 import { logEvent } from "./log.ts";
+import type { Newsletter, Newsletters } from "./newsletters.ts";
 import { describePermissions, PAGE_HEADERS, type PageData, renderPage } from "./pages.ts";
 import {
   isEcobrick,
@@ -47,12 +58,32 @@ const loginPage = (texts: Texts, app: string) => ({
   lead: fill(texts.loginLead, { app }),
 });
 
+/** 1.0's pictures for each newsletter, by its slug. */
+const PICTURED = [
+  "default-newsletter",
+  "gea-trainers",
+  "gea-trainer-newsletter-indonesian",
+  "gobrik-news-updates",
+  "updates-by-russell",
+];
+
+function showNewsletter(one: Newsletter) {
+  const pictured = PICTURED.includes(one.slug);
+  return {
+    ...one,
+    image: pictured && `/assets/art/newsletters/${one.slug}.webp`,
+    icon: pictured && `/assets/art/newsletters/${one.slug}-icon.webp`,
+    spoken: nativeName(one.slug.endsWith("-indonesian") ? "id" : "en"),
+  };
+}
+
 type Parts = {
   provider: Provider;
   accounts: Accounts;
   codes: EmailCodes;
   signUps: SignUps;
   mailer: Mailer;
+  newsletters: Newsletters | undefined;
   /** Returns the earliest login time that is accepted from now on. */
   endLogins: (subject: string, currentUid: string) => Promise<number>;
   /** Shows phones a number pad for codes. */
@@ -76,12 +107,19 @@ const readCookie = (req: Request, name: string) =>
     .find((pair) => pair.startsWith(`${name}=`))
     ?.slice(name.length + 1);
 
-function readCodePage(req: Request): { purpose: Purpose; email: string } | undefined {
+function readCodePage(req: Request) {
   const cookie = readCookie(req, CODE_PAGE_COOKIE);
   if (!cookie) return undefined;
   const saved = new URLSearchParams(cookie);
   const email = saved.get("email");
   return email ? { purpose: asPurpose(saved.get("purpose")), email } : undefined;
+}
+
+/** Seconds until the page offers a new code. Only a courtesy: `LIMITS` is what stops misuse. */
+function waitForNewCode(req: Request): number {
+  const saved = new URLSearchParams(readCookie(req, CODE_PAGE_COOKIE));
+  const left = Number(saved.get("sentAt")) + NEW_CODE_WAIT - now();
+  return left > 0 && left <= NEW_CODE_WAIT ? left : 0;
 }
 
 const asPurpose = (value: unknown): Purpose =>
@@ -108,8 +146,17 @@ function createTurns() {
 
 /** The pages people see in the middle of a login. The cookie for each login is checked by the library. */
 export function interactionRoutes(parts: Parts): Router {
-  const { provider, accounts, codes, signUps, mailer, endLogins, digitsOnly, secureCookies } =
-    parts;
+  const {
+    provider,
+    accounts,
+    codes,
+    signUps,
+    mailer,
+    newsletters,
+    endLogins,
+    digitsOnly,
+    secureCookies,
+  } = parts;
   const router = Router();
   const inTurn = createTurns();
   const form = express.urlencoded({ extended: false, limit: "10kb" });
@@ -260,11 +307,15 @@ export function interactionRoutes(parts: Parts): Router {
 
   /** Reloading the page that this leads to doesn't send another code. */
   function showCodePage(res: Response, uid: string, purpose: Purpose, email: string) {
-    res.cookie(CODE_PAGE_COOKIE, new URLSearchParams({ purpose, email }).toString(), {
-      ...stepCookie(uid),
-      encode: String,
-      maxAge: CODE_LIFE * 1000,
-    });
+    res.cookie(
+      CODE_PAGE_COOKIE,
+      new URLSearchParams({ purpose, email, sentAt: String(now()) }).toString(),
+      {
+        ...stepCookie(uid),
+        encode: String,
+        maxAge: CODE_LIFE * 1000,
+      },
+    );
     res.redirect(303, `/interaction/${uid}/code`);
   }
 
@@ -280,6 +331,7 @@ export function interactionRoutes(parts: Parts): Router {
       title: textsFor(res).checkEmail,
       uid: details.uid,
       digitsOnly,
+      wait: waitForNewCode(req),
       failed: false,
     });
   });
@@ -298,6 +350,7 @@ export function interactionRoutes(parts: Parts): Router {
         purpose: asPurpose(req.body?.purpose),
         email: textOf(req.body?.email),
         digitsOnly,
+        wait: waitForNewCode(req),
         failed: true,
       };
       await send(res, 401, "code", page, `/interaction/${details.uid}/code`);
@@ -326,6 +379,13 @@ export function interactionRoutes(parts: Parts): Router {
     res.cookie(SIGN_UP_COOKIE, key, { ...stepCookie(uid), maxAge: SIGN_UP_LIFE * 1000 });
   }
 
+  /** Once the account is made, its name, email and password can't be changed here any more. */
+  async function beforeAccount(req: Request, res: Response, next: NextFunction) {
+    const uid = String(req.params.uid);
+    if (!(await readSignUp(req, uid))?.subject) return next();
+    res.redirect(303, `/interaction/${uid}/sign-up/newsletters`);
+  }
+
   function sendNamePage(
     res: Response,
     status: number,
@@ -341,13 +401,13 @@ export function interactionRoutes(parts: Parts): Router {
     return send(res, status, "sign-up-name", page, `/interaction/${step.uid}/sign-up`);
   }
 
-  router.get("/:uid/sign-up", async (req, res) => {
+  router.get("/:uid/sign-up", beforeAccount, async (req, res) => {
     const { details, appName } = await load(req, res, "login");
     const name = (await readSignUp(req, details.uid))?.name ?? "";
     await sendNamePage(res, 200, { uid: details.uid, appName, name, failed: false });
   });
 
-  router.post("/:uid/sign-up", form, async (req, res) => {
+  router.post("/:uid/sign-up", form, beforeAccount, async (req, res) => {
     const { details, appName } = await load(req, res, "login");
     const { uid } = details;
     const typed = textOf(req.body?.name);
@@ -375,7 +435,7 @@ export function interactionRoutes(parts: Parts): Router {
     return send(res, status, "sign-up-details", page, `/interaction/${step.uid}/sign-up/details`);
   }
 
-  router.get("/:uid/sign-up/details", async (req, res) => {
+  router.get("/:uid/sign-up/details", beforeAccount, async (req, res) => {
     const { details, appName } = await load(req, res, "login");
     const { uid } = details;
     const signUp = await readSignUp(req, uid);
@@ -387,7 +447,7 @@ export function interactionRoutes(parts: Parts): Router {
     await sendDetailsPage(res, 200, { uid, appName, name, email, problems: [] });
   });
 
-  router.post("/:uid/sign-up/details", form, async (req, res) => {
+  router.post("/:uid/sign-up/details", form, beforeAccount, async (req, res) => {
     const { details, appName } = await load(req, res, "login");
     const { uid } = details;
     const signUp = await readSignUp(req, uid);
@@ -417,7 +477,7 @@ export function interactionRoutes(parts: Parts): Router {
     res.redirect(303, `/interaction/${uid}/sign-up/email`);
   });
 
-  router.get("/:uid/sign-up/email", async (req, res) => {
+  router.get("/:uid/sign-up/email", beforeAccount, async (req, res) => {
     const { details } = await load(req, res, "login");
     const { uid } = details;
     const signUp = await readSignUp(req, uid);
@@ -434,7 +494,7 @@ export function interactionRoutes(parts: Parts): Router {
     });
   });
 
-  router.post("/:uid/sign-up/email", form, async (req, res) => {
+  router.post("/:uid/sign-up/email", form, beforeAccount, async (req, res) => {
     const { details, app, appName } = await load(req, res, "login");
     const { uid } = details;
     const email = (await readSignUp(req, uid))?.email;
@@ -478,12 +538,12 @@ export function interactionRoutes(parts: Parts): Router {
   ) {
     const { details, app } = await load(req, res, "login");
     const { uid } = details;
+    const signUp = await readSignUp(req, uid);
     // The form was sent twice, and the first made the account.
-    if (details.result?.login) {
-      res.redirect(303, details.returnTo);
+    if (signUp?.subject || details.result?.login) {
+      res.redirect(303, `/interaction/${uid}/sign-up/newsletters`);
       return;
     }
-    const signUp = await readSignUp(req, uid);
     // The email may have been changed after its code was sent. Then the new one needs a code too.
     if (!signUp?.email || !signUp.password || !accepted.provesEmail(signUp.email)) {
       res.redirect(303, `/interaction/${uid}/sign-up/email`);
@@ -501,7 +561,8 @@ export function interactionRoutes(parts: Parts): Router {
       account ??= await accounts.findByEmail(email);
     } catch (error) {
       logEvent("sign_up_failed", { app: app.clientId, error: (error as Error).message });
-      const page = { title: texts.checkEmail, uid, purpose: "sign_up", email, digitsOnly };
+      const wait = waitForNewCode(req);
+      const page = { title: texts.checkEmail, uid, purpose: "sign_up", email, digitsOnly, wait };
       const here = `/interaction/${uid}/code`;
       await send(res, 503, "code", { ...page, failed: false, retry: true }, here);
       return;
@@ -514,8 +575,151 @@ export function interactionRoutes(parts: Parts): Router {
       });
       return;
     }
-    await finishLogin(req, res, subjectOf(account), startedAt);
+    await saveSignUp(req, res, uid, { name, email, subject: subjectOf(account), startedAt });
+    res.redirect(303, `/interaction/${uid}/sign-up/newsletters`);
   }
+
+  // The last steps. The account exists by now, so someone who stops here can still log in.
+
+  /** Who is finishing their sign-up. Without anyone, it leads to the right step instead. */
+  async function loadNewMember(req: Request, res: Response) {
+    const loaded = await load(req, res, "login");
+    const { uid, result } = loaded.details;
+    const { name, email, subject, startedAt } = (await readSignUp(req, uid)) ?? {};
+    if (name && email && subject && startedAt && !result?.login) {
+      return { ...loaded, uid, name, email, subject, startedAt };
+    }
+    res.redirect(303, `/interaction/${uid}/sign-up${result?.login ? "/welcome" : ""}`);
+    return undefined;
+  }
+
+  function sendNewslettersPage(
+    res: Response,
+    status: number,
+    step: { uid: string; newsletters: Newsletter[]; chosen: string[]; failed: boolean },
+  ) {
+    const page = {
+      ...step,
+      title: textsFor(res).newslettersTitle,
+      newsletters: step.newsletters.map(showNewsletter),
+    };
+    const here = `/interaction/${step.uid}/sign-up/newsletters`;
+    return send(res, status, "sign-up-newsletters", page, here);
+  }
+
+  router.get("/:uid/sign-up/newsletters", async (req, res) => {
+    const member = await loadNewMember(req, res);
+    if (!member) return;
+    const { uid, email, app } = member;
+    try {
+      const offer = await newsletters?.offer(email);
+      if (offer?.newsletters.length) {
+        await sendNewslettersPage(res, 200, { uid, ...offer, failed: false });
+        return;
+      }
+    } catch (error) {
+      // Newsletters aren't worth stopping a sign-up for.
+      logEvent("newsletters_failed", { app: app.clientId, error: (error as Error).message });
+    }
+    res.redirect(303, `/interaction/${uid}/sign-up/emoji`);
+  });
+
+  router.post("/:uid/sign-up/newsletters", form, async (req, res) => {
+    const member = await loadNewMember(req, res);
+    if (!member) return;
+    const { uid, email, name, app } = member;
+    const chosen = [req.body?.newsletters].flat().map(textOf).filter(Boolean);
+    try {
+      await newsletters?.choose(email, splitName(name).firstName, chosen);
+    } catch (error) {
+      logEvent("newsletters_failed", { app: app.clientId, error: (error as Error).message });
+      const offer = await newsletters?.offer(email).catch(() => undefined);
+      const step = { uid, newsletters: offer?.newsletters ?? [], chosen, failed: true };
+      await sendNewslettersPage(res, 503, step);
+      return;
+    }
+    res.redirect(303, `/interaction/${uid}/sign-up/emoji`);
+  });
+
+  function sendEmojiPage(
+    res: Response,
+    status: number,
+    step: {
+      uid: string;
+      name: string;
+      emoji: string;
+      country: string;
+      spoken: string;
+      problem?: string;
+    },
+  ) {
+    const texts = textsFor(res);
+    const page = {
+      problem: undefined,
+      ...step,
+      title: texts.emojiTitle,
+      lead: fill(texts.emojiLead, { name: splitName(step.name).firstName }),
+      earthlings: EARTHLINGS,
+      countries: listCountries(res.locals.language),
+      spokenLanguages: listLanguages(),
+    };
+    return send(res, status, "sign-up-emoji", page, `/interaction/${step.uid}/sign-up/emoji`);
+  }
+
+  router.get("/:uid/sign-up/emoji", async (req, res) => {
+    const member = await loadNewMember(req, res);
+    if (!member) return;
+    const { uid, name } = member;
+    const spoken = res.locals.language;
+    await sendEmojiPage(res, 200, { uid, name, emoji: "", country: "", spoken });
+  });
+
+  router.post("/:uid/sign-up/emoji", form, async (req, res) => {
+    const { uid } = req.params;
+    // If the form is sent twice, the second waits to see how the first ends.
+    await inTurn(String(uid), () => saveProfile(req, res));
+  });
+
+  async function saveProfile(req: Request, res: Response) {
+    const member = await loadNewMember(req, res);
+    if (!member) return;
+    const { uid, name, subject, startedAt, app } = member;
+    const texts = textsFor(res);
+    const emoji = textOf(req.body?.emoji);
+    const country = textOf(req.body?.country);
+    const spoken = textOf(req.body?.language);
+    const step = { uid, name, emoji, country, spoken };
+    if (!isEarthling(emoji) || !isCountry(country) || !isSpoken(spoken)) {
+      await sendEmojiPage(res, 400, { ...step, problem: texts.profileIncomplete });
+      return;
+    }
+    let account: Account | undefined;
+    try {
+      account = await accounts.saveProfile(subject, { emoji, country, language: spoken });
+    } catch (error) {
+      logEvent("profile_failed", { app: app.clientId, error: (error as Error).message });
+      await sendEmojiPage(res, 503, { ...step, problem: texts.profileNotSaved });
+      return;
+    }
+    if (!account) throw new errors.SessionNotFound("no account for this sign-up");
+    await acceptLogin(req, res, subject, startedAt);
+    res.redirect(303, `/interaction/${uid}/sign-up/welcome`);
+  }
+
+  router.get("/:uid/sign-up/welcome", async (req, res) => {
+    const { details } = await load(req, res, "login");
+    const subject = details.result?.login?.accountId;
+    const account = subject ? await accounts.findBySubject(subject) : undefined;
+    if (!account) {
+      res.redirect(303, `/interaction/${details.uid}`);
+      return;
+    }
+    await send(res, 200, "sign-up-welcome", {
+      title: fill(textsFor(res).hurray, { name: account.firstName ?? "" }),
+      emoji: account.emoji || "🌏",
+      next: details.returnTo,
+    });
+  });
 
   function sendNewPassword(
     res: Response,

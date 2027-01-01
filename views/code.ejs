@@ -19,6 +19,9 @@
 </form>
 <form method="post" action="/interaction/<%= uid %>/<%= { login: "code", reset: "reset", sign_up: "sign-up/email" }[purpose] %>">
   <input type="hidden" name="email" value="<%= email %>">
+  <% if (wait) { %>
+  <p class="wait" data-wait="<%= wait %>" hidden><%- fillBold(texts.newCodeIn, { time: "" }) %></p>
+  <% } %>
   <button type="submit" class="link alone"><%= texts.sendNewCode %></button>
 </form>
 <% if (purpose === "sign_up") { %>

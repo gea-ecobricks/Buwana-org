@@ -6,8 +6,11 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import type { Pool, RowDataPacket } from "mysql2/promise";
 import { TEST_PASSWORD } from "../dev/accounts-api.ts";
 import type { Email } from "../dev/email-api.ts";
+import { startNewslettersApi } from "../dev/newsletters-api.ts";
 import { type AccountsApi, createAccounts } from "../src/accounts.ts";
+import { readNewslettersApi } from "../src/config.ts";
 import { LANGUAGES, textsIn } from "../src/language.ts";
+import { EARTHLINGS, listCountries, listLanguages } from "../src/lists.ts";
 import { createSignUps, isEcobrick, readEmail, readName, splitName } from "../src/sign-ups.ts";
 import { accountsApi, Browser, CALLBACK, codeIn, startServer, waitForEmail } from "./helpers.ts";
 
@@ -43,7 +46,9 @@ describe("sign-up", { skip }, () => {
   let db: Pool;
   let emails: Email[];
   let api: AccountsApi;
-  /** What happens to the next requests to make an account. */
+  let members: Awaited<ReturnType<typeof startNewslettersApi>>["members"];
+  let newslettersWork = true;
+  /** What happens to the next requests to make an account or save a profile. */
   let trouble: "none" | "refused" | "reply lost" = "none";
   let made = 0;
   const cleanups: (() => unknown)[] = [];
@@ -55,6 +60,7 @@ describe("sign-up", { skip }, () => {
     const proxy = createServer(async (req, res) => {
       const question = (await json(req)) as { action: string };
       const signsUp = question.action === "sign_up";
+      if (question.action === "save_profile" && trouble !== "none") return res.writeHead(500).end();
       if (signsUp && trouble === "refused") return res.writeHead(500).end();
       const reply = await fetch(api.url, {
         method: "POST",
@@ -71,7 +77,28 @@ describe("sign-up", { skip }, () => {
       proxy.close();
     });
     const url = `http://127.0.0.1:${(proxy.address() as AddressInfo).port}`;
-    ({ issuer, db, emails } = await startServer(t, "sign_up", { api: { url, key: api.key } }));
+    const ghost = await startNewslettersApi(0);
+    members = ghost.members;
+    const flaky = createServer(async (req, res) => {
+      if (!newslettersWork) return res.writeHead(500).end();
+      const { method = "GET", headers } = req;
+      const reply = await fetch(`${ghost.url}${req.url}`, {
+        method,
+        headers: { authorization: headers.authorization ?? "" },
+        ...(method !== "GET" && { body: JSON.stringify(await json(req)) }),
+      });
+      res.writeHead(reply.status).end(await reply.text());
+    });
+    await new Promise<void>((done) => flaky.listen(0, "127.0.0.1", done));
+    cleanups.push(() => {
+      for (const server of [flaky, ghost.server]) {
+        server.closeAllConnections();
+        server.close();
+      }
+    });
+    const newslettersUrl = `http://127.0.0.1:${(flaky.address() as AddressInfo).port}`;
+    const options = { api: { url, key: api.key }, newslettersUrl };
+    ({ issuer, db, emails } = await startServer(t, "sign_up", options));
   });
   after(async () => {
     for (const cleanup of cleanups) await cleanup();
@@ -79,6 +106,8 @@ describe("sign-up", { skip }, () => {
   beforeEach(async () => {
     emails.length = 0;
     trouble = "none";
+    newslettersWork = true;
+    members.length = 0;
     made = 0;
     await db.query("DELETE FROM email_codes_tb");
     await db.query("DELETE FROM sign_ups_tb");
@@ -102,6 +131,24 @@ describe("sign-up", { skip }, () => {
   const enter = (browser: Browser, page: Page, code: string) =>
     browser.submit(page, "/check-code", { code });
 
+  const PROFILE = { emoji: "🐢", country: "PH", language: "fil" };
+
+  /** Up to the page with the newsletters. */
+  async function toNewsletters(browser: Browser, address: string) {
+    const { page, email } = await toCode(browser, address);
+    return enter(browser, page, codeIn(email));
+  }
+
+  /** From the newsletters to the permission screen. */
+  async function finish(browser: Browser, page: Page) {
+    const emoji = await browser.submit(page, "/newsletters");
+    const welcome = await browser.submit(emoji, "/emoji", PROFILE);
+    assert.match(welcome.html, /Hurray Ana!/);
+    const next = /class="go next" href="([^"]+)"/.exec(welcome.html)?.[1];
+    assert.ok(next, "no way on to the app");
+    return browser.open(next);
+  }
+
   test("makes an account once the email is confirmed, and logs in", async () => {
     const browser = new Browser(issuer);
     const { page, email } = await toCode(browser, "Ana.One@example.org");
@@ -112,11 +159,21 @@ describe("sign-up", { skip }, () => {
     assert.equal((await enter(browser, page, "wrong")).status, 401);
     assert.equal(made, 0);
 
-    const consent = await enter(browser, page, codeIn(email));
-    assert.match(consent.html, /logged in as <strong dir="auto">Ana/);
+    const newsletters = await enter(browser, page, codeIn(email));
+    assert.match(newsletters.html, /Select Earthen Subscriptions/);
     const account = await accounts.logIn("ana.one@example.org", PASSWORD);
     assert.equal(account?.lastName, "Test");
     assert.equal(account?.openId, `buwana_${account?.buwanaId}`);
+
+    const consent = await finish(browser, newsletters);
+    assert.match(consent.html, /🐢.*logged in as <strong dir="auto">Ana/);
+    const saved = await accounts.findByEmail("ana.one@example.org");
+    assert.deepEqual(
+      [saved?.emoji, saved?.country, saved?.language],
+      ["🐢", "Philippines", "Filipino"],
+    );
+    // Without a tick, nobody is signed up for anything.
+    assert.equal(members.length, 0);
     // Nothing of the sign-up stays behind.
     assert.equal(browser.cookie("sign_up"), undefined);
     assert.equal(browser.cookie("code_page"), undefined);
@@ -221,7 +278,7 @@ describe("sign-up", { skip }, () => {
       browser.submitAndIgnore(page, "/check-code", { code: codeIn(email) }),
       enter(browser, page, codeIn(email)),
     ]);
-    assert.match(second.html, /logged in as <strong dir="auto">Ana/);
+    assert.match(second.html, /Select Earthen Subscriptions/);
     assert.equal(made, 1);
   });
 
@@ -235,11 +292,86 @@ describe("sign-up", { skip }, () => {
       assert.equal(failed.status, 503);
       assert.match(failed.html, /enter your code again/);
       trouble = "none";
-      const consent = await enter(browser, failed, codeIn(email));
-      assert.match(consent.html, /logged in as <strong dir="auto">Ana/);
+      const newsletters = await enter(browser, failed, codeIn(email));
+      assert.match(newsletters.html, /Select Earthen Subscriptions/);
       assert.ok(await createAccounts(api).logIn(address, PASSWORD));
     });
   }
+
+  test("saves only the newsletters that are ticked, and keeps ones that weren't offered", async () => {
+    const browser = new Browser(issuer);
+    const page = await toNewsletters(browser, "news@example.org");
+    assert.doesNotMatch(page.html, / checked/);
+    await browser.submit(page, "/newsletters", { newsletters: "made-up-2" });
+    const [member] = members;
+    assert.equal(member?.email, "news@example.org");
+    assert.equal(member?.name, "Ana");
+    assert.deepEqual(member?.newsletters, [{ id: "made-up-2" }]);
+
+    member?.newsletters.push({ id: "retired" });
+    const again = await browser.open(page.url);
+    assert.equal(again.html.match(/ checked/g)?.length, 1);
+    await browser.submit(again, "/newsletters", { newsletters: "made-up-1" });
+    assert.deepEqual(member?.newsletters, [{ id: "retired" }, { id: "made-up-1" }]);
+    assert.equal(members.length, 1);
+  });
+
+  test("goes on without newsletters when they can't be reached", async () => {
+    const browser = new Browser(issuer);
+    const page = await toNewsletters(browser, "offline@example.org");
+    newslettersWork = false;
+    const failed = await browser.submit(page, "/newsletters", { newsletters: "made-up-1" });
+    assert.equal(failed.status, 503);
+    assert.match(failed.html, /couldn&#39;t save your newsletters/);
+    const skipped = await browser.open(page.url);
+    assert.match(skipped.html, /Now the fun part!/);
+  });
+
+  test("only takes an emoji, country and language from the lists", async () => {
+    const browser = new Browser(issuer);
+    const page = await browser.submit(
+      await toNewsletters(browser, "pick@example.org"),
+      "/newsletters",
+    );
+    for (const wrong of [{ emoji: "<b>" }, { country: "XX" }, { language: "" }]) {
+      const refused = await browser.submit(page, "/emoji", { ...PROFILE, ...wrong });
+      assert.equal(refused.status, 400);
+      assert.match(refused.html, /Please choose an emoji, a country and a language/);
+    }
+    trouble = "refused";
+    const failed = await browser.submit(page, "/emoji", PROFILE);
+    assert.equal(failed.status, 503);
+    assert.match(failed.html, /value="🐢" required checked/);
+    trouble = "none";
+    const [, second] = await Promise.all([
+      browser.submitAndIgnore(failed, "/emoji", PROFILE),
+      browser.submit(failed, "/emoji", PROFILE),
+    ]);
+    assert.match(second.html, /Hurray Ana!/);
+  });
+
+  test("the last steps need a confirmed email, and the first ones end with it", async () => {
+    const stranger = new Browser(issuer);
+    const { page } = await toCode(stranger, "hasty@example.org");
+    const start = page.url.pathname.replace(/code$/, "sign-up");
+    for (const step of ["/newsletters", "/emoji"]) {
+      assert.match((await stranger.open(start + step)).url.pathname, /\/sign-up$/);
+      assert.match((await stranger.open(start + step, PROFILE)).url.pathname, /\/sign-up$/);
+    }
+    const early = await stranger.open(`${start}/welcome`);
+    assert.match(early.html, /Welcome back!/);
+
+    const browser = new Browser(issuer);
+    const done = await toNewsletters(browser, "settled@example.org");
+    const own = done.url.pathname.replace(/\/newsletters$/, "");
+    for (const step of ["", "/details", "/email"]) {
+      const form = { name: "Eve", ...answers("other@example.org") };
+      assert.match((await browser.open(own + step, form)).url.pathname, /\/newsletters$/);
+    }
+    assert.equal(made, 1);
+    const [rows] = await db.query<RowDataPacket[]>("SELECT * FROM sign_ups_tb");
+    assert.equal(rows.length, 2);
+  });
 
   test("the database alone shows nothing about an unfinished sign-up", async () => {
     const browser = new Browser(issuer);
@@ -275,8 +407,13 @@ describe("sign-up", { skip }, () => {
       const code = await browser.submit(confirm, "/sign-up/email");
       const email = await waitForEmail(emails, 1);
       assert.equal(email.subject, texts.signUpEmailSubject);
-      codeIn(email);
-      for (const { html } of [details, wrong, confirm, code]) {
+      const newsletters = await enter(browser, code, codeIn(email));
+      const emoji = await browser.submit(newsletters, "/newsletters");
+      const missing = await browser.submit(emoji, "/emoji");
+      const welcome = await browser.submit(missing, "/emoji", PROFILE);
+      assert.ok(welcome.html.includes(texts.accountCreated));
+      const pages = [details, wrong, confirm, code, newsletters, emoji, missing, welcome];
+      for (const { html } of pages) {
         assert.match(html, new RegExp(`<html lang="${lang}"`));
         assert.doesNotMatch(html, /\{\w+\}|undefined|\[object/);
       }
@@ -298,4 +435,27 @@ test("reads names and emails", () => {
   for (const bad of ["ana", "ana@home", "a b@c.org", "a@b.org,c@d.org", "á@b.org", "a@b.org\nx"]) {
     assert.equal(readEmail(bad), undefined, bad);
   }
+});
+
+test("lists every country and language by name, and fits 1.0's column for the emoji", () => {
+  for (const { code } of LANGUAGES) {
+    const countries = listCountries(code);
+    assert.equal(countries.length, 249);
+    assert.ok(
+      countries.every(({ code, name }) => name && name !== code),
+      code,
+    );
+    assert.ok(listLanguages().some((one) => one.code === code));
+  }
+  assert.ok(listLanguages().every(({ code, name }) => name !== code));
+  const all = Object.values(EARTHLINGS).flat();
+  assert.equal(new Set(all).size, all.length);
+  assert.ok(all.every((emoji) => [...emoji].length <= 4));
+});
+
+test("made-up people never reach the real newsletters", () => {
+  const env = { ACCOUNTS_API_URL: "http://localhost:3301/api" };
+  assert.equal(readNewslettersApi(env), undefined);
+  const real = { ...env, NEWSLETTERS_API_URL: "https://earthen.io/ghost/api/admin" };
+  assert.throws(() => readNewslettersApi(real), /Made-up people/);
 });

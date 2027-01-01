@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { json } from "node:stream/consumers";
 import { type Account, isGoodPassword, subjectOf } from "../src/accounts.ts";
+import { isCountry, isEarthling, isSpoken } from "../src/lists.ts";
 
 export const TEST_PASSWORD = "made-up-password";
 
@@ -57,16 +58,9 @@ const PEOPLE: Account[] = [
   { ...NOBODY_IN_PARTICULAR, buwanaId: 102, firstName: "Budi", email: "budi@example.org" },
 ];
 
-/** 1.0 replies with a language's English name. */
-const LANGUAGES: Record<string, string> = {
-  id: "Indonesian",
-  es: "Spanish",
-  fr: "French",
-  en: "English",
-  ar: "Arabic",
-  zh: "Chinese",
-  de: "German",
-};
+/** 1.0 replies with the English names. */
+const COUNTRY_NAMES = new Intl.DisplayNames("en", { type: "region" });
+const LANGUAGE_NAMES = new Intl.DisplayNames("en", { type: "language" });
 
 /** Forgotten when the stand-in stops, like the people who sign up. */
 type Passwords = Map<number, string>;
@@ -95,6 +89,18 @@ function answer(
     if (person) passwords.set(person.buwanaId, password);
     return person ?? null;
   }
+  if (question.action === "save_profile") {
+    const [emoji, country, language] = [question.emoji, question.country, question.language].map(
+      String,
+    ) as [string, string, string];
+    if (!isEarthling(emoji) || !isCountry(country) || !isSpoken(language)) return undefined;
+    const person = people.find((one) => subjectOf(one) === question.subject);
+    if (!person) return null;
+    person.emoji = emoji;
+    person.country = COUNTRY_NAMES.of(country) ?? null;
+    person.language = LANGUAGE_NAMES.of(language) ?? null;
+    return person;
+  }
   if (question.action === "sign_up") {
     const { firstName, lastName, language } = question;
     const email = String(question.email).toLowerCase();
@@ -111,7 +117,7 @@ function answer(
       lastName: String(lastName) || null,
       role: "ecobricker",
       createdAt: new Date().toISOString().slice(0, 19).replace("T", " "),
-      language: LANGUAGES[String(language)] ?? "English",
+      language: LANGUAGE_NAMES.of(String(language)) ?? null,
     };
     people.push(person);
     passwords.set(buwanaId, password);
@@ -129,7 +135,7 @@ export async function startAccountsApi(
   port: number,
 ): Promise<{ server: Server; url: string }> {
   const passwords: Passwords = new Map();
-  const people = [...PEOPLE];
+  const people = PEOPLE.map((person) => ({ ...person }));
   const server = createServer(async (req, res) => {
     const reply = (status: number, body: object) =>
       res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));

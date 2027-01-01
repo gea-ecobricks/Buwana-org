@@ -9,6 +9,7 @@ import {
   fillBold,
   fillHtml,
   fillLink,
+  fillLinks,
   fillPopup,
   LANGUAGES,
   type Language,
@@ -65,6 +66,7 @@ export function renderPage(view: string, data: PageData, visit: Visit): Promise<
     fill,
     fillBold,
     fillLink,
+    fillLinks,
     fillPopup,
   };
   return ejs.renderFile(join(VIEWS, `${view}.ejs`), page, {

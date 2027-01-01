@@ -1,0 +1,35 @@
+<%- include("header", { wide: true }) %>
+<% if (problem) { %><p class="error" role="alert"><%= problem %></p><% } %>
+<form method="post" action="/interaction/<%= uid %>/sign-up/emoji">
+  <%# Page.js turns the names of the groups into tabs. %>
+  <div class="earthlings">
+    <% for (const [group, emojis] of Object.entries(earthlings)) { %><fieldset>
+      <legend><%= texts.earthlings[group] %></legend>
+      <% for (const one of emojis) { const id = `emoji-${group}-${emojis.indexOf(one)}`; %><input type="radio" class="hidden" id="<%= id %>" name="emoji" value="<%= one %>" required<% if (one === emoji) { %> checked<% } %>><label class="earthling" for="<%= id %>"><%= one %></label><% } %>
+    </fieldset>
+    <% } %>
+  </div>
+  <p class="small"><%= fill(texts.emojiHint, { app: app.name }) %></p>
+  <div class="fields">
+    <div class="field choice">
+      <label for="country"><%= texts.yourCountry %></label>
+      <select id="country" name="country" required autocomplete="country">
+        <option value=""><%= texts.selectCountry %></option>
+        <% for (const { code, name } of countries) { %><option value="<%= code %>"<% if (code === country) { %> selected<% } %>><%= name %></option>
+        <% } %>
+      </select>
+      <span class="icon-before" aria-hidden="true">🌍</span>
+    </div>
+    <div class="field choice">
+      <label for="language"><%= texts.yourLanguage %></label>
+      <select id="language" name="language" required>
+        <option value=""><%= texts.selectLanguage %></option>
+        <% for (const { code, name } of spokenLanguages) { %><option value="<%= code %>" lang="<%= code %>"<% if (code === spoken) { %> selected<% } %>><%= name %></option>
+        <% } %>
+      </select>
+      <span class="icon-before" aria-hidden="true">🗣️</span>
+    </div>
+  </div>
+  <button type="submit" class="go next"><%= texts.allDone %></button>
+</form>
+<%- include("footer") %>

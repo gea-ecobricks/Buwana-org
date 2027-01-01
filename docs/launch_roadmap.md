@@ -36,7 +36,7 @@ AirBuddy, HopeTurtles, Turtle Wrangler and GoBrik stay on 1.0 at launch and move
 | Item | Status |
 | --- | --- |
 | Repository, README, licence, architecture | Done |
-| Code | Core login and the first three steps of sign-up with made-up accounts, tests, automatic checks and the link to 1.0's accounts API. Running on the server, as a live copy and a test copy |
+| Code | Core login, and sign-up without the watershed step, with made-up accounts, tests, automatic checks and the link to 1.0's accounts API. Running on the server, as a live copy and a test copy |
 | Server | Its own VPS, set up. See [the server guide](../deploy/README.md) |
 | `buwana.org` | Shows the landing page over HTTPS. The test copy is at `test.buwana.org` |
 | Link to 1.0's accounts | A private accounts API is reviewed, deployed to 1.0 and checked live. No real account has been read through it yet. It is switched off until 2.0 has a server |
@@ -155,8 +155,10 @@ Design: [Account settings](architecture.md#account-settings), [Watersheds](archi
 
 - [ ] Rebuild the sign-up screens with 1.0's steps
   - [x] Steps 1 to 3: name; email, password, robot check and terms; emailed code. Works with made-up accounts
-  - [ ] Add `sign_up` to 1.0's accounts API, review it in a fresh session, then deploy it. Until then, nobody can sign up with real accounts
-  - [ ] The other steps: Earthling emoji, language and newsletters, and the watershed
+  - [ ] Add `sign_up` and `save_profile` to 1.0's accounts API, review them in a fresh session, then deploy them. Until then, nobody can sign up with real accounts
+  - [x] Steps 5 to 7: Earthen newsletters; Earthling emoji, country and language; "Hurray!". Works with made-up accounts and made-up newsletters
+  - [ ] Step 4: the watershed and community. It will also fill in the country
+  - [ ] Make a key for 2.0 in Earthen's Ghost, and set `NEWSLETTERS_API_URL` and `NEWSLETTERS_API_KEY_FILE` on the live copy. Until then, live skips the newsletter step
   - [ ] Each app's own image for each step, as on 1.0
 - [ ] Try two or three HydroBASINS levels on Luzon and in one other region we know, then choose one
 - [ ] Import the basin shapes, and build the watershed step with its map

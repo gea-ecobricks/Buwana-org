@@ -1,8 +1,10 @@
-// Runs Buwana 2.0 on this computer, with stand-ins for 1.0's accounts API and for Mailgun beside it.
+// Runs Buwana 2.0 on this computer, with stand-ins for 1.0's accounts API, Mailgun and the
+// newsletters beside it.
 // A stand-in only starts when its address in .env is the local one.
 import { readAccountsApi, readEmailApi } from "../src/config.ts";
 import { startAccountsApi } from "./accounts-api.ts";
 import { startEmailApi } from "./email-api.ts";
+import { startNewslettersApi } from "./newsletters-api.ts";
 import { createTestApp, type ReceivedEmail } from "./test-app.ts";
 import { TEST_APP_PORT, testAppAddress } from "./test-apps.ts";
 
@@ -28,6 +30,11 @@ if (new URL(email.url).host === "localhost:3302") {
       console.log(`Try it at ${testAppAddress(issuer)}/`);
     });
   }
+}
+
+// The test copy's settings don't mention newsletters, so this sets them.
+if (madeUp && !process.env.NEWSLETTERS_API_URL) {
+  process.env.NEWSLETTERS_API_URL = (await startNewslettersApi(3304)).url;
 }
 
 await import("../src/server.ts");

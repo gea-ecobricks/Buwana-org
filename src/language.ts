@@ -90,10 +90,18 @@ export function fillBold(text: string, values: Record<string, string>): string {
   return fill(escapeHtml(text), Object.fromEntries(bold));
 }
 
+/** Gives safe HTML with links in place of holes. Each link is an address and a label. */
+export function fillLinks(text: string, links: Record<string, [string, string]>): string {
+  const made = Object.entries(links).map(([hole, [address, label]]) => [
+    hole,
+    `<a href="${escapeHtml(address)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`,
+  ]);
+  return fill(escapeHtml(text), Object.fromEntries(made));
+}
+
 /** Gives safe HTML with a link in place of {link}. */
 export function fillLink(text: string, address: string, label: string): string {
-  const link = `<a href="${escapeHtml(address)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
-  return fill(escapeHtml(text), { link });
+  return fillLinks(text, { link: [address, label] });
 }
 
 /** Gives safe HTML with a button in place of a hole, which opens a pop-up on the same page. */

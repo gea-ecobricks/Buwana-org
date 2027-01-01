@@ -1,7 +1,7 @@
-import { join } from "node:path";
 import express, { type NextFunction, type Request, type Response } from "express";
 import type { Pool } from "mysql2/promise";
 import type { Accounts } from "./accounts.ts";
+import { serveAssets } from "./assets.ts";
 import type { Config } from "./config.ts";
 import type { Mailer } from "./email.ts";
 import { createEmailCodes } from "./email-codes.ts";
@@ -30,7 +30,7 @@ export function createApp(
   app.disable("x-powered-by");
   // nginx runs on this computer, and always replaces the header that says who is calling.
   app.set("trust proxy", "loopback");
-  app.use("/assets", express.static(join(import.meta.dirname, "../public"), { maxAge: "1h" }));
+  app.use("/assets", serveAssets());
 
   const secureCookies = config.issuer.startsWith("https:");
   app.use((req, res, next) => {

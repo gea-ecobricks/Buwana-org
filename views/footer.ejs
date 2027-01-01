@@ -22,20 +22,30 @@
         </p>
       </div>
       <div>
-        <p><%- fillLinks(texts.noBigTech, { link: ["https://ecobricks.org/about.php", texts.noBigTechLink], host: ["https://dewaweb.com/", texts.hostLink] }) %></p>
-        <p>↳ <a href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">github.com/gea-ecobricks/Buwana-org</a></p>
-      </div>
-      <div>
         <p><%= texts.copyright %></p>
         <p><%= texts.attribution %></p>
       </div>
+      <div>
+        <p><%- fillLinks(texts.noBigTech, { link: ["https://ecobricks.org/about.php", texts.noBigTechLink], host: ["https://dewaweb.com/", texts.hostLink] }) %></p>
+        <p>↳ <a href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">github.com/gea-ecobricks/Buwana-org</a></p>
+      </div>
     </div>
     <%
-    const virtues = { openSource: "open-source", creativeCommons: "creative-commons", accessibility: "accessibility", accounting: "accounting", ethics: "ethics", forEarth: "for-earth", carbon: "carbon", biodiversity: "biodiversity", spiral: "spiral" };
+    const virtues = {
+      openSource: "icon-opensource",
+      creativeCommons: "icon-creativecommons",
+      accessibility: "icon-accessibility",
+      accounting: "icon-ecoaccounting",
+      ethics: "earthen-ethics-mandala",
+      forEarth: "for-earth-enterprise-icon-from-ecobricks-org",
+      carbon: "icon-carbonseq",
+      biodiversity: "vitalize-biodiversity-icon-from-ecobricks-org",
+      spiral: "spiral-design-icon-ecobricks-org",
+    };
     %>
     <ul class="virtues">
       <% for (const [virtue, file] of Object.entries(virtues)) { const { name, text } = texts.virtues[virtue]; %><li class="virtue<% if (virtue === "ethics") { %> center<% } %>">
-        <% if (virtue === "creativeCommons") { %><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener"><% } %><img src="/assets/art/virtues/<%= file %>.svg" alt="<%= name %>" title="<%= text %>" width="44" height="44" loading="lazy"><% if (virtue === "creativeCommons") { %></a><% } %>
+        <% if (virtue === "creativeCommons") { %><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener"><% } %><img src="/assets/art/virtue_icons/<%= file %>.svg" alt="<%= name %>" title="<%= text %>" width="44" height="44" loading="lazy"><% if (virtue === "creativeCommons") { %></a><% } %>
       </li><% } %>
     </ul>
   </footer>

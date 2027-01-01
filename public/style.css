@@ -275,7 +275,8 @@ header {
   align-items: center;
   justify-content: space-between;
   height: 68px;
-  margin-bottom: 40px;
+  /* 1.0's 40px, and 10px more on the screen */
+  margin-bottom: calc(40px + 10px / var(--zoom));
   /* Leaves room for the settings, and keeps the wordmark in the middle. */
   padding-inline-end: 58px;
 }
@@ -550,7 +551,7 @@ a.go {
   inset: 0;
   font-size: 28px;
   line-height: 53px;
-  transition: opacity 0.1s ease-in-out;
+  transition: opacity 0.06s ease-in-out;
 }
 
 @keyframes stripe-idle {
@@ -766,8 +767,7 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 /*
- * Sign-up's fields. Each fills its row from side to side, with its tab on top, and its error and
- * caption below. The label lies in the field at first, as on 1.0, and then rises to be the tab.
+ * Sign-up's fields. Each has its tab on top, and its error and caption below. The label lies in the field at first, as on 1.0, and then rises to be the tab.
  */
 :is(.float, .choice) {
   --height: 49px;
@@ -775,7 +775,7 @@ form:not(:has(#way-code:checked)) .for-code {
   --strip: 26px;
   display: grid;
   grid-template-columns: auto 1fr;
-  padding: 6px 0 0;
+  padding: 6px 10px 14px;
 }
 
 .float input,
@@ -783,8 +783,11 @@ form:not(:has(#way-code:checked)) .for-code {
   grid-row: 2;
   grid-column: 1 / -1;
   height: var(--height);
-  border-radius: 0;
+  border-radius: 8px;
+  /* The tab stands on this corner. */
+  border-start-start-radius: 0;
   font-size: 20px;
+  transition: border-radius 0.2s ease;
 }
 
 /* What is typed lines up with the words in the tab. */
@@ -792,9 +795,8 @@ form:not(:has(#way-code:checked)) .for-code {
   padding-inline-start: 10px;
 }
 
-/* A field at the very bottom has round corners there. */
-.field:not(:has(~ .field:not([hidden]), > .caption, > .error)) > :is(input, select) {
-  border-radius: 0 0 10px 10px;
+.float > :placeholder-shown:not(:focus) {
+  border-radius: 8px;
 }
 
 /* The glow shows which field is selected. An outline would part the tab from the border. */
@@ -846,14 +848,14 @@ form:not(:has(#way-code:checked)) .for-code {
 .float .caption {
   grid-row: 3;
   grid-column: 2;
-  margin: 6px 12px 18px;
+  margin: 6px 4px 4px;
   text-align: end;
 }
 
 .float .error {
   grid-row: 3;
   grid-column: 1;
-  margin: 6px 12px 18px;
+  margin: 6px 4px 4px;
   text-align: start;
 }
 
@@ -1058,12 +1060,16 @@ form:not(:has(#way-code:checked)) .for-code {
   font-family: Arial, sans-serif;
 }
 
+.choice select:focus-visible {
+  outline: none;
+}
+
 .icon-before {
   position: absolute;
-  bottom: 0;
-  inset-inline-start: 12px;
+  top: var(--strip);
+  inset-inline-start: 22px;
   font-size: 22px;
-  line-height: 49px;
+  line-height: var(--height);
   pointer-events: none;
 }
 
@@ -1826,9 +1832,8 @@ form:not(:has(#way-code:checked)) .for-code {
   box-shadow: 0 0 8px 4px #78f4f4;
 }
 
-/* These fill their rows, so the glow is inside. */
-.fields :is(.float input, .choice select):focus {
-  box-shadow: inset 0 0 8px 3px #78f4f4;
+.choice select:focus {
+  box-shadow: 0 0 8px 4px #78f4f4;
 }
 
 .shake {
@@ -1877,7 +1882,6 @@ form:not(:has(#way-code:checked)) .for-code {
 
   .float .error + .caption {
     grid-row: 4;
-    margin-top: -8px;
   }
 
   .next {

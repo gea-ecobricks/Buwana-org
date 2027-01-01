@@ -12,7 +12,7 @@
   <p class="small"><%= fill(texts.emojiHint, { app: app.name }) %></p>
   <div class="fields">
     <div class="field choice">
-      <label for="country"><%= texts.yourCountry %></label>
+      <label class="notice" for="country"><%= texts.yourCountry %></label>
       <select id="country" name="country" required autocomplete="country">
         <option value=""><%= texts.selectCountry %></option>
         <% for (const { code, name } of countries) { %><option value="<%= code %>"<% if (code === country) { %> selected<% } %>><%= name %></option>
@@ -21,7 +21,7 @@
       <span class="icon-before" aria-hidden="true">🌍</span>
     </div>
     <div class="field choice">
-      <label for="language"><%= texts.yourLanguage %></label>
+      <label class="notice" for="language"><%= texts.yourLanguage %></label>
       <select id="language" name="language" required>
         <option value=""><%= texts.selectLanguage %></option>
         <% for (const { code, name } of spokenLanguages) { %><option value="<%= code %>" lang="<%= code %>"<% if (code === spoken) { %> selected<% } %>><%= name %></option>

@@ -298,3 +298,42 @@ if (wait) {
   ticking = setInterval(tick, 250);
   tick();
 }
+
+// Estimates this page's CO2 from its size, by the Sustainable Web Design Model, version 4. Everything
+// happens here: 1.0's sister sites ask websitecarbon.com, which would tell it who opens which page.
+const carbon = document.querySelector(".carbon");
+if (carbon) {
+  // Running and making data centres, networks and devices, at the world's average for electricity.
+  const GRAMS_PER_BYTE = ((0.055 + 0.059 + 0.08 + 0.012 + 0.013 + 0.081) * 494) / 1e9;
+  // The model's ratings: the most grams for each, and the share of web pages that are heavier.
+  const RATINGS = [
+    [0.04, "A+", 95],
+    [0.079, "A", 90],
+    [0.145, "B", 80],
+    [0.209, "C", 70],
+    [0.278, "D", 60],
+    [0.359, "E", 50],
+  ];
+  const sizes = new Map();
+  const format = new Intl.NumberFormat(document.documentElement.lang, {
+    maximumSignificantDigits: 2,
+    numberingSystem: "latn",
+  });
+  const show = () => {
+    const grams = GRAMS_PER_BYTE * [...sizes.values()].reduce((sum, size) => sum + size, 0);
+    if (!grams) return;
+    const [, rating, percent] = RATINGS.find(([most]) => grams <= most) ?? [0, "F"];
+    const values = [format.format(grams), rating, percent];
+    carbon.querySelectorAll("[data-fill]").forEach((part, i) => {
+      part.textContent = part.dataset.fill.replace("#", values[i]);
+    });
+    carbon.lastElementChild.hidden = !percent;
+    carbon.hidden = false;
+  };
+  const observer = new PerformanceObserver((list) => {
+    // The size without the cache, so that the second page doesn't look lighter than it is.
+    for (const { name, encodedBodySize } of list.getEntries()) sizes.set(name, encodedBodySize);
+    show();
+  });
+  for (const type of ["navigation", "resource"]) observer.observe({ type, buffered: true });
+}

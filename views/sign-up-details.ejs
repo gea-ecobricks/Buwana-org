@@ -10,24 +10,24 @@ const termsName = fill(texts.termsOfUse, { app: app.name });
   <div class="fields">
     <div class="field float step">
       <input id="email" name="email" type="email" autocomplete="username" maxlength="100" placeholder=" " required value="<%= email %>"<%- describe("email") %>>
-      <label for="email"><%= texts.emailPlease %></label>
+      <label class="notice" for="email"><%= texts.emailPlease %></label>
       <% if (wrong("email")) { %><p id="email-failed" class="error shake" role="alert">👉 <%= texts.emailFailed %></p><% } %>
       <p id="email-help" class="caption"><%= texts.emailCaption %></p>
     </div>
     <div class="field float step">
       <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder=" " required<%- describe("password") %>>
-      <label for="password"><%= texts.setPassword %></label>
+      <label class="notice" for="password"><%= texts.setPassword %></label>
       <button type="button" class="in-field show-password" aria-label="<%= texts.showPassword %>" aria-pressed="false" hidden>🙈</button>
       <p id="password-help" class="caption<% if (wrong("password")) { %> error<% } %>"><%= texts.passwordAdvice %></p>
     </div>
     <div class="field float step">
       <input id="confirm" name="confirm" type="password" autocomplete="new-password" placeholder=" " required data-differs="<%= texts.passwordsDiffer %>"<% if (wrong("confirm")) { %> aria-invalid="true" aria-describedby="confirm-failed"<% } %>>
-      <label for="confirm"><%= texts.confirmPassword %></label>
+      <label class="notice" for="confirm"><%= texts.confirmPassword %></label>
       <% if (wrong("confirm")) { %><p id="confirm-failed" class="error shake" role="alert"><%= texts.passwordsDiffer %></p><% } %>
     </div>
     <div class="field float step">
       <input id="human" name="human" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder=" " required<%- describe("human") %>>
-      <label for="human"><%= texts.typeEcobrick %></label>
+      <label class="notice" for="human"><%= texts.typeEcobrick %></label>
       <% if (wrong("human")) { %><p id="human-failed" class="error shake" role="alert">👉 <%= texts.humanFailed %></p><% } %>
       <p id="human-help" class="caption"><%= texts.humanCaption %><br><%- fillPopup(texts.funFact, "ecobrick", "about-ecobrick", texts.ecobrick) %></p>
     </div>

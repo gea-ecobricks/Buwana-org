@@ -21,11 +21,52 @@
   "visionImage": "Sungai di antara kota kelabu dan desa hijau",
   "regen": "Kami melacak dan mengungkap dampak ekologi net-hijau kami. Lihat {link} kami.",
   "regenLink": "Laporan Regen",
+  "carbonPerView": "{grams} g CO₂/tampilan",
+  "carbonRating": "Nilai {rating}",
+  "carbonCompared": "Lebih ringan dari {percent}% halaman web",
   "noBigTech": "Kami tidak menggunakan platform, basis data, atau layanan web dari Big-Tech. Buwana.org dihosting di server VPS {host} di Indonesia. Buwana adalah proyek sumber terbuka oleh {link}. Lihat kodenya di GitHub:",
   "noBigTechLink": "Global Ecobrick Alliance Earthen Enterprise",
   "hostLink": "DewaWeb",
   "copyright": "Logo, lambang, dan wordmark Buwana, GEA, Earthen, AES, dan GoBrik adalah hak cipta 2010-2026 Global Ecobrick Alliance. Konten edukasi tertulis dilisensikan di bawah Lisensi Internasional Creative Commons Atribusi-BerbagiSerupa 4.0.",
   "attribution": "Mohon cantumkan “The Global Ecobrick Alliance, ecobricks.org” pada setiap penggunaan, dengan lisensi yang sama. Kode TypeScript Buwana dikembangkan di bawah lisensi sumber terbuka GNU General Public License v3.0.",
+  "virtues": {
+    "openSource": {
+      "name": "Sumber terbuka",
+      "text": "Kode Buwana bersumber terbuka, sehingga siapa pun dapat mempelajari, memperbaiki, dan menirunya."
+    },
+    "creativeCommons": {
+      "name": "Creative Commons",
+      "text": "Konten tertulis kami dibagikan dengan lisensi Creative Commons, agar dapat digunakan dan dikembangkan orang lain."
+    },
+    "accessibility": {
+      "name": "Aksesibilitas",
+      "text": "Kami berupaya terbuka dan mudah diakses oleh semua orang, apa pun usia, gender, kemampuan, atau tempatnya."
+    },
+    "accounting": {
+      "name": "Akuntansi ekologis",
+      "text": "Kami menghitung dampak ekologis abu-abu dan hijau kami, lalu mengungkapkannya."
+    },
+    "ethics": {
+      "name": "Mandala etika Earthen",
+      "text": "Buwana berakar pada dan dipandu oleh prinsip-prinsip regeneratif etika Earthen."
+    },
+    "forEarth": {
+      "name": "Usaha untuk Bumi",
+      "text": "Global Ecobrick Alliance adalah usaha nirlaba yang menyalurkan setiap surplus untuk manfaat ekologis."
+    },
+    "carbon": {
+      "name": "Penyimpanan karbon",
+      "text": "Bumi terus mengumpulkan karbon lepas ke dalam penyimpanan jangka panjang. Kami berupaya mengikuti teladannya."
+    },
+    "biodiversity": {
+      "name": "Menghidupkan keanekaragaman hayati",
+      "text": "Seperti Bumi menghidupkan proses yang menambah keanekaragaman, kita pun bisa."
+    },
+    "spiral": {
+      "name": "Desain spiral",
+      "text": "Kami mengikuti prinsip Bumi: merancang siklus yang memperkaya, secara sosial maupun ekologis."
+    }
+  },
 
   "logIn": "Masuk",
   "signUp": "Daftar",

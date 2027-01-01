@@ -199,6 +199,13 @@ footer a {
     linear-gradient(var(--page-top), var(--page) 500px);
 }
 
+/* Keeps a tall card away from the footer. */
+.sky:not(:has(.below))::after {
+  flex: none;
+  height: 40px;
+  content: "";
+}
+
 header {
   position: relative;
   z-index: 45;
@@ -396,7 +403,11 @@ input::placeholder {
   background: var(--green-over);
 }
 
-/* 1.0's sign-up button, with a stripe of light that sways. */
+/*
+ * 1.0's "kick-ass" button, with its timing. A stripe of light sways, and pulses under the mouse.
+ * Page.js adds .returning when the mouse leaves, .shooting when the button is pressed, and .striding
+ * while the form is being sent.
+ */
 .next {
   position: relative;
   width: 77%;
@@ -410,11 +421,26 @@ input::placeholder {
     Georgia,
     serif;
   overflow: hidden;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.2s ease,
+    transform 0.1s ease;
+}
+
+a.go {
+  line-height: 53px;
+  text-decoration: none;
 }
 
 .next:hover {
   border: 0;
   background: var(--small-button-over);
+  box-shadow: 0 6px 14px #0003;
+}
+
+.next:active {
+  box-shadow: 0 3px 10px #00000026;
+  transform: scale(0.98);
 }
 
 .next::before {
@@ -425,19 +451,104 @@ input::placeholder {
   height: 100%;
   background: linear-gradient(to right, #ffffff00, #ffffff33);
   content: "";
+  pointer-events: none;
   transform: skewX(-45deg);
-  animation: sway 3s ease-in-out infinite;
+  animation: stripe-idle 3s ease-in-out infinite;
+}
+
+.next.returning::before {
+  animation: stripe-return 0.5s ease forwards;
 }
 
 .next:hover::before {
-  left: 80%;
-  animation: none;
-  transition: left 0.4s ease;
+  animation:
+    stripe-enter 0.4s ease forwards,
+    stripe-pulse 1.1s ease-in-out 0.4s infinite;
 }
 
-@keyframes sway {
+.next.shooting::before {
+  animation: stripe-shoot 0.6s ease forwards;
+}
+
+.next.striding::before {
+  animation: stripe-stride 0.5s linear infinite;
+}
+
+/* The words lie over the stripe, and make way for the emojis. */
+.next .words {
+  position: relative;
+}
+
+.shooting .words {
+  opacity: 0;
+}
+
+.next .flashing {
+  position: absolute;
+  inset: 0;
+  font-size: 28px;
+  line-height: 53px;
+  transition: opacity 0.1s ease-in-out;
+}
+
+@keyframes stripe-idle {
   50% {
     left: 20%;
+  }
+}
+
+@keyframes stripe-enter {
+  from {
+    left: 15%;
+  }
+
+  to {
+    left: 80%;
+  }
+}
+
+@keyframes stripe-pulse {
+  0%,
+  100% {
+    left: 80%;
+  }
+
+  50% {
+    left: 60%;
+  }
+}
+
+@keyframes stripe-return {
+  from {
+    left: 70%;
+  }
+
+  to {
+    left: 10%;
+  }
+}
+
+@keyframes stripe-shoot {
+  0% {
+    left: 70%;
+  }
+
+  66% {
+    left: 15%;
+  }
+
+  100% {
+    left: 104%;
+  }
+}
+
+@keyframes stripe-stride {
+  from {
+    left: 0%;
+  }
+
+  to {
+    left: 100%;
   }
 }
 
@@ -451,7 +562,7 @@ input::placeholder {
   cursor: pointer;
 }
 
-.caption .link,
+p .link,
 .agree .link {
   padding: 0;
 }
@@ -517,7 +628,8 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 .boxes span {
-  width: 58px;
+  flex: 0 1 58px;
+  min-width: 0;
   height: 41px;
   border: 2px solid var(--input-line);
   border-radius: 5px;
@@ -557,14 +669,48 @@ form:not(:has(#way-code:checked)) .for-code {
   cursor: text;
 }
 
-.boxed:focus-within .next {
+.boxed:focus-within .current {
   box-shadow: 0 0 6px 3px #78f4f4;
   outline: 2px solid var(--focus);
+}
+
+/* A blinking cursor in place of the dash, since the real one is in the unseen field. */
+.boxed:focus-within .current:not(.filled) {
+  font-size: 0;
+}
+
+.boxed:focus-within .current:not(.filled)::after {
+  display: inline-block;
+  width: 2px;
+  height: 24px;
+  margin-top: 6px;
+  background: var(--input-text);
+  content: "";
+  animation: blink 1.1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.boxed .error {
+  text-align: center;
+}
+
+.wait strong {
+  font-variant-numeric: tabular-nums;
 }
 
 /* 1.0's sign-up fields. The label lies in the field, and moves to its corner to make room. */
 .float input {
   font-size: 20px;
+}
+
+/* The glow shows which field is selected. An outline would part the tab from the border. */
+.float input:focus-visible {
+  outline: none;
 }
 
 .field.float > input + label {
@@ -584,14 +730,21 @@ form:not(:has(#way-code:checked)) .for-code {
   pointer-events: none;
   transition:
     top 0.2s ease,
-    font-size 0.2s ease;
+    font-size 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .field.float > input:is(:focus, :not(:placeholder-shown)) + label {
-  top: 8px;
+  /* A tab in the border's colour, which ends where the field's 2px border does. */
+  top: 4px;
   inset-inline: auto 20px;
-  border-radius: 5px;
+  padding: 0 8px;
+  border-radius: 5px 5px 0 0;
+  background: var(--input-line);
+  color: #ffffff;
   font-size: 14px;
+  font-weight: 600;
   line-height: 20px;
 }
 
@@ -616,6 +769,203 @@ form:not(:has(#way-code:checked)) .for-code {
   color: var(--heading);
   font-size: 1.4rem;
   font-weight: 700;
+}
+
+/* Sign-up's newsletters: boxes in two columns, with a picture beside each text. */
+.good {
+  color: light-dark(#5a6b26, #a9c25d);
+}
+
+.small {
+  font-size: 0.9rem;
+}
+
+.newsletters {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin: 30px 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.newsletters li {
+  position: relative;
+}
+
+.newsletters .tick {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: green;
+}
+
+.box {
+  display: flex;
+  height: 100%;
+  border: 1px solid #80808080;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    border-color 0.5s,
+    background 0.5s;
+}
+
+.tick:checked + .box {
+  border-color: green;
+  background: var(--field);
+  box-shadow: 0 0 0 1px green;
+}
+
+.newsletters .picture {
+  flex: none;
+  width: 25%;
+  object-fit: cover;
+}
+
+.newsletters .about {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px;
+}
+
+.newsletters .from {
+  display: flex;
+  gap: 10px;
+  padding-inline-end: 24px;
+}
+
+.newsletters strong {
+  display: block;
+  color: var(--heading);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.newsletters small {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+/* Sign-up's Earthling emojis */
+.earthlings fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.earthlings fieldset[hidden],
+.tabbed legend {
+  display: none;
+}
+
+.earthlings legend {
+  padding: 8px 0;
+  color: var(--soft);
+}
+
+.earthling {
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-size: 28px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.earthling:hover {
+  border-color: #bbbbbb;
+}
+
+.earthlings :checked + .earthling {
+  border-color: #28a745;
+  transform: scale(1.05);
+}
+
+.earthlings :focus-visible + .earthling {
+  outline: 3px solid var(--focus);
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--soft);
+  overflow-x: auto;
+}
+
+.tab {
+  flex: none;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: var(--field);
+}
+
+.tab[aria-pressed="true"] {
+  border-color: #2d8cff;
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.choice {
+  text-align: start;
+}
+
+.choice select {
+  display: block;
+  width: 100%;
+  height: 45px;
+  margin-top: 8px;
+  padding: 0 10px;
+  padding-inline-start: 40px;
+  border: 2px solid var(--input-line);
+  border-radius: 5px;
+  background: var(--input);
+  color: var(--input-text);
+  font:
+    18px Arial,
+    sans-serif;
+}
+
+.icon-before {
+  position: absolute;
+  bottom: 19px;
+  inset-inline-start: 20px;
+  font-size: 22px;
+  line-height: 45px;
+  pointer-events: none;
+}
+
+.big-emoji {
+  margin: 0;
+  font-size: 5rem;
+  line-height: 1.3;
 }
 
 /* Permissions */
@@ -1140,6 +1490,8 @@ form:not(:has(#way-code:checked)) .for-code {
   max-height: none;
   padding: 10px var(--side) 20px;
   background: var(--settings);
+  /* Here, not under :popover-open, so that it keeps its shape while it slides away. */
+  flex-direction: column;
   transform: translateX(var(--away));
   transition:
     transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
@@ -1153,7 +1505,6 @@ form:not(:has(#way-code:checked)) .for-code {
 
 #menu:popover-open {
   display: flex;
-  flex-direction: column;
   transform: none;
 }
 
@@ -1382,6 +1733,14 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 @media (max-width: 699px) {
+  .next {
+    width: 90%;
+  }
+
+  .newsletters {
+    grid-template-columns: 1fr;
+  }
+
   main {
     padding: 0 10px 30px;
   }
@@ -1437,8 +1796,14 @@ form:not(:has(#way-code:checked)) .for-code {
 
 @media (prefers-reduced-motion: reduce) {
   .shake,
-  .next::before {
+  .boxed .current::after,
+  .next::before,
+  .next:is(:hover, .returning, .shooting, .striding)::before {
     animation: none;
+  }
+
+  .next:active {
+    transform: none;
   }
 
   body,

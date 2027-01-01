@@ -14,6 +14,7 @@ import type { DatabaseConfig } from "../src/config.ts";
 import { createPool } from "../src/database.ts";
 import { createMailer } from "../src/email.ts";
 import { generateKeys } from "../src/keys.ts";
+import { createNewsletters } from "../src/newsletters.ts";
 
 export const CALLBACK = "http://localhost:4000/callback";
 export const ALL_SCOPES =
@@ -64,7 +65,12 @@ export async function accountsApi(t: Pick<TestContext, "after">): Promise<Accoun
 export async function startServer(
   t: Pick<TestContext, "after">,
   label: string,
-  options: { api?: AccountsApi; testCode?: string; apps?: ClientMetadata[] } = {},
+  options: {
+    api?: AccountsApi;
+    testCode?: string;
+    apps?: ClientMetadata[];
+    newslettersUrl?: string;
+  } = {},
 ): Promise<{
   issuer: string;
   db: Pool;
@@ -86,6 +92,11 @@ export async function startServer(
   const mail = await startEmailApi("test-only", 0, (email) => emails.push(email));
   const mailer = createMailer({ url: mail.url, key: "test-only", from: "test@example.org" });
 
+  const { newslettersUrl } = options;
+  const newsletters = newslettersUrl
+    ? createNewsletters({ url: newslettersUrl, key: "made-up:00" })
+    : undefined;
+
   const server = createServer();
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -98,7 +109,7 @@ export async function startServer(
     apps: options.apps ?? APPS,
     testCode: options.testCode,
   };
-  server.on("request", createApp(config, accounts, mailer, db));
+  server.on("request", createApp(config, accounts, mailer, db, newsletters));
   t.after(async () => {
     server.closeAllConnections();
     server.close();
@@ -109,7 +120,7 @@ export async function startServer(
   });
   const restart = (cookieKeys: string[]) => {
     server.removeAllListeners("request");
-    server.on("request", createApp({ ...config, cookieKeys }, accounts, mailer, db));
+    server.on("request", createApp({ ...config, cookieKeys }, accounts, mailer, db, newsletters));
   };
   return { issuer, db, emails, restart };
 }
@@ -195,7 +206,7 @@ export async function waitForEmail(emails: Email[], count: number): Promise<Emai
 }
 
 export function codeIn(email: Email): string {
-  const code = /^\d{5}$/m.exec(email.text)?.[0];
-  assert.ok(code, "no 5-digit code in the email");
+  const code = /^\d{6}$/m.exec(email.text)?.[0];
+  assert.ok(code, "no 6-digit code in the email");
   return code;
 }

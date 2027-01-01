@@ -169,7 +169,7 @@ In 2.0, admins do most of the confirming. In 3.0, it opens to the community. An 
 
 ### Running it
 
-You need Node.js 26 and Docker. So far, an app can log someone in with a made-up account, by password or by a 5-digit code sent by email, and people can reset their password. A new person can sign up as far as confirming their email, with the made-up accounts only: 1.0's accounts API can't make accounts yet.
+You need Node.js 26 and Docker. So far, an app can log someone in with a made-up account, by password or by a 6-digit code sent by email, and people can reset their password. A new person can sign up, except for choosing their watershed. That works with the made-up accounts only: 1.0's accounts API can't make accounts yet.
 
 In development, emails appear in the terminal instead of being sent. The `TEST_CODE` in `.env` also works in place of any emailed code. The server won't start with it unless the accounts are a local stand-in.
 

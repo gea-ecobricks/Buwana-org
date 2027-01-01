@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { ClientMetadata, JWKS } from "oidc-provider";
 import type { AccountsApi } from "./accounts.ts";
 import type { EmailApi } from "./email.ts";
+import type { NewslettersApi } from "./newsletters.ts";
 
 export type DatabaseConfig = {
   host: string;
@@ -24,6 +25,8 @@ export type Config = {
   /** Buwana 1.0 is the only home for accounts until it retires. */
   accountsApi: AccountsApi;
   emailApi: EmailApi;
+  /** Without it, sign-up has no step for newsletters. */
+  newslettersApi: NewslettersApi | undefined;
   /** Accepted in place of any emailed code. Only possible with made-up accounts. */
   testCode: string | undefined;
   /** Buwana 2.0's own database. */
@@ -75,6 +78,21 @@ export function readEmailApi(env: Env): EmailApi {
   return { url, key, from: required(env, "EMAIL_FROM") };
 }
 
+export function readNewslettersApi(env: Env): NewslettersApi | undefined {
+  const url = env.NEWSLETTERS_API_URL;
+  if (!url) return undefined;
+  const { protocol, hostname } = new URL(url);
+  // The stand-in takes any key.
+  if (isLocalHost(hostname)) return { url, key: "made-up:00" };
+  if (protocol !== "https:") throw new Error("NEWSLETTERS_API_URL must use https");
+  if (isLocalHost(new URL(required(env, "ACCOUNTS_API_URL")).hostname)) {
+    throw new Error("Made-up people must not reach the real newsletters");
+  }
+  const key = readFileSync(required(env, "NEWSLETTERS_API_KEY_FILE"), "utf8").trim();
+  if (!/^[0-9a-f]+:[0-9a-f]+$/.test(key)) throw new Error("The newsletters API key looks wrong");
+  return { url, key };
+}
+
 /**
  * The test code opens every account, so the server won't start if it could meet real ones:
  * a stand-in for 1.0's accounts runs on the same computer, and the real 1.0 never does.
@@ -120,6 +138,7 @@ export function readConfig(env: Env): Config {
     apps: readJson(required(env, "APPS_FILE")),
     accountsApi: readAccountsApi(env),
     emailApi: readEmailApi(env),
+    newslettersApi: readNewslettersApi(env),
     testCode: readTestCode(env),
     ownDb: readOwnDb(env),
   };

@@ -39,7 +39,12 @@ export type Accounts = {
   setPassword(subject: string, password: string): Promise<Account | undefined>;
   /** Makes an account for a confirmed email. Returns nothing if the email is already in use. */
   signUp(person: NewPerson): Promise<Account | undefined>;
+  /** Returns nothing for an unknown person. */
+  saveProfile(subject: string, profile: Profile): Promise<Account | undefined>;
 };
+
+/** Codes, such as PH and en. */
+export type Profile = { emoji: string; country: string; language: string };
 
 export type NewPerson = {
   firstName: string;
@@ -100,6 +105,7 @@ export function createAccounts(api: AccountsApi): Accounts {
     findBySubject: (subject) => askAbout(subject, { action: "find" }),
     logIn: (credential, password) => ask({ action: "log_in", credential, password }),
     findByEmail: (credential) => ask({ action: "find_by_email", credential }),
+    saveProfile: (subject, profile) => askAbout(subject, { action: "save_profile", ...profile }),
     signUp: (person) => ask({ action: "sign_up", ...person }),
     setPassword: (subject, password) => askAbout(subject, { action: "set_password", password }),
   };

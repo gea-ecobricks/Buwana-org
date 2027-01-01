@@ -37,7 +37,7 @@ function authUrl(issuer: string, more: Record<string, string> = {}): URL {
   return url;
 }
 
-const wrongCode = (code: string) => (code === "00000" ? "00001" : "00000");
+const wrongCode = (code: string) => (code === "000000" ? "000001" : "000000");
 
 describe("email codes", () => {
   let issuer: string;
@@ -77,11 +77,21 @@ describe("email codes", () => {
   const enter = (browser: Browser, page: Page, code: string) =>
     browser.submit(page, "/check-code", { code });
 
-  test("logs a person in with a 5-digit code", async () => {
+  test("logs a person in with a 6-digit code", async () => {
     const { browser, page, code } = await askAndRead("/code", " Maya@Example.org ");
     assert.equal(emails[0]?.to, MAYA);
     const consent = await enter(browser, page, ` ${code.slice(0, 2)} ${code.slice(2)}`);
     assert.match(consent.html, /logged in as <strong dir="auto">Maya/);
+  });
+
+  test("counts down from when the code was sent, even after a reload or a wrong code", async () => {
+    const { browser, page, code } = await askAndRead("/code", MAYA);
+    const waitOn = ({ html }: Page) => Number(/data-wait="(\d+)"/.exec(html)?.[1]);
+    const first = waitOn(page);
+    assert.ok(first > 50 && first <= 60, String(first));
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    assert.ok(waitOn(await browser.open(page.url)) < first);
+    assert.ok(waitOn(await enter(browser, page, wrongCode(code))) < first);
   });
 
   test("asks for the email first if it was left empty", async () => {
@@ -95,7 +105,7 @@ describe("email codes", () => {
     const { code } = await askAndRead("/code", MAYA);
     const other = await ask("/code", MAYA);
     const refused = await enter(other.browser, other.page, code);
-    // The two codes match once in 100,000 runs.
+    // The two codes match once in 1,000,000 runs.
     assert.equal(refused.status, 401);
   });
 
@@ -125,7 +135,11 @@ describe("email codes", () => {
       const record = (page: Page) =>
         seen.push([
           page.status,
-          page.html.replaceAll(email, "").replace(/interaction\/[\w-]+/g, ""),
+          page.html
+            .replaceAll(email, "")
+            .replace(/interaction\/[\w-]+/g, "")
+            // The clock may move on by a second between the two.
+            .replace(/data-wait="\d+"/, ""),
         ]);
       for (let i = 0; i < 6; i++) {
         const { page } = await ask("/code", email, browser);

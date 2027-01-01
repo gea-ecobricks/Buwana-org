@@ -1,0 +1,26 @@
+<%- include("header", { wide: true }) %>
+<p class="good"><%= texts.newslettersShare %></p>
+<p><%- fillPopup(texts.newslettersAbout, "earthen", "about-earthen", texts.earthenNewsletter) %></p>
+<% if (chosen.length && !failed) { %><p class="good"><%= texts.newslettersSubscribed %></p><% } %>
+<% if (failed) { %><p class="error" role="alert"><%= texts.newslettersFailed %></p><% } %>
+<form method="post" action="/interaction/<%= uid %>/sign-up/newsletters">
+  <ul class="newsletters">
+    <% for (const { id, name, description, sender, icon, image, spoken } of newsletters) { %><li>
+      <input type="checkbox" class="tick" id="newsletter-<%= id %>" name="newsletters" value="<%= id %>"<% if (chosen.includes(id)) { %> checked<% } %>>
+      <label class="box" for="newsletter-<%= id %>">
+        <% if (image) { %><img class="picture" src="<%= image %>" alt="" loading="lazy"><% } %>
+        <span class="about">
+          <span class="from"><% if (icon) { %><img src="<%= icon %>" alt="" width="40" height="40"><% } %><span><strong dir="auto"><%= name %></strong><small dir="auto"><%= sender %></small></span></span>
+          <span dir="auto"><%= description %></span>
+          <small><%= spoken %> | <%= texts.monthly %></small>
+        </span>
+      </label>
+    </li>
+    <% } %>
+  </ul>
+  <p><%= texts.almostDone %></p>
+  <button type="submit" class="go next"><%= texts.finalize %></button>
+</form>
+<% if (failed) { %><p><a class="other" href="/interaction/<%= uid %>/sign-up/emoji"><%= texts.skipStep %></a></p><% } %>
+<p class="small"><%- fillPopup(texts.newslettersPolicy, "policy", "privacy", texts.privacyTitle) %></p>
+<%- include("footer") %>

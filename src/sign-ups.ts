@@ -1,11 +1,17 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import type { Pool, RowDataPacket } from "mysql2/promise";
 
-/** What a person has filled in so far. The account is only made once their email is confirmed. */
+/**
+ * What a person has filled in so far. The account is only made once their email is confirmed. After
+ * that, `subject` takes the place of the password, and says who may finish the last steps.
+ */
 export type SignUp = {
   name: string;
   email?: string;
   password?: string;
+  subject?: string;
+  /** When they began to prove who they are. */
+  startedAt?: number;
 };
 
 /**

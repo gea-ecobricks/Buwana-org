@@ -13,9 +13,10 @@
     </picture>
     <p class="vision"><%= texts.vision %></p>
     <p><%- fillLink(texts.regen, "https://ecobricks.org/en/regenreports.php", texts.regenLink) %></p>
-    <p><%- fillLink(texts.noBigTech, "https://ecobricks.org/about.php", texts.noBigTechLink) %></p>
+    <p><%- fillLinks(texts.noBigTech, { link: ["https://ecobricks.org/about.php", texts.noBigTechLink], host: ["https://dewaweb.com/", texts.hostLink] }) %></p>
     <p>↳ <a href="https://github.com/gea-ecobricks/Buwana-org" target="_blank" rel="noopener">github.com/gea-ecobricks/Buwana-org</a></p>
     <p><%= texts.copyright %></p>
+    <p><%= texts.attribution %></p>
     <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener"><img src="/assets/art/cc-by-sa.svg" alt="Creative Commons BY-SA 4.0" width="200" height="45" loading="lazy"></a>
   </footer>
 </body>

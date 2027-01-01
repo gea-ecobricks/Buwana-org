@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (both copies run on the server, but backups and the link to 1.0 aren't finished; 1.0's accounts API is deployed but switched off) and Phase 1 has begun: core login, email codes and password reset work against made-up accounts. The first three steps of sign-up do too; the emoji, language, newsletter and watershed steps don't exist yet, and 1.0's accounts API has no `sign_up` action yet.
+This is the home of **Buwana 2.0**, an OpenID Connect login server for the Global Ecobrick Alliance's apps, planned for `https://buwana.org`. As of December 2026, Phase 0 is still open (both copies run on the server, but backups and the link to 1.0 aren't finished; 1.0's accounts API is deployed but switched off) and Phase 1 has begun: core login, email codes and password reset work against made-up accounts. So does sign-up, except for the watershed step. 1.0's accounts API has no `sign_up` or `save_profile` action yet.
 
 - `README.md`: purpose, history and a summary of the planned design.
 - `docs/architecture.md`: the full design, including tables, tokens, guests, watersheds, IDauth, the app manager and 3.0 groundwork.
@@ -33,8 +33,10 @@ TypeScript on Node.js 26 LTS, Express 5 with EJS templates, [oidc-provider](http
 - `src/accounts.ts`: the only code that reaches 1.0's accounts. It asks 1.0's private accounts API, `api/buwana2_accounts.php` in the 1.0 repository. A change to either side needs the same change in the other, and in `dev/accounts-api.ts`.
 - `src/claims.ts`: which details each scope gives an app, matching 1.0's `token.php`.
 - `src/address.ts`: what counts as one network address for the limits.
-- `src/email-codes.ts`: 5-digit codes for logging in and for password reset, with their limits (`LIMITS`, `email_codes_tb`). A limit must give the same answer whether or not the email has an account. `src/email.ts` sends them through Mailgun; `dev/email-api.ts` stands in for it and shows emails in the terminal.
+- `src/email-codes.ts`: 6-digit codes for logging in and for password reset, with their limits (`LIMITS`, `email_codes_tb`). A limit must give the same answer whether or not the email has an account. `src/email.ts` sends them through Mailgun; `dev/email-api.ts` stands in for it and shows emails in the terminal.
 - `src/sign-ups.ts`: unfinished sign-ups (`sign_ups_tb`), encrypted with a key kept only in the browser's cookie. Nothing reaches 1.0 until the email is confirmed. A page must never show that an email already has an account; only the email to it says so.
+- `src/newsletters.ts`: the Earthen newsletters, on Ghost. `dev/newsletters-api.ts` stands in for it. Without `NEWSLETTERS_API_URL`, sign-up skips that step. Never tick a newsletter in advance.
+- `src/lists.ts`: countries, languages and Earthling emojis to choose from. Names come from `Intl`, in the page's language.
 - `TEST_CODE` in `.env` is accepted in place of any emailed code. `readTestCode` in `src/config.ts` stops the server from starting with it unless the accounts API is local. Never weaken that check.
 - `src/oidc-store.ts`: oidc-provider's storage in `oidc_records_tb` (`db/schema.sql`). Token IDs are stored only as hashes.
 - `src/provider.ts`: oidc-provider's settings. `src/interactions.ts`: login and permission pages, from `views/`.

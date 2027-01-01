@@ -10,6 +10,7 @@ import { listApps, oldProfile } from "./landing.ts";
 import { chooseLanguage, textsIn } from "./language.ts";
 import { logEvent } from "./log.ts";
 import { keepAppTheme } from "./look.ts";
+import type { Newsletters } from "./newsletters.ts";
 import { endLogins } from "./oidc-store.ts";
 import { PAGE_HEADERS, renderPage } from "./pages.ts";
 import { createProvider } from "./provider.ts";
@@ -20,6 +21,7 @@ export function createApp(
   accounts: Accounts,
   mailer: Mailer,
   db: Pool,
+  newsletters?: Newsletters,
 ): express.Express {
   const provider = createProvider(config, accounts, db);
   const codes = createEmailCodes(db, config.emailCodesKey, config.testCode);
@@ -72,6 +74,7 @@ export function createApp(
       codes,
       signUps: createSignUps(db),
       mailer,
+      newsletters,
       endLogins: (subject, currentUid) => endLogins(db, subject, currentUid),
       digitsOnly: !config.testCode,
       secureCookies,

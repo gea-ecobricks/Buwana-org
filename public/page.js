@@ -153,7 +153,8 @@ if (confirm) {
 }
 
 // 1.0's "kick-ass" button. The style sheet moves its stripe; this says when. Pressing it takes 0.6
-// seconds before the form is sent, as on 1.0, except for people who prefer less motion.
+// seconds, as on 1.0. Then three emojis flash for 0.7 seconds before the form is sent. People who
+// prefer less motion don't wait.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 for (const button of document.querySelectorAll(".next")) {
   const words = document.createElement("span");
@@ -178,10 +179,10 @@ for (const button of document.querySelectorAll(".next")) {
     const next = () => {
       flashing.textContent = emojis[shown++ % emojis.length];
       flashing.style.opacity = 1;
-      timers.push(setTimeout(() => (flashing.style.opacity = 0), 300));
+      timers.push(setTimeout(() => (flashing.style.opacity = 0), 180));
     };
     next();
-    timers.push(setInterval(next, 400));
+    timers.push(setInterval(next, 240));
   };
   const reset = () => {
     for (const timer of timers) clearTimeout(timer);
@@ -198,7 +199,7 @@ for (const button of document.querySelectorAll(".next")) {
     timers.push(
       setTimeout(() => {
         flash();
-        go();
+        timers.push(setTimeout(go, 700));
       }, 600),
     );
   };

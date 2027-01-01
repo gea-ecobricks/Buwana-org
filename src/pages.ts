@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import ejs from "ejs";
 import type { ClientMetadata } from "oidc-provider";
+import { addVersion } from "./assets.ts";
 import { listApps } from "./landing.ts";
 import {
   directionOf,
@@ -50,7 +51,7 @@ export type Visit = {
   app?: ClientMetadata | undefined;
 };
 
-export function renderPage(view: string, data: PageData, visit: Visit): Promise<string> {
+export async function renderPage(view: string, data: PageData, visit: Visit): Promise<string> {
   const app = appOnPage(visit.app);
   const page = {
     ...data,
@@ -69,9 +70,10 @@ export function renderPage(view: string, data: PageData, visit: Visit): Promise<
     fillLinks,
     fillPopup,
   };
-  return ejs.renderFile(join(VIEWS, `${view}.ejs`), page, {
+  const html = await ejs.renderFile(join(VIEWS, `${view}.ejs`), page, {
     cache: process.env.NODE_ENV === "production",
   });
+  return addVersion(html);
 }
 
 /** Phase 5 replaces these with the redesigned connect screen. */

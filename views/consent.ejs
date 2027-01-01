@@ -5,7 +5,7 @@
 </ul>
 <p><%= account.emoji || "🌏" %> <%- fillBold(texts.loggedInAs, { name: account.firstName, email: account.email }) %></p>
 <form method="post" action="/interaction/<%= uid %>/connect">
-  <button type="submit" class="go"><%= texts.connect %></button>
+  <button type="submit" class="go next"><%= texts.connect %></button>
 </form>
 <form method="post" action="/interaction/<%= uid %>/exit">
   <button type="submit" class="link alone"><%= texts.noThanks %></button>

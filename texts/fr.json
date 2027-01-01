@@ -19,12 +19,12 @@
 
   "vision": "Nous envisageons une transition dans nos foyers, communautés et entreprises vers une harmonie toujours plus verte avec les cycles de la Terre.",
   "visionImage": "Une rivière entre une ville grise et un village vert",
-  "regen": "Nous suivons et divulguons notre impact écologique net-vert. Consultez notre {link}.",
+  "regen": "Nous suivons et divulguons nos impacts écologiques. Consultez notre {link}. Buwana intègre un suivi de l'impact carbone pour chacune de ses pages.",
   "regenLink": "rapport de régénération",
   "carbonPerView": "{grams} g de CO₂/vue",
   "carbonRating": "Note {rating}",
   "carbonCompared": "Plus légère que {percent} % des pages web",
-  "noBigTech": "Nous n'utilisons aucune plateforme, base de données ou service web des géants technologiques. Buwana.org est hébergé sur les serveurs VPS de {host} en Indonésie. Buwana est un projet open source de l'{link}. Consultez son code sur GitHub :",
+  "noBigTech": "Nous n'utilisons aucune plateforme, base de données ou service web des géants technologiques. Buwana.org est hébergé sur les serveurs VPS de {host} à Jakarta, en Indonésie. Buwana est un projet open source de l'{link}. Consultez son code sur GitHub :",
   "noBigTechLink": "Alliance Globale d'Écobriques",
   "hostLink": "DewaWeb",
   "copyright": "Les logos, emblèmes et logotypes textuels de Buwana, GEA, Earthen, AES et GoBrik sont protégés par le droit d'auteur 2010-2026 de l'Alliance Globale d'Écobriques. Les contenus éducatifs écrits sont sous licence Creative Commons Attribution - Partage dans les Mêmes Conditions 4.0 International.",
@@ -40,7 +40,7 @@
     },
     "accessibility": {
       "name": "Accessibilité",
-      "text": "Nous nous efforçons d'être ouverts et accessibles à tous, quels que soient l'âge, le genre, les capacités ou le lieu."
+      "text": "Nous concevons notre site, nos services et nos interfaces pour qu'ils soient aussi conviviaux et humains que possible."
     },
     "accounting": {
       "name": "Comptabilité écologique",
@@ -52,15 +52,15 @@
     },
     "forEarth": {
       "name": "Entreprise pour la Terre",
-      "text": "L'Alliance Globale d'Écobriques est une entreprise à but non lucratif qui consacre tout excédent au bien écologique."
+      "text": "La GEA, Earthen.io et Buwana.org sont des Entreprises de la Terre à but non lucratif."
     },
     "carbon": {
       "name": "Séquestration du carbone",
-      "text": "La Terre rassemble peu à peu le carbone libre pour le stocker à long terme. Nous nous efforçons de suivre son exemple."
+      "text": "Nous suivons l'impact CO₂ de notre plateforme et nous efforçons de rendre notre impact carbone net soustractif."
     },
     "biodiversity": {
       "name": "Vitaliser la biodiversité",
-      "text": "Tout comme la Terre a vitalisé des processus qui diversifient, nous le pouvons aussi."
+      "text": "Nous suivons l'espace que nous utilisons et nous efforçons d'accroître sans cesse la biodiversité nette que nous accueillons."
     },
     "spiral": {
       "name": "Conception en spirale",
@@ -146,6 +146,9 @@
   "emailInUseText": "Nous ne pouvons pas créer de compte avec cet e-mail, car il est déjà utilisé sur Buwana. Veuillez en choisir un autre.",
   "tooManySignUpCodes": "Trop de codes ont été demandés. Veuillez réessayer plus tard.",
   "aboutEcobrick": "Une écobrique est une bouteille PET remplie de plastique usagé compressé selon les normes de séquestration plastique afin de créer un bloc de construction réutilisable. Elle empêche le plastique de se dégrader en toxines et microplastiques, et le transforme en matériau de construction utile et durable. En 2016, les leaders de la transition plastique du monde entier ont convenu d'utiliser le terme « écobrique » sans trait d’union ni majuscule comme terme de référence standardisé dans le guide et leurs documents.",
+  "moreEcobrick": "Pour en savoir plus sur les écobriques, consultez {link} (en anglais).",
+  "wikipedia": "Wikipédia",
+  "ecobrickArticle": "https://en.wikipedia.org/wiki/Ecobricks",
 
   "newslettersTitle": "Sélectionner les abonnements Terrestres",
   "newslettersShare": "📬 Nous partageons des nouvelles par e-mail.",

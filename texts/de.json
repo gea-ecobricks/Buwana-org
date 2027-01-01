@@ -19,12 +19,12 @@
 
   "vision": "Wir sehen eine Transformation in unseren Haushalten, Gemeinschaften und Unternehmen hin zu einer immer grüneren Harmonie mit den Kreisläufen der Erde.",
   "visionImage": "Ein Fluss zwischen einer grauen Stadt und einem grünen Dorf",
-  "regen": "Wir verfolgen und veröffentlichen unsere netto-grüne ökologische Wirkung. Siehe unseren {link}.",
+  "regen": "Wir erfassen unsere ökologischen Auswirkungen und legen sie offen. Siehe unseren {link}. Buwana misst mit einer eingebauten Funktion die CO₂-Wirkung jeder seiner Seiten.",
   "regenLink": "Regenerationsbericht",
   "carbonPerView": "{grams} g CO₂/Aufruf",
   "carbonRating": "Note {rating}",
   "carbonCompared": "Leichter als {percent} % aller Webseiten",
-  "noBigTech": "Wir verwenden keine Big-Tech-Plattformen, Datenbanken oder Webdienste. Buwana.org läuft auf VPS-Servern von {host} in Indonesien. Buwana ist ein Open-Source-Projekt der {link}. Den Quellcode findest du auf GitHub:",
+  "noBigTech": "Wir verwenden keine Big-Tech-Plattformen, Datenbanken oder Webdienste. Buwana.org läuft auf VPS-Servern von {host} in Jakarta, Indonesien. Buwana ist ein Open-Source-Projekt der {link}. Den Quellcode findest du auf GitHub:",
   "noBigTechLink": "Global Ecobrick Alliance",
   "hostLink": "DewaWeb",
   "copyright": "Die Logos, Embleme und Wortmarken von Buwana, GEA, Earthen, AES und GoBrik sind urheberrechtlich geschützt, 2010-2026, durch die Global Ecobrick Alliance. Schriftliche Bildungsinhalte stehen unter der Lizenz Creative Commons Namensnennung - Weitergabe unter gleichen Bedingungen 4.0 International.",
@@ -40,7 +40,7 @@
     },
     "accessibility": {
       "name": "Barrierefreiheit",
-      "text": "Wir bemühen uns, für alle offen und zugänglich zu sein, unabhängig von Alter, Geschlecht, Fähigkeiten oder Ort."
+      "text": "Wir gestalten unsere Website, Dienste und Oberflächen so menschenfreundlich wie möglich."
     },
     "accounting": {
       "name": "Ökologische Bilanz",
@@ -52,15 +52,15 @@
     },
     "forEarth": {
       "name": "Unternehmen für die Erde",
-      "text": "Die Global Ecobrick Alliance ist ein gemeinnütziges Unternehmen, das jeden Überschuss für die Umwelt einsetzt."
+      "text": "Die GEA, Earthen.io und Buwana.org sind gemeinnützige Erd-Unternehmen."
     },
     "carbon": {
       "name": "Kohlenstoffspeicherung",
-      "text": "Die Erde sammelt losen Kohlenstoff stetig in langfristigen Speichern. Wir bemühen uns, ihrem Beispiel zu folgen."
+      "text": "Wir erfassen die CO₂-Wirkung unserer Plattform und bemühen uns, dass unsere Netto-Kohlenstoffwirkung subtraktiv ist."
     },
     "biodiversity": {
       "name": "Artenvielfalt beleben",
-      "text": "So wie die Erde Prozesse belebt hat, die Vielfalt schaffen, können auch wir es tun."
+      "text": "Wir erfassen die Fläche, die wir nutzen, und bemühen uns, die Netto-Artenvielfalt darauf stetig zu erhöhen."
     },
     "spiral": {
       "name": "Spiraldesign",
@@ -146,6 +146,9 @@
   "emailInUseText": "Mit dieser E-Mail-Adresse können wir kein Konto erstellen, weil Buwana sie bereits verwendet. Bitte wähle eine andere.",
   "tooManySignUpCodes": "Es wurden zu viele Codes angefordert. Bitte versuche es später noch einmal.",
   "aboutEcobrick": "Ein Ecobrick ist eine PET-Flasche, die fest mit gebrauchtem Kunststoff nach den Standards der Plastik-Sequestrierung gefüllt ist, um daraus einen wiederverwendbaren Baustein zu machen. Er verhindert, dass sich Kunststoff in Toxine und Mikroplastik zersetzt, und verwandelt ihn in ein nützliches, langlebiges Baumaterial. Im Jahr 2016 einigten sich weltweit führende Vertreter des Plastik-Übergangs darauf, den nicht-bindestrichartigen und kleingeschriebenen Begriff „ecobrick“ als konsistente und standardisierte Bezeichnung im Leitfaden und in ihren Materialien zu verwenden.",
+  "moreEcobrick": "Mehr über Ecobricks erfährst du auf {link} (auf Englisch).",
+  "wikipedia": "Wikipedia",
+  "ecobrickArticle": "https://en.wikipedia.org/wiki/Ecobricks",
 
   "newslettersTitle": "Wähle deine Earthen-Abonnements",
   "newslettersShare": "📬 Wir teilen Neuigkeiten per E-Mail.",

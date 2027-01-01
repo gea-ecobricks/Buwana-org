@@ -766,11 +766,13 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 /*
- * Sign-up's fields. Each fills its row to the edges, under a strip with its tab and its caption. The
- * label lies in the field at first, as on 1.0, and then rises to be the tab.
+ * Sign-up's fields. Each fills its row from side to side, with its tab on top, and its error and
+ * caption below. The label lies in the field at first, as on 1.0, and then rises to be the tab.
  */
 :is(.float, .choice) {
   --height: 49px;
+  /* From the top of the row to the field */
+  --strip: 26px;
   display: grid;
   grid-template-columns: auto 1fr;
   padding: 6px 0 0;
@@ -778,7 +780,7 @@ form:not(:has(#way-code:checked)) .for-code {
 
 .float input,
 .choice select {
-  grid-row: 4;
+  grid-row: 2;
   grid-column: 1 / -1;
   height: var(--height);
   border-radius: 0;
@@ -787,10 +789,11 @@ form:not(:has(#way-code:checked)) .for-code {
 
 /* What is typed lines up with the words in the tab. */
 .float input {
-  padding-inline-start: 18px;
+  padding-inline-start: 10px;
 }
 
-.field:not(:has(~ .field:not([hidden]))) > :is(input, select) {
+/* A field at the very bottom has round corners there. */
+.field:not(:has(~ .field:not([hidden]), > .caption, > .error)) > :is(input, select) {
   border-radius: 0 0 10px 10px;
 }
 
@@ -800,20 +803,22 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 .notice {
+  --back: -4px;
   z-index: 1;
-  grid-row: 3;
-  grid-column: 1;
-  align-self: end;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: 75%;
   /* It ends where the field's 2px border does. */
-  margin: 0 12px -2px;
-  padding: 0 8px;
+  margin-bottom: -2px;
+  padding: 0 12px;
   overflow: hidden;
   border-radius: 5px 5px 0 0;
   background: var(--input-line);
   color: #ffffff;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 22px;
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
@@ -825,6 +830,7 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 [dir="rtl"] .notice {
+  --back: 4px;
   transform-origin: 100% 50%;
 }
 
@@ -833,27 +839,26 @@ form:not(:has(#way-code:checked)) .for-code {
   background: transparent;
   color: var(--soft);
   font-weight: 500;
-  transform: translateY(calc(var(--height) / 2 + 8px)) scale(1.4);
+  transform: translate(var(--back), calc(var(--height) / 2 + 9px)) scale(1.33);
 }
 
-.float .error {
-  grid-row: 1;
-  grid-column: 1 / -1;
-  margin: 2px 12px 6px;
-}
-
+/* More room below than above, to show which field they belong to */
 .float .caption {
   grid-row: 3;
   grid-column: 2;
-  align-self: end;
-  margin: 0 0 4px;
-  margin-inline-end: 12px;
+  margin: 6px 12px 18px;
   text-align: end;
 }
 
+.float .error {
+  grid-row: 3;
+  grid-column: 1;
+  margin: 6px 12px 18px;
+  text-align: start;
+}
+
 .float .in-field {
-  top: auto;
-  bottom: 0;
+  top: var(--strip);
   height: var(--height);
   line-height: var(--height);
 }
@@ -1215,6 +1220,11 @@ form:not(:has(#way-code:checked)) .for-code {
   border-radius: 20px;
   text-align: center;
   box-shadow: 0 5px 40px #0008;
+}
+
+.about-app .picture {
+  max-width: 100%;
+  height: auto;
 }
 
 .about-app::backdrop {
@@ -1860,11 +1870,14 @@ form:not(:has(#way-code:checked)) .for-code {
 }
 
 @media (max-width: 699px) {
+  .float .error,
   .float .caption {
-    grid-row: 2;
     grid-column: 1 / -1;
-    margin: 0 12px 6px;
-    text-align: start;
+  }
+
+  .float .error + .caption {
+    grid-row: 4;
+    margin-top: -8px;
   }
 
   .next {
